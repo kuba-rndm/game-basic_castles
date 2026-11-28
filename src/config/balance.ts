@@ -1,0 +1,106 @@
+// ALL balancing numbers live here. Time is in sim ticks (10 ticks = 1 second).
+
+import type { BuildingId } from './buildings';
+import type { ResourceBag } from './resources';
+
+export const TICKS_PER_SECOND = 10;
+
+export const BALANCE = {
+  map: {
+    size: 64,
+    /** Wood logs per forest tile; tile turns to grass when empty. */
+    logsPerTree: 3,
+    /** Radius around the keep kept free of water/forest at start. */
+    startClearRadius: 7,
+  },
+
+  start: {
+    peasants: 8,
+    gold: 500,
+    stockpile: { wood: 100, stone: 40 } as ResourceBag,
+    granary: { apple: 40 } as ResourceBag,
+    popularity: 60,
+  },
+
+  peasant: {
+    /** Tiles per tick. 0.12 = 1.2 tiles per second. */
+    speed: 0.12,
+    /** Ticks between attempts when a worker is blocked (no input, no route). */
+    retryTicks: 20,
+  },
+
+  /** Building costs. */
+  cost: {
+    keep: {},
+    campfire: {},
+    stockpile: { wood: 10 },
+    granary: { wood: 15 },
+    woodcutter: { wood: 3 },
+    quarry: { wood: 20 },
+    orchard: { wood: 5 },
+    wheat_farm: { wood: 15 },
+    mill: { wood: 20, gold: 20 },
+    bakery: { wood: 10, stone: 5, gold: 10 },
+    hovel: { wood: 6 },
+  } satisfies Record<BuildingId, ResourceBag> as Record<BuildingId, ResourceBag>,
+
+  /** Fraction of the cost returned on demolition. */
+  demolishRefund: 0.5,
+
+  storage: {
+    stockpileCapacity: 500,
+    granaryCapacity: 250,
+  },
+
+  housing: {
+    keep: 8,
+    hovel: 6,
+  },
+
+  jobs: {
+    woodcutter: { radius: 9, chopTicks: 40, processTicks: 30, output: 4 },
+    quarry: { workTicks: 120, output: 3 },
+    orchard: { workTicks: 220, output: 4 },
+    wheat_farm: { workTicks: 300, output: 6 },
+    mill: { workTicks: 60, input: 3, output: 3 },
+    bakery: { workTicks: 80, input: 2, output: 5 },
+  },
+
+  /** Consumer input buffer holds this many batches before deliveries skip it. */
+  inputBufferBatches: 3,
+  /** How many batches a worker fetches from storage at once. */
+  fetchBatches: 2,
+
+  food: {
+    /** Food is eaten every this many ticks. */
+    periodTicks: 300,
+    /** Units per person per period at the given ration level. */
+    perPerson: [0, 0.125, 0.25, 0.5],
+    /** Popularity per ration level: none, half, normal, double. */
+    rationEffect: [-8, -4, 0, 4],
+    /** Extra popularity when people could not be fed what was set. */
+    shortageEffect: -4,
+    /** Popularity for each food type eaten beyond the first. */
+    varietyPerExtraType: 1,
+  },
+
+  tax: {
+    min: -3,
+    max: 5,
+    /** Gold per person per popularity period, index = level - min. Negative = bribe paid. */
+    goldPerPerson: [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.0],
+    /** Popularity effect, index = level - min. */
+    effect: [5, 3, 1, 0, -2, -4, -6, -8, -11],
+  },
+
+  popularity: {
+    /** Popularity, taxes and migration are evaluated every this many ticks. */
+    periodTicks: 100,
+    /** value += trend * step each period. */
+    step: 0.25,
+    /** Above this people arrive, below they leave. */
+    threshold: 50,
+    /** -1 popularity per this many people above housing capacity. */
+    overcrowdingPerPerson: 0.5,
+  },
+} as const;

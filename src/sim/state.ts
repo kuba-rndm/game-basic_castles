@@ -1,0 +1,98 @@
+// Simulation state. Everything is plain data so JSON.stringify/parse round-trips it.
+
+import type { BuildingId } from '../config/buildings';
+import type { ResourceBag, ResourceId } from '../config/resources';
+import type { RngState } from './rng';
+
+export interface MapState {
+  w: number;
+  h: number;
+  /** Index into TERRAIN_IDS, row-major (i = y * w + x). */
+  terrain: number[];
+  /** Remaining logs on forest tiles. */
+  logs: number[];
+}
+
+export interface Building {
+  id: number;
+  type: BuildingId;
+  /** Top-left footprint tile. */
+  x: number;
+  y: number;
+  workerId: number | null;
+  /** Storage buildings: stored goods. Producers: input buffer. */
+  store: ResourceBag;
+  /** Work progress in ticks for the current batch. */
+  progress: number;
+}
+
+export type Task =
+  | 'idle' // waiting at the campfire
+  | 'arriving' // new immigrant walking in
+  | 'leaving' // emigrant walking to the map edge
+  | 'toJob' // walking to own workplace
+  | 'toResource' // gatherer walking to a tree
+  | 'harvest' // gatherer chopping
+  | 'work' // producing at the workplace
+  | 'toDeliver' // carrying goods to a target building
+  | 'toFetch' // walking to storage to pick up input
+  | 'wait'; // blocked, retries after a timer
+
+export interface Peasant {
+  id: number;
+  /** Position in tile units; tile centre is ix + 0.5. */
+  x: number;
+  y: number;
+  /** Remaining route as tile indices; pathPos points at the next tile. */
+  path: number[];
+  pathPos: number;
+  task: Task;
+  timer: number;
+  jobId: number | null;
+  /** raw = unprocessed (a log on the way to the woodcutter's hut). */
+  carry: { res: ResourceId; qty: number; raw?: boolean } | null;
+  /** Building id (deliver/fetch) or tile index (resource) the peasant is heading to. */
+  target: number | null;
+  /** Facing for the view: 0 s, 1 w, 2 e, 3 n. */
+  dir: number;
+}
+
+export type FactorId = 'food' | 'rations' | 'variety' | 'tax' | 'overcrowding';
+
+export interface PopularityState {
+  value: number;
+  factors: Record<FactorId, number>;
+  /** Sum of factors, change per period is trend * step. */
+  trend: number;
+}
+
+export interface FoodState {
+  /** Fractional food owed, eaten once it reaches whole units. */
+  debt: number;
+  /** Food types eaten during the last period. */
+  eatenTypes: ResourceId[];
+  /** Ration level actually achieved in the last period. */
+  effectiveRations: number;
+  shortage: boolean;
+}
+
+export interface GameState {
+  version: 1;
+  seed: number;
+  tick: number;
+  rng: RngState;
+  map: MapState;
+  mapVersion: number;
+  buildings: Record<number, Building>;
+  peasants: Record<number, Peasant>;
+  gold: number;
+  /** Tax level, BALANCE.tax.min..max, 0 neutral. */
+  tax: number;
+  /** 0 none, 1 half, 2 normal, 3 double. */
+  rations: number;
+  popularity: PopularityState;
+  food: FoodState;
+  nextId: number;
+  /** Counters for tests and the HUD. */
+  stats: { produced: ResourceBag; arrived: number; left: number };
+}

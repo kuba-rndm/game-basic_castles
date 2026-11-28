@@ -1,0 +1,325 @@
+// Peasant behaviour: job assignment and the per-peasant state machine.
+// Every trip is a real walk along an A* route, so distance directly costs output.
+
+import { BALANCE } from '../../config/balance';
+import { BUILDINGS } from '../../config/buildings';
+import { T, TERRAIN_IDS } from '../../config/terrain';
+import { buildingDoorIndex } from '../grid';
+import { deposit, findDeliveryTarget, findFetchSource, inputBatch, take } from '../logistics';
+import { nextInt } from '../rng';
+import type { Simulation } from '../sim';
+import type { Building, Peasant, Task } from '../state';
+
+type JobBalance = { radius?: number; chopTicks?: number; processTicks?: number; workTicks?: number; input?: number; output: number };
+
+function jobBalance(b: Building): JobBalance {
+  return (BALANCE.jobs as Record<string, JobBalance>)[b.type];
+}
+
+/** Gives every unstaffed workplace the nearest free peasant (in building id order). */
+export function assignJobs(sim: Simulation): void {
+  const s = sim.state;
+  let free: Peasant[] | null = null;
+  for (const b of Object.values(s.buildings)) {
+    if (!BUILDINGS[b.type].job || b.workerId !== null) continue;
+    free ??= Object.values(s.peasants).filter((p) => p.jobId === null && (p.task === 'idle' || p.task === 'arriving'));
+    if (free.length === 0) return;
+    const door = buildingDoorIndex(s, b);
+    const w = s.map.w;
+    let best = -1;
+    let bestD = Infinity;
+    for (let i = 0; i < free.length; i++) {
+      const p = free[i];
+      const d = Math.abs(p.x - (door % w)) + Math.abs(p.y - Math.floor(door / w));
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    const p = free[best];
+    if (!walkTo(sim, p, door, 'toJob', b.id)) continue;
+    free.splice(best, 1);
+    p.jobId = b.id;
+    b.workerId = p.id;
+  }
+}
+
+/** Frees the worker of a building (demolition, emigration). */
+export function releaseWorker(sim: Simulation, b: Building): void {
+  if (b.workerId === null) return;
+  const p = sim.state.peasants[b.workerId];
+  b.workerId = null;
+  if (!p) return;
+  p.jobId = null;
+  p.carry = null;
+  sendToCampfire(sim, p);
+}
+
+/** Sends a jobless peasant to stand by the campfire. */
+export function sendToCampfire(sim: Simulation, p: Peasant): void {
+  const fire = sim.campfire();
+  p.target = null;
+  if (!fire) {
+    setTask(p, 'idle');
+    return;
+  }
+  const w = sim.state.map.w;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const tx = fire.x + nextInt(sim.state.rng, -2, 2);
+    const ty = fire.y + nextInt(sim.state.rng, 1, 2);
+    if (!sim.grid.inBounds(tx, ty)) continue;
+    const i = ty * w + tx;
+    if (sim.grid.blocked[i]) continue;
+    if (walkTo(sim, p, i, 'arriving', null)) return;
+  }
+  setTask(p, 'idle');
+}
+
+function setTask(p: Peasant, task: Task): void {
+  p.task = task;
+  p.path = [];
+  p.pathPos = 0;
+}
+
+/** Starts a walk. Returns false when there is no route. */
+export function walkTo(sim: Simulation, p: Peasant, tile: number, task: Task, target: number | null): boolean {
+  const route = sim.pf.find(sim.tileOf(p), tile);
+  if (!route) return false;
+  p.path = route;
+  p.pathPos = 0;
+  p.task = task;
+  p.target = target;
+  return true;
+}
+
+/** Advances along the route. Returns true once the last tile centre is reached. */
+function step(sim: Simulation, p: Peasant): boolean {
+  const w = sim.state.map.w;
+  let budget: number = BALANCE.peasant.speed;
+  while (budget > 0 && p.pathPos < p.path.length) {
+    const t = p.path[p.pathPos];
+    const tx = (t % w) + 0.5;
+    const ty = Math.floor(t / w) + 0.5;
+    const dx = tx - p.x;
+    const dy = ty - p.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 1e-9) p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 1) : dy > 0 ? 0 : 3;
+    if (dist <= budget) {
+      p.x = tx;
+      p.y = ty;
+      budget -= dist;
+      p.pathPos++;
+    } else {
+      p.x += (dx / dist) * budget;
+      p.y += (dy / dist) * budget;
+      budget = 0;
+    }
+  }
+  return p.pathPos >= p.path.length;
+}
+
+function wait(p: Peasant): void {
+  setTask(p, 'wait');
+  p.timer = BALANCE.peasant.retryTicks;
+}
+
+export function updatePeasant(sim: Simulation, p: Peasant): void {
+  const s = sim.state;
+  switch (p.task) {
+    case 'idle':
+      return;
+    case 'arriving':
+      if (step(sim, p)) setTask(p, 'idle');
+      return;
+    case 'leaving':
+      if (step(sim, p)) {
+        delete s.peasants[p.id];
+        s.stats.left++;
+      }
+      return;
+    case 'wait':
+      if (--p.timer <= 0) decide(sim, p);
+      return;
+    case 'toJob':
+      if (step(sim, p)) arrivedHome(sim, p);
+      return;
+    case 'toResource':
+      if (step(sim, p)) {
+        const tile = p.target ?? -1;
+        if (tile >= 0 && s.map.logs[tile] > 0) {
+          const home = jobOf(sim, p);
+          setTask(p, 'harvest');
+          p.timer = home ? (jobBalance(home).chopTicks ?? 1) : 1;
+        } else decide(sim, p);
+      }
+      return;
+    case 'harvest':
+      if (--p.timer <= 0) finishHarvest(sim, p);
+      return;
+    case 'work':
+      tickWork(sim, p);
+      return;
+    case 'toDeliver':
+      if (step(sim, p)) arrivedDeliver(sim, p);
+      return;
+    case 'toFetch':
+      if (step(sim, p)) arrivedFetch(sim, p);
+      return;
+  }
+}
+
+function jobOf(sim: Simulation, p: Peasant): Building | null {
+  return p.jobId === null ? null : (sim.state.buildings[p.jobId] ?? null);
+}
+
+/** Picks the next step of the work cycle from wherever the peasant stands. */
+function decide(sim: Simulation, p: Peasant): void {
+  const b = jobOf(sim, p);
+  if (!b) {
+    p.jobId = null;
+    sendToCampfire(sim, p);
+    return;
+  }
+  const door = buildingDoorIndex(sim.state, b);
+  if (p.carry && !p.carry.raw) {
+    startDelivery(sim, p);
+    return;
+  }
+  if (p.carry?.raw && sim.tileOf(p) === door) return arrivedHome(sim, p);
+  if (sim.tileOf(p) !== door) {
+    if (!walkTo(sim, p, door, 'toJob', b.id)) wait(p);
+    return;
+  }
+  const job = BUILDINGS[b.type].job!;
+  const bal = jobBalance(b);
+  if (job.kind === 'gather') {
+    const tree = findTree(sim, b, bal.radius ?? 8);
+    if (tree < 0 || !walkTo(sim, p, tree, 'toResource', tree)) wait(p);
+    return;
+  }
+  if (job.input) {
+    const need = inputBatch(b);
+    if ((b.store[job.input] ?? 0) >= need) {
+      startWork(p, b, bal.workTicks ?? 1);
+      return;
+    }
+    const src = findFetchSource(sim.state, job.input, door);
+    if (!src || !walkTo(sim, p, buildingDoorIndex(sim.state, src), 'toFetch', src.id)) wait(p);
+    return;
+  }
+  startWork(p, b, bal.workTicks ?? 1);
+}
+
+function startWork(p: Peasant, b: Building, ticks: number): void {
+  setTask(p, 'work');
+  p.timer = ticks;
+  b.progress = 0;
+}
+
+function arrivedHome(sim: Simulation, p: Peasant): void {
+  const b = jobOf(sim, p);
+  if (!b) return decide(sim, p);
+  const job = BUILDINGS[b.type].job!;
+  if (p.carry?.raw) {
+    // Raw log brought home: process it into finished goods here.
+    p.carry = null;
+    startWork(p, b, jobBalance(b).processTicks ?? 1);
+    return;
+  }
+  if (p.carry && job.kind === 'produce' && p.carry.res === job.input) {
+    deposit(b, p.carry.res, p.carry.qty);
+    p.carry = null;
+  }
+  decide(sim, p);
+}
+
+function tickWork(sim: Simulation, p: Peasant): void {
+  const b = jobOf(sim, p);
+  if (!b) return decide(sim, p);
+  b.progress++;
+  if (--p.timer > 0) return;
+  const job = BUILDINGS[b.type].job!;
+  const bal = jobBalance(b);
+  if (job.kind === 'produce' && job.input) {
+    if (take(b, job.input, inputBatch(b)) < inputBatch(b)) return decide(sim, p);
+  }
+  b.progress = 0;
+  p.carry = { res: job.output, qty: bal.output };
+  const st = sim.state.stats.produced;
+  st[job.output] = (st[job.output] ?? 0) + bal.output;
+  startDelivery(sim, p);
+}
+
+function startDelivery(sim: Simulation, p: Peasant): void {
+  const carry = p.carry!;
+  const target = findDeliveryTarget(sim.state, carry.res, carry.qty, sim.tileOf(p));
+  if (!target || !walkTo(sim, p, buildingDoorIndex(sim.state, target), 'toDeliver', target.id)) wait(p);
+}
+
+function arrivedDeliver(sim: Simulation, p: Peasant): void {
+  const target = p.target === null ? null : sim.state.buildings[p.target];
+  if (target && p.carry) {
+    const job = BUILDINGS[target.type].job;
+    const accepts = BUILDINGS[target.type].storage ? true : job?.kind === 'produce' && job.input === p.carry.res;
+    if (accepts) {
+      const left = deposit(target, p.carry.res, p.carry.qty);
+      p.carry = left > 0 ? { res: p.carry.res, qty: left } : null;
+    }
+  }
+  decide(sim, p);
+}
+
+function arrivedFetch(sim: Simulation, p: Peasant): void {
+  const b = jobOf(sim, p);
+  const src = p.target === null ? null : sim.state.buildings[p.target];
+  const job = b ? BUILDINGS[b.type].job : undefined;
+  if (b && src && job?.kind === 'produce' && job.input) {
+    const got = take(src, job.input, inputBatch(b) * BALANCE.fetchBatches);
+    if (got > 0) {
+      p.carry = { res: job.input, qty: got };
+      if (!walkTo(sim, p, buildingDoorIndex(sim.state, b), 'toJob', b.id)) wait(p);
+      return;
+    }
+  }
+  if (p.carry) p.carry = null;
+  decide(sim, p);
+}
+
+function finishHarvest(sim: Simulation, p: Peasant): void {
+  const s = sim.state;
+  const tile = p.target ?? -1;
+  const b = jobOf(sim, p);
+  if (tile >= 0 && s.map.logs[tile] > 0 && b) {
+    s.map.logs[tile]--;
+    if (s.map.logs[tile] === 0) {
+      s.map.terrain[tile] = T.grass;
+      sim.dirtyTiles.push(tile);
+    }
+    p.carry = { res: 'wood', qty: 1, raw: true };
+    if (walkTo(sim, p, buildingDoorIndex(s, b), 'toJob', b.id)) return;
+  }
+  decide(sim, p);
+}
+
+/** Nearest forest tile with logs within radius of the hut, -1 if none. */
+function findTree(sim: Simulation, b: Building, radius: number): number {
+  const s = sim.state;
+  const w = s.map.w;
+  const forest = TERRAIN_IDS.indexOf('forest');
+  const def = BUILDINGS[b.type];
+  const cx = b.x + def.w / 2;
+  const cy = b.y + def.h / 2;
+  let best = -1;
+  let bestD = Infinity;
+  for (let y = Math.max(0, Math.floor(cy - radius)); y <= Math.min(s.map.h - 1, cy + radius); y++)
+    for (let x = Math.max(0, Math.floor(cx - radius)); x <= Math.min(w - 1, cx + radius); x++) {
+      const i = y * w + x;
+      if (s.map.terrain[i] !== forest || s.map.logs[i] <= 0 || sim.grid.blocked[i]) continue;
+      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+      if (d <= radius && d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+  return best;
+}

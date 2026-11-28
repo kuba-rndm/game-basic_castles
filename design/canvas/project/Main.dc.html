@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Hradní hra: přehled směrů</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d3b66}a:hover{color:#0f2442}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 72px 88px; background: #f1efe9; color: #1f2329; font-family: Barlow, system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5a5f68">Hradní hra (pracovní název) · vizuální explorace</p>
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 76px; line-height: 1; font-weight: 700">Tři vizuální směry</h1>
+    </div>
+    <p style="margin: 0; max-width: 640px; font-size: 20px; line-height: 1.45; color: #3d424a">Každý směr má obrazovku 1920×1080 s HUDem, sadu budov a terénu ve spec rozměrech, paletu, písmo, ikony, poddaného ve 4 směrech, náhled v 0,5× a hodnocení. Sprity jsou vektor, připravené na export do <code>design/&lt;slug&gt;/sprites/&lt;id&gt;.svg</code>.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; flex-grow: 1">
+    <div style="background: #ffffff; border-radius: 16px; padding: 36px; display: flex; flex-direction: column; gap: 18px; border: 1px solid #d9d5cc">
+      <p style="margin: 0; font-size: 16px; font-weight: 700; color: #5a5f68">A · slug <code>pohadkovy</code></p>
+      <h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 44px; line-height: 1.05">Pohádkový</h2>
+      <p style="margin: 0; font-size: 19px; line-height: 1.45">Teplá knižní ilustrace: měkké tvary, hnědá kontura, drobné textury trávy a slámy, pergamenový HUD v dřevěném rámu.</p>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 18px; line-height: 1.4; margin-top: auto">
+        <p style="margin: 0"><strong>Čitelnost:</strong> dobrá, kontura drží tvar i v oddálení</p>
+        <p style="margin: 0"><strong>Cena dalších assetů:</strong> střední až vyšší (textury, detaily)</p>
+        <p style="margin: 0"><strong>Riziko nekonzistence:</strong> střední, detail se rozjíždí</p>
+      </div>
+      <a href="pohadkovy.dc.html" style="font-size: 18px; font-weight: 700">Otevřít směr A</a>
+    </div>
+    <div style="background: #ffffff; border-radius: 16px; padding: 36px; display: flex; flex-direction: column; gap: 18px; border: 3px solid #1d3b66">
+      <p style="margin: 0; font-size: 16px; font-weight: 700; color: #1d3b66">B · slug <code>flat</code> · doporučený</p>
+      <h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 44px; line-height: 1.05">Flat siluety</h2>
+      <p style="margin: 0; font-size: 19px; line-height: 1.45">Čistý plochý vektor bez kontur, dva tóny na plochu (světlo a stín), každá budova má vlastní barvu střechy a jednoznačný obrys. Tmavý HUD.</p>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 18px; line-height: 1.4; margin-top: auto">
+        <p style="margin: 0"><strong>Čitelnost:</strong> nejlepší, siluety čitelné i v 0,5×</p>
+        <p style="margin: 0"><strong>Cena dalších assetů:</strong> nejnižší, pár pravidel a tvarů</p>
+        <p style="margin: 0"><strong>Riziko nekonzistence:</strong> nízké, pravidla jdou zapsat</p>
+      </div>
+      <a href="flat.dc.html" style="font-size: 18px; font-weight: 700">Otevřít směr B</a>
+    </div>
+    <div style="background: #ffffff; border-radius: 16px; padding: 36px; display: flex; flex-direction: column; gap: 18px; border: 1px solid #d9d5cc">
+      <p style="margin: 0; font-size: 16px; font-weight: 700; color: #5a5f68">C · slug <code>rytina</code></p>
+      <h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 44px; line-height: 1.05">Rytina</h2>
+      <p style="margin: 0; font-size: 19px; line-height: 1.45">Tisk ze dřevořezu a kolorovaná kronika: inkoustová linka, šrafura místo stínu, tlumené akvarelové barvy na pergamenu, iniciála a modř v HUDu.</p>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 18px; line-height: 1.4; margin-top: auto">
+        <p style="margin: 0"><strong>Čitelnost:</strong> střední, šrafura v 0,5× šumí</p>
+        <p style="margin: 0"><strong>Cena dalších assetů:</strong> nízká až střední (linka plus vzorek)</p>
+        <p style="margin: 0"><strong>Riziko nekonzistence:</strong> nízké až střední</p>
+      </div>
+      <a href="rytina.dc.html" style="font-size: 18px; font-weight: 700">Otevřít směr C</a>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+    <div style="background: #1d3b66; color: #ffffff; border-radius: 16px; padding: 32px 36px; display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #c9d6ea">Doporučení</p>
+      <p style="margin: 0; font-size: 21px; line-height: 1.45">Směr B, Flat siluety. Hra stojí na tom, že hráč v hustém městě pozná budovu i nosiče na první pohled, a tady to drží i v 0,5×. Další budovy (sýpka, kamenolom, sad, pekárna) se dají kreslit podle pár pravidel, takže je udrží konzistentní i agent. Teplo se dá přidat později barvou a světlem, ne detailem.</p>
+    </div>
+    <div style="background: #ffffff; border-radius: 16px; padding: 32px 36px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #d9d5cc">
+      <p style="margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5a5f68">Proč ne pixel art</p>
+      <p style="margin: 0; font-size: 19px; line-height: 1.45">Pixel art jsem nahradil Rytinou. Při dlaždici 64 px a pohledu 3/4 je pixel drahý (každý sprite ručně po pixelu), v 0,5× se rozpadá a nejde do vektorového SVG pipeline. Rytina je originálnější, sedí k tématu a vyrábí se z linky a vzorku.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+{
+  "$comment": "id -> sprite. file is a path from the project root (e.g. design/flat/sprites/keep.svg); null = placeholder generated in code. w/h in px, anchor as fractions of w/h. Buildings: w = tiles*64, h = tiles*64 + up to 64 overhang, anchor at the bottom centre of the footprint. peasant: sheet of 4 frames x 4 rows (s, w, e, n), each frame w x h.",
+  "tileSize": 64,
+  "sprites": {
+    "grass": {
+      "kind": "terrain",
+      "file": null,
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "forest": {
+      "kind": "terrain",
+      "file": null,
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "rock": {
+      "kind": "terrain",
+      "file": null,
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "fertile": {
+      "kind": "terrain",
+      "file": null,
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "water": {
+      "kind": "terrain",
+      "file": null,
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "keep": {
+      "kind": "building",
+      "file": null,
+      "w": 192,
+      "h": 256,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "stockpile": {
+      "kind": "building",
+      "file": null,
+      "w": 192,
+      "h": 256,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "granary": {
+      "kind": "building",
+      "file": null,
+      "w": 128,
+      "h": 192,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "campfire": {
+      "kind": "building",
+      "file": null,
+      "w": 64,
+      "h": 128,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "woodcutter": {
+      "kind": "building",
+      "file": null,
+      "w": 64,
+      "h": 128,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "quarry": {
+      "kind": "building",
+      "file": null,
+      "w": 128,
+      "h": 192,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "orchard": {
+      "kind": "building",
+      "file": null,
+      "w": 192,
+      "h": 256,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "wheat_farm": {
+      "kind": "building",
+      "file": null,
+      "w": 192,
+      "h": 256,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "mill": {
+      "kind": "building",
+      "file": null,
+      "w": 128,
+      "h": 192,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "bakery": {
+      "kind": "building",
+      "file": null,
+      "w": 128,
+      "h": 192,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "hovel": {
+      "kind": "building",
+      "file": null,
+      "w": 64,
+      "h": 128,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "peasant": {
+      "kind": "unit",
+      "file": null,
+      "w": 24,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.9
+      ],
+      "sheet": {
+        "cols": 4,
+        "rows": 4,
+        "rowOrder": [
+          "s",
+          "w",
+          "e",
+          "n"
+        ]
+      }
+    },
+    "wood": {
+      "kind": "icon",
+      "file": null,
+      "w": 32,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "stone": {
+      "kind": "icon",
+      "file": null,
+      "w": 32,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "apple": {
+      "kind": "icon",
+      "file": null,
+      "w": 32,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "wheat": {
+      "kind": "icon",
+      "file": null,
+      "w": 32,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "flour": {
+      "kind": "icon",
+      "file": null,
+      "w": 32,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "bread": {
+      "kind": "icon",
+      "file": null,
+      "w": 32,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "gold": {
+      "kind": "icon",
+      "file": null,
+      "w": 32,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    }
+  }
+}
