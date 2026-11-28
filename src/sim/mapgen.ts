@@ -57,7 +57,7 @@ export function generateMap(seed: number, size = BALANCE.map.size): MapState {
       if (!clear && water(x, y) < 0.27) t = T.water;
       else if (!clear && rock(x, y) > 0.72) t = T.rock;
       else if (!clear && forest(x, y) > 0.58) t = T.forest;
-      else if (fertile(x, y) > 0.6 && d > 3) t = T.fertile;
+      else if (fertile(x, y) > 0.64 && d > 4) t = T.fertile;
       terrain[i] = t;
       if (t === T.forest) logs[i] = BALANCE.map.logsPerTree;
     }

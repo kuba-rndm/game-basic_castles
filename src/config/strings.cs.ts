@@ -102,6 +102,7 @@ export const S = {
     arrive: 'Nad 50 lidé přicházejí, pod 50 odcházejí.',
     seed: 'Mapa',
     free: 'zdarma',
+    empty: 'prázdno',
     hint: 'WASD nebo tažení: posun · kolečko: zoom · pravé tlačítko nebo Esc: zrušit',
   },
 };

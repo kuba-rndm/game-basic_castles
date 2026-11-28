@@ -1,0 +1,218 @@
+// HTML/CSS HUD over the canvas. Reads simulation state, sends commands through the controller.
+
+import { BALANCE } from '../../config/balance';
+import { BUILDING_IDS, BUILDINGS, type BuildingId } from '../../config/buildings';
+import { FOOD_IDS, type ResourceBag, type ResourceId } from '../../config/resources';
+import { S } from '../../config/strings.cs';
+import { capacityOf, canAfford, inputBufferMax, storedTotal, totals } from '../../sim/logistics';
+import type { FactorId } from '../../sim/state';
+import { drawPlaceholder, fileUrl, MANIFEST } from '../assets';
+import type { Controller } from '../controller';
+
+const iconCache = new Map<string, string>();
+function icon(id: string): string {
+  let url = iconCache.get(id);
+  if (!url) {
+    const e = MANIFEST.sprites[id];
+    url = (e.file && fileUrl(e.file)) || drawPlaceholder(id, e).toDataURL();
+    iconCache.set(id, url);
+  }
+  return url;
+}
+
+const img = (id: string, cls = 'ico') => `<img class="${cls}" src="${icon(id)}" alt="">`;
+const fmt = (n: number) => String(Math.floor(n));
+const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+
+function costHtml(cost: ResourceBag): string {
+  const parts = Object.entries(cost).map(([r, v]) => `<span class="cost">${img(r, 'ico sm')}${v}</span>`);
+  return parts.length ? parts.join('') : `<span class="cost">${S.ui.free}</span>`;
+}
+
+const TOP_RES: ResourceId[] = ['wood', 'stone', 'apple', 'bread', 'wheat', 'flour'];
+
+export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): void {
+  root.innerHTML = `
+    <div class="top">
+      <div class="stat" data-k="gold"></div>
+      <div class="stat" data-k="pop"></div>
+      <div class="stat pop" data-k="popularity"></div>
+      <div class="res" data-k="res"></div>
+      <div class="speed" data-k="speed"></div>
+    </div>
+    <div class="panel" data-k="panel" hidden></div>
+    <div class="toast" data-k="toast" hidden></div>
+    <div class="bottom">
+      <div class="builds" data-k="builds"></div>
+      <div class="hint">${S.ui.hint} · ${S.ui.seed} ${seed}</div>
+    </div>`;
+  const q = (k: string) => root.querySelector(`[data-k="${k}"]`) as HTMLElement;
+  const el = {
+    gold: q('gold'), pop: q('pop'), popularity: q('popularity'), res: q('res'), speed: q('speed'),
+    panel: q('panel'), toast: q('toast'), builds: q('builds'),
+  };
+
+  // Speed buttons.
+  const speeds: [number, string][] = [[0, S.ui.pause], [1, '1×'], [3, '3×']];
+  el.speed.innerHTML = speeds.map(([v, t]) => `<button data-speed="${v}">${t}</button>`).join('');
+  el.speed.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (b) ctrl.setSpeed(Number(b.dataset.speed));
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !(e.target instanceof HTMLInputElement)) {
+      e.preventDefault();
+      ctrl.setSpeed(ctrl.speed === 0 ? 1 : 0);
+    }
+  });
+
+  // Build bar.
+  const buildable = BUILDING_IDS.filter((id) => BUILDINGS[id].buildable);
+  el.builds.innerHTML =
+    buildable
+      .map((id) => `<button class="bld" data-b="${id}" title="${S.buildingInfo[id]}">${img(id, 'thumb')}<span class="name">${S.building[id]}</span><span class="costs">${costHtml(BALANCE.cost[id])}</span></button>`)
+      .join('') + `<button class="bld demolish" data-b="demolish" title="${S.ui.demolishHint}"><span class="thumb x">✕</span><span class="name">${S.ui.demolish}</span></button>`;
+  el.builds.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button') as HTMLElement | null;
+    if (!b) return;
+    const id = b.dataset.b!;
+    const m = ctrl.mode;
+    if (id === 'demolish') ctrl.setMode(m.kind === 'demolish' ? { kind: 'select' } : { kind: 'demolish' });
+    else ctrl.setMode(m.kind === 'build' && m.building === id ? { kind: 'select' } : { kind: 'build', building: id as BuildingId });
+  });
+
+  // Panel: rebuilt when the selection changes, live values refreshed in place.
+  let panelFor: number | null | undefined;
+  el.panel.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'tax') ctrl.dispatch({ type: 'setTax', level: Number(t.value) });
+  });
+  el.panel.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button') as HTMLElement | null;
+    if (!b) return;
+    if (b.dataset.rations) ctrl.dispatch({ type: 'setRations', level: Number(b.dataset.rations) });
+    if (b.dataset.demolish) ctrl.dispatch({ type: 'demolish', id: Number(b.dataset.demolish) });
+    if (b.dataset.close) ctrl.select(null);
+  });
+
+  let toastTimer = 0;
+  let lastMsg = '';
+  ctrl.on(() => {
+    if (ctrl.lastMessage && ctrl.lastMessage !== lastMsg) {
+      const m = ctrl.mode;
+      const reason = ctrl.lastMessage;
+      const specific = reason === 'needsTerrain' && m.kind === 'build' ? S.needsTerrain[m.building] : undefined;
+      el.toast.textContent = specific ?? S.error[reason] ?? reason;
+      el.toast.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        el.toast.hidden = true;
+        ctrl.lastMessage = '';
+        lastMsg = '';
+      }, 1800);
+    }
+    lastMsg = ctrl.lastMessage;
+    render();
+  });
+
+  function renderPanelShell(): void {
+    const id = ctrl.selected;
+    panelFor = id;
+    const b = id === null ? undefined : ctrl.sim.state.buildings[id];
+    if (!b) {
+      el.panel.hidden = true;
+      return;
+    }
+    el.panel.hidden = false;
+    const def = BUILDINGS[b.type];
+    let body = `<div class="live"></div>`;
+    if (b.type === 'keep') {
+      body = `
+        <h3>${S.ui.taxes}</h3>
+        <input type="range" name="tax" min="${BALANCE.tax.min}" max="${BALANCE.tax.max}" step="1" value="${ctrl.sim.state.tax}">
+        <div class="taxlabel"></div>
+        <h3>${S.ui.rations}</h3>
+        <div class="rations">${S.rations.map((t, i) => `<button data-rations="${i}">${t}</button>`).join('')}</div>
+        <div class="live"></div>`;
+    }
+    el.panel.innerHTML = `
+      <div class="phead">${img(b.type, 'thumb')}<div><h2>${S.building[b.type]}</h2><p>${S.buildingInfo[b.type]}</p></div><button class="close" data-close="1">✕</button></div>
+      ${body}
+      ${def.buildable ? `<button class="danger" data-demolish="${b.id}">${S.ui.demolish}</button>` : ''}`;
+  }
+
+  function renderPanelLive(): void {
+    const id = ctrl.selected;
+    const b = id === null ? undefined : ctrl.sim.state.buildings[id];
+    if (!b) return;
+    const live = el.panel.querySelector('.live') as HTMLElement;
+    const def = BUILDINGS[b.type];
+    const sim = ctrl.sim;
+    const rows: string[] = [];
+    if (def.job) {
+      const w = b.workerId !== null ? sim.state.peasants[b.workerId] : undefined;
+      rows.push(`<div class="row"><span>${S.ui.worker}</span><b>${w ? S.task[w.task] : S.ui.noWorker}</b></div>`);
+      const jb = (BALANCE.jobs as Record<string, { workTicks?: number; processTicks?: number }>)[b.type];
+      const total = jb.workTicks ?? jb.processTicks ?? 1;
+      const pct = w?.task === 'work' ? Math.min(100, (b.progress / total) * 100) : 0;
+      rows.push(`<div class="row"><span>${S.ui.progress}</span><div class="bar"><i style="width:${pct}%"></i></div></div>`);
+      if (def.job.kind === 'produce' && def.job.input) {
+        const r = def.job.input;
+        rows.push(`<div class="row"><span>${S.ui.input}</span><b>${img(r, 'ico sm')}${b.store[r] ?? 0} / ${inputBufferMax(b)}</b></div>`);
+      }
+      if (w?.carry) rows.push(`<div class="row"><span>${S.task.toDeliver}</span><b>${img(w.carry.res, 'ico sm')}${w.carry.qty}</b></div>`);
+    }
+    if (def.storage) {
+      const items = Object.entries(b.store).filter(([, v]) => (v ?? 0) > 0);
+      rows.push(`<div class="row"><span>${S.ui.capacity}</span><b>${storedTotal(b)} / ${capacityOf(b)}</b></div>`);
+      rows.push(`<div class="grid">${items.map(([r, v]) => `<span>${img(r)}${v}</span>`).join('') || S.ui.empty}</div>`);
+    }
+    if (b.type === 'keep') {
+      const s = sim.state;
+      const taxIdx = s.tax - BALANCE.tax.min;
+      const gpp = BALANCE.tax.goldPerPerson[taxIdx];
+      (el.panel.querySelector('.taxlabel') as HTMLElement).textContent =
+        `${S.tax[taxIdx]} · ${signed(Math.round(gpp * sim.population() * 10) / 10)} ${S.resource.gold.toLowerCase()} / 10 s`;
+      const slider = el.panel.querySelector('input[name=tax]') as HTMLInputElement;
+      if (document.activeElement !== slider) slider.value = String(s.tax);
+      el.panel.querySelectorAll<HTMLElement>('[data-rations]').forEach((btn) => btn.classList.toggle('on', Number(btn.dataset.rations) === s.rations));
+      const f = s.popularity.factors;
+      const fRows = (Object.keys(f) as FactorId[])
+        .map((k) => `<div class="row"><span>${S.factor[k]}</span><b class="${f[k] > 0 ? 'pos' : f[k] < 0 ? 'neg' : ''}">${signed(f[k])}</b></div>`)
+        .join('');
+      const t = totals(s);
+      const food = FOOD_IDS.reduce((n, r) => n + (t[r] ?? 0), 0);
+      const perPeriod = sim.population() * BALANCE.food.perPerson[s.rations];
+      const periods = perPeriod > 0 ? Math.floor(food / perPeriod) : Infinity;
+      const foodSecs = periods === Infinity ? '∞' : `${Math.round((periods * BALANCE.food.periodTicks) / 10)} s`;
+      rows.push(`<h3>${S.ui.breakdown}</h3>${fRows}<div class="row sum"><span>${S.ui.popularity}</span><b>${fmt(s.popularity.value)} (${signed(s.popularity.trend)})</b></div>`);
+      rows.push(`<div class="row"><span>${S.ui.housing}</span><b>${sim.population()} / ${sim.housing()}</b></div>`);
+      rows.push(`<div class="row"><span>${S.ui.foodLeft}</span><b>${foodSecs}</b></div>`);
+      rows.push(`<p class="note">${S.ui.arrive}</p>`);
+    }
+    live.innerHTML = rows.join('');
+  }
+
+  function render(): void {
+    const sim = ctrl.sim;
+    const s = sim.state;
+    const t = totals(s);
+    el.gold.innerHTML = `${img('gold')}<b>${fmt(s.gold)}</b>`;
+    el.pop.innerHTML = `<span>${S.ui.population}</span><b>${sim.population()} / ${sim.housing()}</b>`;
+    const tr = s.popularity.trend;
+    el.popularity.innerHTML = `<span>${S.ui.popularity}</span><b>${fmt(s.popularity.value)}</b><em class="${tr > 0 ? 'pos' : tr < 0 ? 'neg' : ''}" title="${tr > 0 ? S.ui.trendUp : tr < 0 ? S.ui.trendDown : ''}">${tr > 0 ? '▲' : tr < 0 ? '▼' : '•'} ${signed(tr)}</em>`;
+    el.res.innerHTML = TOP_RES.map((r) => `<span title="${S.resource[r]}">${img(r)}${t[r] ?? 0}</span>`).join('');
+    el.speed.querySelectorAll<HTMLElement>('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.speed) === ctrl.speed));
+    const m = ctrl.mode;
+    el.builds.querySelectorAll<HTMLElement>('.bld').forEach((b) => {
+      const id = b.dataset.b!;
+      b.classList.toggle('on', (m.kind === 'build' && m.building === id) || (m.kind === 'demolish' && id === 'demolish'));
+      if (id !== 'demolish') b.classList.toggle('poor', !canAfford(s, BALANCE.cost[id as BuildingId]));
+    });
+    if (panelFor !== ctrl.selected || (ctrl.selected !== null && !s.buildings[ctrl.selected])) renderPanelShell();
+    renderPanelLive();
+  }
+
+  render();
+  window.setInterval(render, 250);
+}

@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "hra", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "5181"], "port": 5181 }
+  ]
+}
