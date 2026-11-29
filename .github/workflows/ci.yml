@@ -1,11 +1,20 @@
-name: Test and build
+name: Test, build and deploy
 
-# GitHub Pages is not available for this private repo on the current plan; the playable build is published
-# as a Claude artifact instead (see README). This workflow keeps tests and the build green on every push.
+# Every push to main: run the simulation tests, build, and publish to GitHub Pages
+# (https://kuba-rndm.github.io/game-basic_castles/).
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -19,3 +28,16 @@ jobs:
       - run: npm ci
       - run: npx vitest run
       - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

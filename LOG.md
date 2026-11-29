@@ -12,6 +12,10 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-11-29 23:45, veřejné repo a Pages
+- **Kuba:** „tak já to repo dám veřejný klidně“.
+- **Uděláno:** historie prověřená (žádné klíče ani osobní údaje, commity s noreply e-mailem), repo veřejné, GitHub Pages přes Actions: https://kuba-rndm.github.io/game-basic_castles/. Artefakt s buildem zůstává jako záloha.
+
 ### 2026-11-29 23:30, hratelný odkaz
 - **Kuba:** „zveřejni“ (GitHub Pages).
 - **Rozhodnuto:** Pages pro soukromé repo tarif neumožňuje (HTTP 422); repo nezveřejňuji (LOG a poznámky jsou interní). Build je soukromý Claude artefakt https://claude.ai/artifact/B6V6ogMjKozHWBvZHcnhzK, sdílí se přes Share. CI workflow testuje a builduje každý push.
