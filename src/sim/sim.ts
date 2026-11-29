@@ -11,6 +11,7 @@ import { Pathfinder } from './pathfinding';
 import { createRng, nextInt } from './rng';
 import type { Building, GameState, Peasant } from './state';
 import { updateFood } from './systems/food';
+import { MISSION_CHECK_TICKS, updateMissions } from './systems/missions';
 import { updatePopularity } from './systems/popularity';
 import { assignJobs, releaseWorker, sendToCampfire, updatePeasant } from './systems/workers';
 
@@ -50,6 +51,7 @@ export class Simulation {
         trend: 0,
       },
       food: { debt: 0, eatenTypes: [], effectiveRations: 2, shortage: false },
+      missions: { index: 0, baseline: {}, completed: [] },
       nextId: 1,
       stats: { produced: {}, arrived: 0, left: 0 },
     };
@@ -87,6 +89,7 @@ export class Simulation {
     for (const p of Object.values(s.peasants)) updatePeasant(this, p);
     if (s.tick % BALANCE.food.periodTicks === 0) updateFood(this);
     if (s.tick % BALANCE.popularity.periodTicks === 0) updatePopularity(this);
+    if (s.tick % MISSION_CHECK_TICKS === 0) updateMissions(this);
   }
 
   run(ticks: number): void {

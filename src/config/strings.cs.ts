@@ -44,6 +44,10 @@ export const S = {
     bread: 'Chléb',
     gold: 'Zlato',
   } satisfies Record<ResourceId, string>,
+  /** Genitive for counts ("20 dřeva"). */
+  resourceGen: {
+    wood: 'dřeva', stone: 'kamene', apple: 'jablek', meat: 'zvěřiny', wheat: 'obilí', flour: 'mouky', bread: 'chleba', gold: 'zlata',
+  } satisfies Record<ResourceId, string>,
   task: {
     idle: 'čeká u ohniště',
     arriving: 'jde k ohništi',
@@ -67,6 +71,20 @@ export const S = {
   taskAt: {
     hunter_lodge: { toResource: 'jde na lov', harvest: 'loví', work: 'porcuje úlovek' },
   } as Partial<Record<BuildingId, Partial<Record<Task, string>>>>,
+  mission: {
+    wood: { title: 'Dřevo pro panství', intro: 'Bez dřeva se nic nepostaví. Postav dřevorubce kousek od lesa.', reward: 'Odměna: 20 kamene' },
+    food: { title: 'Plná sýpka', intro: 'Lidé zůstanou, když se dobře najedí. Přidej k jablkům zvěřinu a postav jim střechu.', reward: 'Odměna: 100 zlata' },
+  } as Record<string, { title: string; intro: string; reward: string }>,
+  objective: {
+    build: (name: string, n: number) => (n > 1 ? `Postav: ${name} (${n}×)` : `Postav: ${name}`),
+    /** res = genitive form from resourceGen. */
+    produce: (res: string, n: number) => `Získej ${n} ${res}`,
+    population: (n: number) => `Měj ${n} lidí`,
+    foodTypes: (n: number) => `Měj v sýpce ${n} druhy jídla`,
+  },
+  missionLabel: 'Úkol',
+  missionDone: 'Úkol splněn',
+  missionsAllDone: 'Úvod máš za sebou. Panství je tvoje.',
   rations: ['Žádné', 'Poloviční', 'Normální', 'Dvojité'],
   /** Index = tax level - BALANCE.tax.min. */
   tax: ['Štědré úplatky', 'Úplatky', 'Drobné úplatky', 'Bez daní', 'Nízké daně', 'Mírné daně', 'Vyšší daně', 'Vysoké daně', 'Krutá daň'],

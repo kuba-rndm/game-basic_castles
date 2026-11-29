@@ -76,6 +76,14 @@ export interface FoodState {
   shortage: boolean;
 }
 
+export interface MissionState {
+  /** Index into MISSIONS; equals MISSIONS.length when all are done. */
+  index: number;
+  /** stats.produced when the current mission started. */
+  baseline: ResourceBag;
+  completed: string[];
+}
+
 export interface GameState {
   version: 1;
   seed: number;
@@ -92,6 +100,7 @@ export interface GameState {
   rations: number;
   popularity: PopularityState;
   food: FoodState;
+  missions: MissionState;
   nextId: number;
   /** Counters for tests and the HUD. */
   stats: { produced: ResourceBag; arrived: number; left: number };

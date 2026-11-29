@@ -4,6 +4,8 @@ import { BALANCE } from '../../config/balance';
 import { BUILDING_IDS, BUILDINGS, type BuildingId } from '../../config/buildings';
 import { FOOD_IDS, type ResourceBag, type ResourceId } from '../../config/resources';
 import { S } from '../../config/strings.cs';
+import { MISSIONS } from '../../config/missions';
+import { objectiveProgress } from '../../sim/systems/missions';
 import { capacityOf, canAfford, inputBufferMax, storedTotal, totals } from '../../sim/logistics';
 import type { FactorId } from '../../sim/state';
 import { drawPlaceholder, fileUrl, MANIFEST } from '../assets';
@@ -41,6 +43,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       <div class="res" data-k="res"></div>
       <div class="speed" data-k="speed"></div>
     </div>
+    <div class="mission" data-k="mission"></div>
     <div class="panel" data-k="panel" hidden></div>
     <div class="toast" data-k="toast" hidden></div>
     <div class="bottom">
@@ -50,7 +53,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
   const q = (k: string) => root.querySelector(`[data-k="${k}"]`) as HTMLElement;
   const el = {
     gold: q('gold'), pop: q('pop'), popularity: q('popularity'), res: q('res'), speed: q('speed'),
-    panel: q('panel'), toast: q('toast'), builds: q('builds'),
+    panel: q('panel'), toast: q('toast'), builds: q('builds'), mission: q('mission'),
   };
 
   // Speed buttons.
@@ -98,19 +101,31 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
 
   let toastTimer = 0;
   let lastMsg = '';
+  let missionsSeen = ctrl.sim.state.missions.completed.length;
+  let allDoneDismissed = false;
+  el.mission.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-dismiss]')) {
+      allDoneDismissed = true;
+      el.mission.hidden = true;
+    }
+  });
+  const showToast = (text: string, ok = false) => {
+    el.toast.textContent = text;
+    el.toast.classList.toggle('ok', ok);
+    el.toast.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      el.toast.hidden = true;
+      ctrl.lastMessage = '';
+      lastMsg = '';
+    }, ok ? 3500 : 1800);
+  };
   ctrl.on(() => {
     if (ctrl.lastMessage && ctrl.lastMessage !== lastMsg) {
       const m = ctrl.mode;
       const reason = ctrl.lastMessage;
       const specific = reason === 'needsTerrain' && m.kind === 'build' ? S.needsTerrain[m.building] : undefined;
-      el.toast.textContent = specific ?? S.error[reason] ?? reason;
-      el.toast.hidden = false;
-      window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(() => {
-        el.toast.hidden = true;
-        ctrl.lastMessage = '';
-        lastMsg = '';
-      }, 1800);
+      showToast(specific ?? S.error[reason] ?? reason);
     }
     lastMsg = ctrl.lastMessage;
     render();
@@ -194,9 +209,43 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     live.innerHTML = rows.join('');
   }
 
+  function renderMission(): void {
+    const ms = ctrl.sim.state.missions;
+    if (ms.completed.length > missionsSeen) {
+      const id = ms.completed[ms.completed.length - 1];
+      showToast(`${S.missionDone}: ${S.mission[id].title}. ${S.mission[id].reward}`, true);
+      missionsSeen = ms.completed.length;
+    }
+    const m = MISSIONS[ms.index];
+    if (!m) {
+      el.mission.hidden = allDoneDismissed;
+      el.mission.innerHTML = `<div class="mtitle">${S.missionsAllDone}</div><button class="close" data-dismiss="1">✕</button>`;
+      return;
+    }
+    const t = S.mission[m.id];
+    const rows = m.objectives.map((o) => {
+      const p = objectiveProgress(ctrl.sim, o);
+      const ok = p.have >= p.need;
+      const label =
+        o.kind === 'build' ? S.objective.build(S.building[o.building], o.count)
+        : o.kind === 'produce' ? S.objective.produce(S.resourceGen[o.res], o.qty)
+        : o.kind === 'population' ? S.objective.population(o.count)
+        : S.objective.foodTypes(o.count);
+      const count = p.need > 1 ? `<em>${Math.min(p.have, p.need)}/${p.need}</em>` : '';
+      return `<li class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : ''}</i><span>${label}</span>${count}</li>`;
+    });
+    el.mission.innerHTML = `
+      <div class="mlabel">${S.missionLabel} ${ms.index + 1}/${MISSIONS.length}</div>
+      <div class="mtitle">${t.title}</div>
+      <p>${t.intro}</p>
+      <ul>${rows.join('')}</ul>
+      <div class="mreward">${t.reward}</div>`;
+  }
+
   function render(): void {
     const sim = ctrl.sim;
     const s = sim.state;
+    renderMission();
     const t = totals(s);
     el.gold.innerHTML = `${img('gold')}<b>${fmt(s.gold)}</b>`;
     el.pop.innerHTML = `<span>${S.ui.population}</span><b>${sim.population()} / ${sim.housing()}</b>`;
