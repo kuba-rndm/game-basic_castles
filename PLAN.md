@@ -1,13 +1,13 @@
 # Hradní hra: plán MVP (k odsouhlasení)
 
-Pracovní název repa `hradni-hra`, název hry zatím žádný (rozhodneš později). Jen ekonomika, žádný boj.
+Repo `kuba-rndm/game-basic_castles` (původně pracovně hradni-hra), název hry zatím žádný (rozhodneš později). Jen ekonomika, žádný boj.
 
 ## Stack (ověřeno 28. 11. 2026)
 Phaser 4.2.1, Vite 8.4, TypeScript 7.0 strict, Vitest 5.1, Node 25.
 
 ## Souborová struktura
 ```
-hradni-hra/
+game-basic_castles/
   index.html, package.json, tsconfig.json, vite.config.ts, README.md, PLAN.md
   assets/manifest.json          id -> soubor, rozměr, anchor; bez souboru = placeholder
   src/config/
@@ -76,7 +76,7 @@ HUD dělám v HTML/CSS nad canvasem, ne v Phaseru: ostřejší čeština, rychle
 Startovní suroviny (návrh): 100 dřeva, 40 kamene, 40 jablek, 500 zlata, 8 poddaných.
 
 ## Milníky a commity
-(a) mapa + kamera, (b) stavění z konfigurace + ghost + demolice, (c) poddaní + A* + dřevo a kámen, (d) jídlo, daně, oblíbenost, populace, (e) HUD panely + balancing. Commit po každém. Lokální git, dokud nezaložíš `kuba-rndm/hradni-hra` na GitHubu; pak push a registrace v `projekty.md`.
+(a) mapa + kamera, (b) stavění z konfigurace + ghost + demolice, (c) poddaní + A* + dřevo a kámen, (d) jídlo, daně, oblíbenost, populace, (e) HUD panely + balancing. Commit po každém. Lokální git, dokud nezaložíš repo na GitHubu (hotovo: `kuba-rndm/game-basic_castles`); pak push a registrace v `projekty.md`.
 
 ## Rozdělení práce
 - **Proud A (já):** celé MVP v `src/`, `tests/`, `assets/`.
