@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Směr C: Rytina</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&amp;family=EB+Garamond:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2f4f7f}a:hover{color:#1d3354}
+</style>
+</helmet>
+<div style="width: 1920px; height: 3600px; position: relative; overflow: hidden; background: #efe5cc; color: #2a2118; font-family: 'EB Garamond', serif">
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+<defs>
+  <pattern id="r-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#2a2118" stroke-width="1.1"/></pattern>
+  <pattern id="r-hatch-fine" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M0 0V4" stroke="#2a2118" stroke-width="0.7"/></pattern>
+
+  <symbol id="r-grass" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#bcc391"/>
+    <path d="M9 18l2-5l2 5M40 11l2-5l2 5M25 38l2-5l2 5M50 48l2-5l2 5M7 54l2-5l2 5M55 27l2-4l2 4" stroke="#5d6440" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="r-fertile" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#cfab72"/>
+    <path d="M0 12H64M0 28H64M0 44H64M0 60H64" stroke="#2a2118" stroke-width="1.3"/>
+    <path d="M0 15H64M0 31H64M0 47H64M0 63H64" stroke="#2a2118" stroke-width="0.6" opacity="0.6"/>
+  </symbol>
+  <symbol id="r-rock" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#c2baab"/>
+    <path d="M6 42L12 24L26 18L38 26L42 42Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M26 18L38 26L42 42H30Z" fill="url(#r-hatch)" opacity="0.6"/>
+    <path d="M26 18L30 42" stroke="#2a2118" stroke-width="1.2"/>
+    <path d="M38 60L44 48L56 46L62 60Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M56 46L62 60H52Z" fill="url(#r-hatch)" opacity="0.6"/>
+    <path d="M48 12h4M16 56h3" stroke="#2a2118" stroke-width="1.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="r-forest" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#a7b07c"/>
+    <path d="M20 40V26" stroke="#2a2118" stroke-width="2.4"/>
+    <path d="M8 24q-4-8 4-11q0-8 8-8q8 0 8 8q8 3 4 11q2 6-6 6H14q-8 0-6-6Z" fill="#7d9466" stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M22 8q8 1 8 8q6 4 2 10q-2 4-10 4Z" fill="url(#r-hatch)" opacity="0.55"/>
+    <path d="M46 60V46" stroke="#2a2118" stroke-width="2.4"/>
+    <path d="M34 44q-4-8 4-11q0-8 8-8q8 0 8 8q8 3 4 11q2 6-6 6H40q-8 0-6-6Z" fill="#6f8a5a" stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M48 28q8 1 8 8q6 4 2 10q-2 4-10 4Z" fill="url(#r-hatch)" opacity="0.55"/>
+  </symbol>
+  <symbol id="r-water" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#94b6b6"/>
+    <path d="M6 16q4-3 8 0q4 3 8 0M34 38q4-3 8 0q4 3 8 0M12 54q4-3 8 0M44 6q3-2 6 0" stroke="#2a2118" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="r-keep" viewBox="0 0 192 256">
+    <path d="M10 242H186" stroke="#2a2118" stroke-width="1.4"/><path d="M20 248H176" stroke="#2a2118" stroke-width="0.8"/>
+    <rect x="24" y="112" width="144" height="36" fill="#efe5cc" stroke="#2a2118" stroke-width="2"/>
+    <rect x="76" y="40" width="40" height="104" fill="#e6d9b8" stroke="#2a2118" stroke-width="2"/>
+    <rect x="102" y="40" width="14" height="104" fill="url(#r-hatch)" opacity="0.5"/>
+    <path d="M90 66v14M96 66v14" stroke="#2a2118" stroke-width="2"/>
+    <path d="M70 44L96 2L122 44Z" fill="#2f4f7f" stroke="#2a2118" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M96 2L122 44H104Z" fill="url(#r-hatch)" opacity="0.6"/>
+    <rect x="24" y="142" width="144" height="98" fill="#e6d9b8" stroke="#2a2118" stroke-width="2"/>
+    <path d="M24 162H168M24 186H168M24 210H168M50 142V162M90 142V162M130 142V162M70 162V186M110 162V186M150 162V186M50 186V210M130 186V210M70 210V240M120 210V240" stroke="#2a2118" stroke-width="0.9" opacity="0.7"/>
+    <path d="M24 134h12v8h10v-8h12v8h10v-8h12v8h10v-8h12v8h10v-8h12v8h10v-8h12v8" fill="none" stroke="#2a2118" stroke-width="2" stroke-linejoin="miter"/>
+    <path d="M80 240V212a16 16 0 0 1 32 0V240Z" fill="#7a5a3a" stroke="#2a2118" stroke-width="2"/>
+    <path d="M88 240V214M96 240V206M104 240V214" stroke="#2a2118" stroke-width="1"/>
+    <rect x="10" y="100" width="30" height="140" fill="#e6d9b8" stroke="#2a2118" stroke-width="2"/>
+    <rect x="28" y="100" width="12" height="140" fill="url(#r-hatch)" opacity="0.5"/>
+    <rect x="152" y="100" width="30" height="140" fill="#e6d9b8" stroke="#2a2118" stroke-width="2"/>
+    <rect x="170" y="100" width="12" height="140" fill="url(#r-hatch)" opacity="0.5"/>
+    <path d="M22 150v16M164 150v16" stroke="#2a2118" stroke-width="2.4"/>
+    <path d="M4 102L25 56L46 102Z" fill="#2f4f7f" stroke="#2a2118" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M146 102L167 56L188 102Z" fill="#2f4f7f" stroke="#2a2118" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M25 56L46 102H32ZM167 56L188 102H174Z" fill="url(#r-hatch)" opacity="0.6"/>
+    <path d="M167 56V36" stroke="#2a2118" stroke-width="1.8"/><path d="M167 36q8 2 14 0q-3 4 0 8q-6 2-14 0Z" fill="#a9472f" stroke="#2a2118" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M25 56V38" stroke="#2a2118" stroke-width="1.8"/><path d="M25 38q8 2 14 0q-3 4 0 8q-6 2-14 0Z" fill="#c8962e" stroke="#2a2118" stroke-width="1.4" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="r-stockpile" viewBox="0 0 192 256">
+    <rect x="8" y="78" width="176" height="166" fill="#dcc79c" stroke="#2a2118" stroke-width="2"/>
+    <path d="M20 100h20M140 120h24M30 232h30M150 220h16" stroke="#2a2118" stroke-width="0.9" opacity="0.6"/>
+    <path d="M18 104V64L112 58V100" fill="#a07a50" stroke="#2a2118" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M10 70L62 42L120 60L114 72L62 56L16 82Z" fill="#a9472f" stroke="#2a2118" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M62 42L120 60L114 72L62 56Z" fill="url(#r-hatch)" opacity="0.55"/>
+    <g stroke="#2a2118" stroke-width="1.6">
+      <rect x="30" y="160" width="62" height="13" rx="6.5" fill="#a07a50"/><rect x="34" y="148" width="58" height="13" rx="6.5" fill="#b08a5c"/><rect x="40" y="136" width="50" height="13" rx="6.5" fill="#a07a50"/>
+      <circle cx="92" cy="166.5" r="6.5" fill="#e3c897"/><circle cx="92" cy="154.5" r="6.5" fill="#e3c897"/><circle cx="90" cy="142.5" r="6.5" fill="#e3c897"/>
+    </g>
+    <path d="M112 180L118 162L134 152L150 156L162 172L160 180Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M134 152L150 156L162 172L160 180H146Z" fill="url(#r-hatch)" opacity="0.55"/>
+    <g stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round"><path d="M64 230q-4-22 8-26q-4-6 2-8h10q6 2 2 8q12 4 8 26Z" fill="#efe5cc"/><path d="M96 232q-4-22 8-26q-4-6 2-8h10q6 2 2 8q12 4 8 26Z" fill="#e6d9b8"/></g>
+    <path d="M4 248V232M64 248V232M124 248V232M188 248V232M4 238H188" stroke="#2a2118" stroke-width="2.2"/>
+  </symbol>
+
+  <symbol id="r-wheat_farm" viewBox="0 0 192 256">
+    <rect x="6" y="72" width="180" height="176" fill="#dcbd6a" stroke="#2a2118" stroke-width="2"/>
+    <path d="M12 92H180M12 112H180M12 132H180M12 152H180M12 172H180M12 192H180M12 212H180M12 232H180" stroke="#2a2118" stroke-width="1" opacity="0.7"/>
+    <g stroke="#2a2118" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M40 124l-8 16h16Z" fill="#c8962e"/><path d="M88 164l-8 16h16Z" fill="#c8962e"/><path d="M136 124l-8 16h16Z" fill="#c8962e"/><path d="M64 204l-8 16h16Z" fill="#c8962e"/><path d="M128 196l-8 16h16Z" fill="#c8962e"/>
+    </g>
+    <path d="M154 96V40M140 58H168" stroke="#2a2118" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M144 60h20l-3 22h-14Z" fill="#a9472f" stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="154" cy="40" r="7" fill="#efe5cc" stroke="#2a2118" stroke-width="1.6"/>
+    <path d="M142 36h24l-5-8h-14Z" fill="#c8962e" stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M4 250V236M64 250V236M124 250V236M188 250V236M4 242H188" stroke="#2a2118" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="r-mill" viewBox="0 0 128 192">
+    <path d="M14 184H114" stroke="#2a2118" stroke-width="1.4"/>
+    <path d="M64 184V128M44 184L64 140L84 184" stroke="#2a2118" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <rect x="40" y="76" width="48" height="60" fill="#c49a64" stroke="#2a2118" stroke-width="2"/>
+    <rect x="72" y="76" width="16" height="60" fill="url(#r-hatch)" opacity="0.55"/>
+    <path d="M40 92H88M40 108H88M40 124H88" stroke="#2a2118" stroke-width="0.9"/>
+    <path d="M36 80L64 56L92 80Z" fill="#a9472f" stroke="#2a2118" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="56" y="112" width="12" height="16" fill="#2a2118"/>
+    <g stroke="#2a2118" stroke-width="1.5" fill="#efe5cc">
+      <g transform="rotate(30 64 70)"><path d="M62 70V8h4v62Z" fill="#7a5a3a"/><rect x="66" y="12" width="14" height="48"/><path d="M66 24h14M66 36h14M66 48h14"/></g>
+      <g transform="rotate(120 64 70)"><path d="M62 70V8h4v62Z" fill="#7a5a3a"/><rect x="66" y="12" width="14" height="48"/><path d="M66 24h14M66 36h14M66 48h14"/></g>
+      <g transform="rotate(210 64 70)"><path d="M62 70V8h4v62Z" fill="#7a5a3a"/><rect x="66" y="12" width="14" height="48"/><path d="M66 24h14M66 36h14M66 48h14"/></g>
+      <g transform="rotate(300 64 70)"><path d="M62 70V8h4v62Z" fill="#7a5a3a"/><rect x="66" y="12" width="14" height="48"/><path d="M66 24h14M66 36h14M66 48h14"/></g>
+    </g>
+    <circle cx="64" cy="70" r="5" fill="#2a2118"/>
+  </symbol>
+
+  <symbol id="r-woodcutter" viewBox="0 0 64 128">
+    <path d="M2 124H62" stroke="#2a2118" stroke-width="1.2"/>
+    <path d="M6 122V92L40 84V122Z" fill="#c49a64" stroke="#2a2118" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M28 87V122H40V84Z" fill="url(#r-hatch)" opacity="0.5"/>
+    <path d="M2 96L22 62L46 88L40 92L22 72L8 98Z" fill="#8a6a44" stroke="#2a2118" stroke-width="1.8" stroke-linejoin="round"/>
+    <rect x="15" y="104" width="10" height="18" fill="#2a2118"/>
+    <g stroke="#2a2118" stroke-width="1.4"><circle cx="49" cy="116" r="6" fill="#e3c897"/><circle cx="58" cy="116" r="5" fill="#e3c897"/><circle cx="54" cy="106" r="5.5" fill="#e3c897"/></g>
+    <path d="M49 116m-2 0a2 2 0 1 0 4 0" stroke="#2a2118" stroke-width="0.8" fill="none"/>
+    <path d="M50 99L56 82" stroke="#2a2118" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M53 84l7-4l2 6l-6 2Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="1.4" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="r-hovel" viewBox="0 0 64 128">
+    <path d="M4 124H60" stroke="#2a2118" stroke-width="1.2"/>
+    <rect x="12" y="92" width="40" height="30" fill="#efe5cc" stroke="#2a2118" stroke-width="1.8"/>
+    <path d="M12 92L52 122M52 92L12 122" stroke="#7a5a3a" stroke-width="1.6" opacity="0.8"/>
+    <rect x="26" y="106" width="11" height="16" fill="#7a5a3a" stroke="#2a2118" stroke-width="1.4"/>
+    <rect x="40" y="56" width="7" height="18" fill="#c2baab" stroke="#2a2118" stroke-width="1.4"/>
+    <path d="M5 96L32 52L59 96Z" fill="#d6b166" stroke="#2a2118" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M32 52L59 96H40Z" fill="url(#r-hatch)" opacity="0.5"/>
+    <path d="M14 90l10-20M24 92l8-28M36 92l2-22" stroke="#2a2118" stroke-width="0.9" opacity="0.7"/>
+  </symbol>
+
+  <symbol id="r-campfire" viewBox="0 0 64 128">
+    <g fill="#c2baab" stroke="#2a2118" stroke-width="1.4"><ellipse cx="14" cy="110" rx="5" ry="4"/><ellipse cx="50" cy="110" rx="5" ry="4"/><ellipse cx="22" cy="118" rx="5" ry="4"/><ellipse cx="42" cy="118" rx="5" ry="4"/><ellipse cx="32" cy="120" rx="5" ry="4"/></g>
+    <path d="M22 110l20-6M22 104l20 6" stroke="#2a2118" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 80q10 10 8 20q-2 8-8 8q-8 0-9-8q-1-8 6-12q-2 6 2 8q2-8 1-16Z" fill="#c8962e" stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M32 94q4 4 3 8q-1 3-3 3q-3 0-3-3q0-4 3-8Z" fill="#a9472f"/>
+  </symbol>
+
+  <symbol id="r-ico-wood" viewBox="0 0 32 32">
+    <g stroke="#2a2118" stroke-width="1.4"><rect x="3" y="17" width="22" height="10" rx="5" fill="#a07a50"/><circle cx="25" cy="22" r="5" fill="#e3c897"/><rect x="5" y="7" width="20" height="10" rx="5" fill="#b08a5c"/><circle cx="25" cy="12" r="5" fill="#e3c897"/></g>
+    <path d="M8 22h12M10 12h10" stroke="#2a2118" stroke-width="0.8"/>
+  </symbol>
+  <symbol id="r-ico-stone" viewBox="0 0 32 32">
+    <path d="M3 26L7 14L17 8L27 12L30 24L26 28H6Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M17 8L27 12L30 24L26 28H18Z" fill="url(#r-hatch)" opacity="0.6"/><path d="M17 8L18 28" stroke="#2a2118" stroke-width="1"/>
+  </symbol>
+  <symbol id="r-ico-apple" viewBox="0 0 32 32">
+    <path d="M16 11C8 6 3 13 5 20C7 27 12 29 16 27C20 29 25 27 27 20C29 13 24 6 16 11Z" fill="#b8473a" stroke="#2a2118" stroke-width="1.5"/>
+    <path d="M18 12C25 9 29 15 26 21C24 26 20 28 17 27Z" fill="url(#r-hatch-fine)" opacity="0.55"/>
+    <path d="M16 11Q17 5 23 4Q21 10 16 11Z" fill="#7d9466" stroke="#2a2118" stroke-width="1.2"/>
+  </symbol>
+  <symbol id="r-ico-wheat" viewBox="0 0 32 32">
+    <path d="M16 29L10 7M16 29L16 4M16 29L22 7" stroke="#2a2118" stroke-width="1.4" stroke-linecap="round"/>
+    <g fill="#dcbd6a" stroke="#2a2118" stroke-width="1.1"><ellipse cx="10" cy="8" rx="2.5" ry="4.5" transform="rotate(-15 10 8)"/><ellipse cx="16" cy="5" rx="2.5" ry="4.5"/><ellipse cx="22" cy="8" rx="2.5" ry="4.5" transform="rotate(15 22 8)"/><ellipse cx="12" cy="14" rx="2" ry="3.5" transform="rotate(-15 12 14)"/><ellipse cx="20" cy="14" rx="2" ry="3.5" transform="rotate(15 20 14)"/></g>
+    <rect x="12" y="19" width="8" height="4" fill="#a9472f" stroke="#2a2118" stroke-width="1.1"/>
+  </symbol>
+  <symbol id="r-ico-bread" viewBox="0 0 32 32">
+    <path d="M3 21Q3 10 16 9Q29 10 29 21Q29 26 24 26H8Q3 26 3 21Z" fill="#c49a64" stroke="#2a2118" stroke-width="1.5"/>
+    <path d="M18 10Q29 11 29 21Q29 26 24 26H18Z" fill="url(#r-hatch-fine)" opacity="0.5"/>
+    <path d="M9 14l3 6M15 12l3 7M21 14l3 6" stroke="#2a2118" stroke-width="1.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="r-ico-flour" viewBox="0 0 32 32">
+    <path d="M7 28q-3-14 5-18q-3-4 1-6h6q4 2 1 6q8 4 5 18Z" fill="#f6efdc" stroke="#2a2118" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M11 10h10" stroke="#a9472f" stroke-width="2"/>
+  </symbol>
+  <symbol id="r-ico-gold" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="12" fill="#c8962e" stroke="#2a2118" stroke-width="1.6"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#2a2118" stroke-width="0.9"/><path d="M16 10l2 4h4l-3 3l1 4l-4-2l-4 2l1-4l-3-3h4Z" fill="#efe5cc" stroke="#2a2118" stroke-width="0.8" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="r-ico-meat" viewBox="0 0 32 32">
+    <path d="M17 4C25 3 30 10 27 17C25 22 19 24 14 21L11 18C8 13 10 5 17 4Z" fill="#b8473a" stroke="#2a2118" stroke-width="1.5"/>
+    <path d="M27 14C25 20 20 23 15 21L19 15C22 16 25 14 27 10Z" fill="url(#r-hatch-fine)" opacity="0.55"/>
+    <path d="M12 19L7 24" stroke="#2a2118" stroke-width="4.6" stroke-linecap="round"/><path d="M12 19L7 24" stroke="#f6efdc" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="5" cy="24" r="2.5" fill="#f6efdc" stroke="#2a2118" stroke-width="1.2"/><circle cx="7.5" cy="27" r="2.5" fill="#f6efdc" stroke="#2a2118" stroke-width="1.2"/>
+  </symbol>
+  <symbol id="r-pe-top" viewBox="0 0 24 32">
+    <path d="M7 14Q12 11 17 14L17.5 26H6.5Z" fill="#a9472f" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M13 13L17 14L17.5 26H13Z" fill="url(#r-hatch-fine)" opacity="0.6"/>
+    <path d="M7 21H17.5" stroke="#2a2118" stroke-width="1.2"/>
+    <circle cx="12.5" cy="9" r="4.6" fill="#ecd3b0" stroke="#2a2118" stroke-width="1.1"/>
+    <path d="M17 9.5l1.6 1.2l-1.6 0.6" fill="#ecd3b0" stroke="#2a2118" stroke-width="0.8" stroke-linejoin="round"/>
+    <circle cx="15" cy="9" r="0.8" fill="#2a2118"/>
+    <path d="M7.6 11Q6.5 3 12.5 3.4Q17 3.6 17.4 7.4L12 7.6L11 12.5Z" fill="#efe5cc" stroke="#2a2118" stroke-width="1" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="r-peasant-e" viewBox="0 0 24 32">
+    <path d="M11 25L9.5 31M13 25L14.5 31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/>
+    <use href="#r-pe-top" width="24" height="32"/>
+  </symbol>
+  <symbol id="r-peasant-w" viewBox="0 0 24 32">
+    <g transform="translate(24 0) scale(-1 1)"><use href="#r-peasant-e" width="24" height="32"/></g>
+  </symbol>
+  <symbol id="r-peasant-s" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M6 14Q12 11 18 14L19 26H5Z" fill="#a9472f" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M13 12.5L18 14L19 26H13Z" fill="url(#r-hatch-fine)" opacity="0.6"/>
+    <path d="M5.5 21H18.5" stroke="#2a2118" stroke-width="1.2"/>
+    <circle cx="12" cy="9" r="4.6" fill="#ecd3b0" stroke="#2a2118" stroke-width="1.1"/>
+    <circle cx="10.2" cy="9.6" r="0.8" fill="#2a2118"/><circle cx="13.8" cy="9.6" r="0.8" fill="#2a2118"/>
+    <path d="M6.6 11Q6 3 12 3.2Q18 3 17.4 11L16 7.2H8Z" fill="#efe5cc" stroke="#2a2118" stroke-width="1" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="r-peasant-n" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M6 14Q12 11 18 14L19 26H5Z" fill="#a9472f" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M6 14L11 12.5V26H5Z" fill="url(#r-hatch-fine)" opacity="0.6"/>
+    <path d="M5.5 21H18.5" stroke="#2a2118" stroke-width="1.2"/>
+    <path d="M6.8 13Q5.5 3 12 3.2Q18.5 3 17.2 13Q12 15 6.8 13Z" fill="#efe5cc" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="r-hunter_lodge" viewBox="0 0 64 128">
+    <path d="M2 124H62" stroke="#2a2118" stroke-width="1.2"/>
+    <rect x="8" y="90" width="38" height="32" fill="#a07a50" stroke="#2a2118" stroke-width="1.8"/>
+    <path d="M8 98H46M8 106H46M8 114H46" stroke="#2a2118" stroke-width="0.9"/>
+    <rect x="32" y="90" width="14" height="32" fill="url(#r-hatch)" opacity="0.5"/>
+    <rect x="20" y="106" width="11" height="16" fill="#2a2118"/>
+    <path d="M3 94L27 62L51 94Z" fill="#7d9466" stroke="#2a2118" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M27 62L51 94H34Z" fill="url(#r-hatch)" opacity="0.55"/>
+    <path d="M27 66q-6-5-9-14M21 58l-5-1M27 66q6-5 9-14M33 58l5-1" stroke="#2a2118" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M49 122V96M60 122V96M48 98H61" stroke="#2a2118" stroke-width="2"/>
+    <path d="M50 100q5-2 9 0l-1 15q-3 2-7 0Z" fill="#c49a64" stroke="#2a2118" stroke-width="1.4" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="r-hu-top" viewBox="0 0 24 32">
+    <rect x="5" y="12" width="3" height="11" fill="#7a5a3a" stroke="#2a2118" stroke-width="0.9"/>
+    <path d="M5.5 12V9M7.5 12V9" stroke="#2a2118" stroke-width="1"/>
+    <path d="M7 14Q12 11 17 14L17.5 26H6.5Z" fill="#6f8a5a" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M13 13L17 14L17.5 26H13Z" fill="url(#r-hatch-fine)" opacity="0.6"/>
+    <path d="M7 21H17.5" stroke="#2a2118" stroke-width="1.2"/>
+    <circle cx="12.5" cy="9" r="4.6" fill="#ecd3b0" stroke="#2a2118" stroke-width="1.1"/>
+    <circle cx="15" cy="9.4" r="0.8" fill="#2a2118"/>
+    <path d="M7 11Q7 2 13 3Q18 4 18 8L12 7L10.5 12Z" fill="#4d6340" stroke="#2a2118" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M19 12Q23.5 19 19 26" stroke="#2a2118" stroke-width="1.5" fill="none"/><path d="M19 12V26" stroke="#2a2118" stroke-width="0.5"/>
+  </symbol>
+  <symbol id="r-hunter-e" viewBox="0 0 24 32">
+    <path d="M11 25L9.5 31M13 25L14.5 31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/>
+    <use href="#r-hu-top" width="24" height="32"/>
+  </symbol>
+  <symbol id="r-hunter-w" viewBox="0 0 24 32">
+    <g transform="translate(24 0) scale(-1 1)"><use href="#r-hunter-e" width="24" height="32"/></g>
+  </symbol>
+  <symbol id="r-hunter-s" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M6 14Q12 11 18 14L19 26H5Z" fill="#6f8a5a" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M13 12.5L18 14L19 26H13Z" fill="url(#r-hatch-fine)" opacity="0.6"/>
+    <path d="M5.5 21H18.5" stroke="#2a2118" stroke-width="1.2"/>
+    <circle cx="12" cy="9" r="4.6" fill="#ecd3b0" stroke="#2a2118" stroke-width="1.1"/>
+    <circle cx="10.2" cy="9.8" r="0.8" fill="#2a2118"/><circle cx="13.8" cy="9.8" r="0.8" fill="#2a2118"/>
+    <path d="M6 12Q5 1 12 1.5Q19 1 18 12L16.5 8Q12 5 7.5 8Z" fill="#4d6340" stroke="#2a2118" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M19.5 12Q23.5 19 19.5 26" stroke="#2a2118" stroke-width="1.5" fill="none"/>
+  </symbol>
+  <symbol id="r-hunter-n" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M6 14Q12 11 18 14L19 26H5Z" fill="#6f8a5a" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+    <rect x="10" y="12" width="4" height="11" fill="#7a5a3a" stroke="#2a2118" stroke-width="0.9"/>
+    <path d="M11 12V8.5M13 12V8.5" stroke="#2a2118" stroke-width="1.1"/>
+    <path d="M6 12Q5 1 12 1.5Q19 1 18 12Q12 14 6 12Z" fill="#4d6340" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="r-so-top" viewBox="0 0 24 32">
+    <path d="M7 14Q12 11 17 14L17.5 26H6.5Z" fill="#2f4f7f" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M7 21H17.5" stroke="#2a2118" stroke-width="1.2"/>
+    <circle cx="12.5" cy="9.5" r="4.6" fill="#ecd3b0" stroke="#2a2118" stroke-width="1.1"/>
+    <circle cx="15" cy="10" r="0.8" fill="#2a2118"/>
+    <path d="M7.5 8Q12.5 1 17.5 8Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="1" stroke-linejoin="round"/>
+    <rect x="5" y="7.2" width="15" height="2" fill="#c2baab" stroke="#2a2118" stroke-width="0.8"/>
+    <path d="M19 30V3" stroke="#2a2118" stroke-width="1.4"/><path d="M19 0.6l1.8 3.4h-3.6Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="0.7"/>
+    <path d="M6 15H14V20Q14 24 10 25.5Q6 24 6 20Z" fill="#a9472f" stroke="#2a2118" stroke-width="1"/><path d="M10 15.5V25M6.5 19H13.5" stroke="#c8962e" stroke-width="1.2"/>
+  </symbol>
+  <symbol id="r-soldier-e" viewBox="0 0 24 32">
+    <path d="M11 25L9.5 31M13 25L14.5 31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/>
+    <use href="#r-so-top" width="24" height="32"/>
+  </symbol>
+  <symbol id="r-soldier-w" viewBox="0 0 24 32">
+    <g transform="translate(24 0) scale(-1 1)"><use href="#r-soldier-e" width="24" height="32"/></g>
+  </symbol>
+  <symbol id="r-soldier-s" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M4 30V3" stroke="#2a2118" stroke-width="1.4"/><path d="M4 0.6l1.8 3.4h-3.6Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="0.7"/>
+    <path d="M6 14Q12 11 18 14L19 26H5Z" fill="#2f4f7f" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+    <circle cx="12" cy="9.5" r="4.6" fill="#ecd3b0" stroke="#2a2118" stroke-width="1.1"/>
+    <circle cx="10.2" cy="10.4" r="0.8" fill="#2a2118"/><circle cx="13.8" cy="10.4" r="0.8" fill="#2a2118"/>
+    <path d="M7 8Q12 1 17 8Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="1" stroke-linejoin="round"/>
+    <rect x="4.5" y="7.2" width="15" height="2" fill="#c2baab" stroke="#2a2118" stroke-width="0.8"/>
+    <path d="M14 15H22V20Q22 24 18 25.5Q14 24 14 20Z" fill="#a9472f" stroke="#2a2118" stroke-width="1"/><path d="M18 15.5V25M14.5 19H21.5" stroke="#c8962e" stroke-width="1.2"/>
+  </symbol>
+  <symbol id="r-soldier-n" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M20 30V3" stroke="#2a2118" stroke-width="1.4"/><path d="M20 0.6l1.8 3.4h-3.6Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="0.7"/>
+    <path d="M6 14Q12 11 18 14L19 26H5Z" fill="#2f4f7f" stroke="#2a2118" stroke-width="1.1" stroke-linejoin="round"/>
+    <circle cx="12" cy="9.5" r="4.6" fill="#7a5a3a" stroke="#2a2118" stroke-width="1.1"/>
+    <path d="M7 8Q12 1 17 8Z" fill="#d8d1c3" stroke="#2a2118" stroke-width="1" stroke-linejoin="round"/>
+    <rect x="4.5" y="7.2" width="15" height="2" fill="#c2baab" stroke="#2a2118" stroke-width="0.8"/>
+    <path d="M7.5 14H16.5V19.5Q16.5 24 12 25.5Q7.5 24 7.5 19.5Z" fill="#a9472f" stroke="#2a2118" stroke-width="1"/><path d="M12 14.5V25M8 18.5H16" stroke="#c8962e" stroke-width="1.2"/>
+  </symbol>
+
+  <pattern id="r-pat-grass" width="64" height="64" patternUnits="userSpaceOnUse"><use href="#r-grass" width="64" height="64"/></pattern>
+  <pattern id="r-pat-forest" width="64" height="64" patternUnits="userSpaceOnUse"><use href="#r-forest" width="64" height="64"/></pattern>
+  <pattern id="r-pat-rock" width="64" height="64" patternUnits="userSpaceOnUse"><use href="#r-rock" width="64" height="64"/></pattern>
+  <pattern id="r-pat-fertile" width="64" height="64" patternUnits="userSpaceOnUse"><use href="#r-fertile" width="64" height="64"/></pattern>
+  <pattern id="r-pat-water" width="64" height="64" patternUnits="userSpaceOnUse"><use href="#r-water" width="64" height="64"/></pattern>
+  <pattern id="r-pat-grid" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#e4d7b6"/><path d="M0 0.5H64M0.5 0V64" stroke="#b9a678" stroke-width="1" stroke-dasharray="4 3"/></pattern>
+  <filter id="r-sil"><feColorMatrix type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.13  0 0 0 0 0.09  0 0 0 1 0"/></filter>
+
+  <symbol id="r-map" viewBox="0 0 1920 1080">
+    <rect width="1920" height="1080" fill="url(#r-pat-grass)"/>
+    <path d="M0 0H384V128H448V320H320V448H192V704H0Z" fill="url(#r-pat-forest)"/>
+    <path d="M1472 0H1920V384H1792V448H1600V256H1472Z" fill="url(#r-pat-rock)"/>
+    <path d="M1664 576H1920V896H1728V768H1664Z" fill="url(#r-pat-water)"/>
+    <path d="M1664 576H1920V896H1728V768H1664Z" fill="none" stroke="#2a2118" stroke-width="2"/>
+    <path d="M448 640H1216V1080H448Z" fill="url(#r-pat-fertile)"/>
+    <path d="M480 388C620 430 760 520 928 520C1040 520 1150 500 1184 452M928 520C980 600 1060 610 1150 640M1184 452C1260 420 1360 340 1472 300" stroke="#e2d2a6" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M480 380C620 422 760 512 928 512M1184 444C1260 412 1360 332 1472 292" stroke="#2a2118" stroke-width="1" fill="none" stroke-dasharray="6 6" opacity="0.6"/>
+    <use href="#r-hovel" x="640" y="128" width="64" height="128"/>
+    <use href="#r-hovel" x="704" y="128" width="64" height="128"/>
+    <use href="#r-woodcutter" x="448" y="256" width="64" height="128"/>
+    <use href="#r-peasant-e" x="410" y="232" width="24" height="32"/>
+    <use href="#r-stockpile" x="1088" y="192" width="192" height="256"/>
+    <use href="#r-peasant-w" x="1330" y="296" width="24" height="32"/>
+    <use href="#r-ico-stone" x="1334" y="276" width="16" height="16"/>
+    <use href="#r-peasant-e" x="600" y="408" width="24" height="32"/>
+    <use href="#r-ico-wood" x="604" y="388" width="16" height="16"/>
+    <use href="#r-hovel" x="1280" y="384" width="64" height="128"/>
+    <use href="#r-keep" x="832" y="256" width="192" height="256"/>
+    <use href="#r-soldier-s" x="876" y="514" width="24" height="32"/>
+    <use href="#r-soldier-s" x="956" y="514" width="24" height="32"/>
+    <use href="#r-hunter_lodge" x="256" y="512" width="64" height="128"/>
+    <use href="#r-hunter-w" x="212" y="610" width="24" height="32"/>
+    <use href="#r-ico-meat" x="216" y="590" width="16" height="16"/>
+    <use href="#r-peasant-w" x="740" y="480" width="24" height="32"/>
+    <use href="#r-woodcutter" x="384" y="448" width="64" height="128"/>
+    <use href="#r-campfire" x="1088" y="448" width="64" height="128"/>
+    <use href="#r-peasant-s" x="1160" y="528" width="24" height="32"/>
+    <use href="#r-peasant-e" x="1050" y="540" width="24" height="32"/>
+    <use href="#r-peasant-s" x="996" y="600" width="24" height="32"/>
+    <use href="#r-ico-wheat" x="1000" y="580" width="16" height="16"/>
+    <rect x="1088" y="640" width="128" height="128" fill="#2f4f7f" fill-opacity="0.12" stroke="#2f4f7f" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>
+    <use href="#r-mill" x="1088" y="576" width="128" height="192"/>
+    <use href="#r-peasant-n" x="1140" y="770" width="24" height="32"/>
+    <use href="#r-ico-wheat" x="1144" y="750" width="16" height="16"/>
+    <use href="#r-wheat_farm" x="512" y="640" width="192" height="256"/>
+    <use href="#r-wheat_farm" x="768" y="640" width="192" height="256"/>
+    <use href="#r-peasant-e" x="720" y="860" width="24" height="32"/>
+  </symbol>
+</defs>
+</svg>
+
+<div style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden">
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Herní mapa: pevnost, pole, les a poddaní"><use href="#r-map" width="1920" height="1080"/></svg>
+
+  <div style="position: absolute; left: 0; top: 0; width: 1920px; height: 60px; box-sizing: border-box; padding: 0 20px; background: #efe5cc; border-bottom: 2px solid #2a2118; box-shadow: 0 4px 0 -2px #efe5cc, 0 5px 0 -2px #2a2118; display: flex; align-items: center; gap: 26px">
+    <span style="font-family: 'Grenze Gotisch', serif; font-weight: 800; font-size: 30px; color: #a9472f">Hradní hra</span>
+    <span style="font-size: 18px; font-style: italic; font-weight: 600">Léta páně prvního, z jara</span>
+    <span style="width: 1px; height: 30px; background: #2a2118"></span>
+    <span style="display: flex; align-items: center; gap: 8px"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-gold"/></svg><span style="font-weight: 800; font-size: 26px">500</span><span style="font-size: 16px; font-style: italic">zlata</span></span>
+    <span style="display: flex; align-items: center; gap: 8px"><svg width="21" height="28" viewBox="0 0 24 32" aria-hidden="true"><use href="#r-peasant-s"/></svg><span style="font-weight: 800; font-size: 26px">8 / 14</span><span style="font-size: 16px; font-style: italic">poddaných</span></span>
+    <span style="display: flex; align-items: center; gap: 8px"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#c8962e" stroke="#2a2118" stroke-width="1.6"/><circle cx="12" cy="13" r="1.5" fill="#2a2118"/><circle cx="20" cy="13" r="1.5" fill="#2a2118"/><path d="M10 19q6 6 12 0" stroke="#2a2118" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span style="font-weight: 800; font-size: 26px">62</span><span style="font-size: 16px; font-style: italic">oblíbenost</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1L13 11H1Z" fill="#3d5a2a"/></svg><span style="font-weight: 800; font-size: 20px; color: #3d5a2a">+3</span></span>
+    <span style="flex-grow: 1"></span>
+    <span style="display: flex; align-items: center; gap: 6px"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wood"/></svg><span style="font-weight: 800; font-size: 23px">100</span></span>
+    <span style="display: flex; align-items: center; gap: 6px"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-stone"/></svg><span style="font-weight: 800; font-size: 23px">40</span></span>
+    <span style="display: flex; align-items: center; gap: 6px"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-apple"/></svg><span style="font-weight: 800; font-size: 23px">40</span></span>
+    <span style="display: flex; align-items: center; gap: 6px"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wheat"/></svg><span style="font-weight: 800; font-size: 23px">12</span></span>
+    <span style="display: flex; align-items: center; gap: 6px"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-bread"/></svg><span style="font-weight: 800; font-size: 23px">0</span></span>
+    <span style="width: 1px; height: 30px; background: #2a2118"></span>
+    <span style="display: flex; gap: 4px">
+      <button style="height: 42px; min-width: 44px; padding: 0 10px; border: 2px solid #2a2118; background: #efe5cc; font: 700 17px 'EB Garamond', serif; color: #2a2118">Pauza</button>
+      <button style="height: 42px; min-width: 44px; padding: 0 10px; border: 2px solid #2a2118; background: #2f4f7f; font: 700 17px 'EB Garamond', serif; color: #efe5cc">1×</button>
+      <button style="height: 42px; min-width: 44px; padding: 0 10px; border: 2px solid #2a2118; background: #efe5cc; font: 700 17px 'EB Garamond', serif; color: #2a2118">3×</button>
+    </span>
+  </div>
+
+  <div style="position: absolute; right: 24px; bottom: 156px; width: 420px; box-sizing: border-box; background: #efe5cc; border: 2px solid #2a2118; outline: 1px solid #2a2118; outline-offset: -8px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 6px 6px 0 rgba(42,33,24,0.35)">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between">
+      <h3 style="margin: 0; font-family: 'EB Garamond', serif; font-weight: 700; font-size: 30px; line-height: 1"><span style="font-family: 'Grenze Gotisch', serif; font-size: 52px; color: #a9472f; line-height: 0.8">M</span>lýn</h3>
+      <button aria-label="Zavřít" style="width: 44px; height: 44px; border: 2px solid #2a2118; background: #efe5cc; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" stroke="#2a2118" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div style="display: flex; gap: 14px; align-items: center">
+      <div style="width: 84px; height: 104px; border: 1px solid #2a2118; background: #e4d7b6; display: flex; align-items: center; justify-content: center"><svg width="64" height="96" viewBox="0 0 128 192" aria-hidden="true"><use href="#r-mill"/></svg></div>
+      <div style="display: flex; flex-direction: column; gap: 4px; font-size: 18px; line-height: 1.3">
+        <p style="margin: 0"><strong>Mlynář</strong> <em>nese mouku do pekárny</em></p>
+        <p style="margin: 0">Z obilí mele mouku. Pekárna je 9 dlaždic daleko.</p>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 18px">
+      <div style="display: flex; align-items: center; gap: 8px"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wheat"/></svg><span style="width: 76px; font-weight: 700">Obilí</span><div style="flex-grow: 1; height: 10px; border: 1.5px solid #2a2118; overflow: hidden"><div style="width: 30%; height: 100%; background: #c8962e"></div></div><span style="width: 52px; text-align: right; font-weight: 800">3 / 10</span></div>
+      <div style="display: flex; align-items: center; gap: 8px"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-flour"/></svg><span style="width: 76px; font-weight: 700">Mouka</span><div style="flex-grow: 1; height: 10px; border: 1.5px solid #2a2118; overflow: hidden"><div style="width: 20%; height: 100%; background: #c2baab"></div></div><span style="width: 52px; text-align: right; font-weight: 800">1 / 5</span></div>
+      <div style="display: flex; align-items: center; gap: 8px"><span style="width: 22px"></span><span style="width: 76px; font-weight: 700">Výroba</span><div style="flex-grow: 1; height: 10px; border: 1.5px solid #2a2118; overflow: hidden"><div style="width: 60%; height: 100%; background: #2f4f7f"></div></div><span style="width: 52px; text-align: right; font-weight: 800">60 %</span></div>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <button style="flex-grow: 1; height: 44px; border: 2px solid #2a2118; background: #efe5cc; font: 700 17px 'EB Garamond', serif; color: #2a2118">Zastavit práci</button>
+      <button style="flex-grow: 1; height: 44px; border: 2px solid #2a2118; background: #a9472f; font: 700 17px 'EB Garamond', serif; color: #fbf4e2">Zbourat (vrátí 50 %)</button>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; bottom: 0; width: 1920px; height: 132px; box-sizing: border-box; background: #efe5cc; border-top: 2px solid #2a2118; box-shadow: 0 -4px 0 -2px #efe5cc, 0 -5px 0 -2px #2a2118; padding: 12px 20px; display: flex; gap: 14px; align-items: stretch">
+    <div style="display: flex; flex-direction: column; gap: 6px; width: 170px">
+      <button style="flex-grow: 1; border: 2px solid #2a2118; background: #2f4f7f; color: #efe5cc; font: 700 17px 'EB Garamond', serif; text-align: left; padding: 0 12px">Výroba a jídlo</button>
+      <button style="flex-grow: 1; border: 2px solid #2a2118; background: #efe5cc; color: #2a2118; font: 700 17px 'EB Garamond', serif; text-align: left; padding: 0 12px">Bydlení a sklady</button>
+    </div>
+    <div style="display: flex; gap: 10px; flex-grow: 1">
+      <button style="width: 150px; border: 2px solid #2a2118; outline: 2px solid #a9472f; outline-offset: 2px; background: #e4d7b6; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2a2118">
+        <svg width="40" height="80" viewBox="0 0 64 128" aria-hidden="true"><use href="#r-woodcutter"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 17px 'EB Garamond', serif">Dřevorubec</span><span style="display: flex; align-items: center; gap: 4px; font: 800 17px 'EB Garamond', serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wood"/></svg>3</span></span>
+      </button>
+      <button style="width: 170px; border: 2px solid #2a2118; background: #efe5cc; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2a2118">
+        <svg width="56" height="74" viewBox="0 0 192 256" aria-hidden="true"><use href="#r-wheat_farm"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 17px 'EB Garamond', serif">Pole s obilím</span><span style="display: flex; align-items: center; gap: 4px; font: 800 17px 'EB Garamond', serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wood"/></svg>15</span></span>
+      </button>
+      <button style="width: 170px; border: 2px solid #2a2118; background: #efe5cc; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2a2118">
+        <svg width="54" height="80" viewBox="0 0 128 192" aria-hidden="true"><use href="#r-mill"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 17px 'EB Garamond', serif">Mlýn</span><span style="display: flex; align-items: center; gap: 4px; font: 800 17px 'EB Garamond', serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wood"/></svg>20<svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true" style="margin-left: 6px"><use href="#r-ico-gold"/></svg>20</span></span>
+      </button>
+      <button style="width: 140px; border: 2px solid #2a2118; background: #efe5cc; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2a2118">
+        <svg width="40" height="80" viewBox="0 0 64 128" aria-hidden="true"><use href="#r-hovel"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 17px 'EB Garamond', serif">Chatrč</span><span style="display: flex; align-items: center; gap: 4px; font: 800 17px 'EB Garamond', serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wood"/></svg>6</span></span>
+      </button>
+      <button style="width: 150px; border: 2px solid #2a2118; background: #efe5cc; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2a2118">
+        <svg width="56" height="74" viewBox="0 0 192 256" aria-hidden="true"><use href="#r-stockpile"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 17px 'EB Garamond', serif">Sklad</span><span style="display: flex; align-items: center; gap: 4px; font: 800 17px 'EB Garamond', serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wood"/></svg>10</span></span>
+      </button>
+    </div>
+    <div style="width: 420px; border: 1px solid #2a2118; padding: 10px 14px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 4px">
+      <p style="margin: 0; font-weight: 700; font-size: 20px"><span style="font-family: 'Grenze Gotisch', serif; color: #a9472f; font-size: 26px">D</span>řevorubec</p>
+      <p style="margin: 0; font-size: 17px; line-height: 1.3">Kácí nejbližší strom a nosí dřevo do skladu. Stav jen do 8 dlaždic od lesa.</p>
+    </div>
+  </div>
+</div>
+
+<div style="position: absolute; left: 0; top: 1080px; width: 1920px; box-sizing: border-box; padding: 64px 80px; display: flex; flex-direction: column; gap: 56px">
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-weight: 700; font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; color: #a9472f">Směr C · slug rytina</p>
+      <h2 style="margin: 0; font-family: 'Grenze Gotisch', serif; font-weight: 800; font-size: 72px; line-height: 1">Rytina</h2>
+      <p style="margin: 0; font-size: 21px; line-height: 1.45">Dřevořez a kolorovaná kronika. Všechno má inkoustovou linku 1,5 až 2 px, stín je šrafura pod 45°, barvy jsou tlumené laviny na pergamenu. HUD je list z kroniky: dvojitá linka, červená iniciála, modř pro aktivní volbu. Nahrazuje pixel art: originálnější, sedí k tématu a vyrábí se z linky a jednoho vzorku.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h3 style="margin: 0; font-size: 30px; font-weight: 700">Paleta</h3>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{palette}}" as="c" hint-placeholder-count="12">
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 44px; border: 1.5px solid #2a2118; background: {{c.hex}}"></div><span style="font-size: 15px; font-weight: 700">{{c.name}}</span><span style="font-size: 13px; font-family: monospace">{{c.hex}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h3 style="margin: 0; font-size: 30px; font-weight: 700">Písmo</h3>
+      <p style="margin: 0; font-family: 'Grenze Gotisch', serif; font-weight: 800; font-size: 48px; line-height: 1.05; color: #a9472f">Mlýn a pekárna</p>
+      <p style="margin: 0; font-size: 16px; font-style: italic">Grenze Gotisch 800, jen iniciály a titul</p>
+      <p style="margin: 0; font-weight: 800; font-size: 30px">500 zlata · 8 / 14 · +3</p>
+      <p style="margin: 0; font-size: 16px; font-style: italic">EB Garamond 800, čísla</p>
+      <p style="margin: 0; font-size: 20px; line-height: 1.4">Žluťoučký kůň úpěl ďábelské ódy. Kácí nejbližší strom a nosí dřevo do skladu.</p>
+      <p style="margin: 0; font-size: 16px; font-style: italic">EB Garamond 500 až 700, popisy, plná čeština</p>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <h3 style="margin: 0; font-size: 32px; font-weight: 700">Budovy 1:1 na mřížce 64 px (přesah nahoru max 1 dlaždice)</h3>
+    <div style="display: flex; gap: 36px; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="192" height="256" viewBox="0 0 192 256" aria-hidden="true"><rect y="64" width="192" height="192" fill="url(#r-pat-grid)"/><use href="#r-keep" width="192" height="256"/></svg><span style="font-size: 16px; font-weight: 700">keep · 3×3 · 192×256</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="192" height="256" viewBox="0 0 192 256" aria-hidden="true"><rect y="64" width="192" height="192" fill="url(#r-pat-grid)"/><use href="#r-stockpile" width="192" height="256"/></svg><span style="font-size: 16px; font-weight: 700">stockpile · 3×3 · 192×256</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="192" height="256" viewBox="0 0 192 256" aria-hidden="true"><rect y="64" width="192" height="192" fill="url(#r-pat-grid)"/><use href="#r-wheat_farm" width="192" height="256"/></svg><span style="font-size: 16px; font-weight: 700">wheat_farm · 3×3 · 192×256</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="128" height="192" viewBox="0 0 128 192" aria-hidden="true"><rect y="64" width="128" height="128" fill="url(#r-pat-grid)"/><use href="#r-mill" width="128" height="192"/></svg><span style="font-size: 16px; font-weight: 700">mill · 2×2 · 128×192</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="128" viewBox="0 0 64 128" aria-hidden="true"><rect y="64" width="64" height="64" fill="url(#r-pat-grid)"/><use href="#r-woodcutter" width="64" height="128"/></svg><span style="font-size: 16px; font-weight: 700">woodcutter<br>1×1 · 64×128</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="128" viewBox="0 0 64 128" aria-hidden="true"><rect y="64" width="64" height="64" fill="url(#r-pat-grid)"/><use href="#r-hovel" width="64" height="128"/></svg><span style="font-size: 16px; font-weight: 700">hovel<br>1×1 · 64×128</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="128" viewBox="0 0 64 128" aria-hidden="true"><rect y="64" width="64" height="64" fill="url(#r-pat-grid)"/><use href="#r-campfire" width="64" height="128"/></svg><span style="font-size: 16px; font-weight: 700">campfire<br>1×1 · 64×128</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="128" viewBox="0 0 64 128" aria-hidden="true"><rect y="64" width="64" height="64" fill="url(#r-pat-grid)"/><use href="#r-hunter_lodge" width="64" height="128"/></svg><span style="font-size: 16px; font-weight: 700">hunter_lodge<br>1×1 · 64×128</span></div>
+      <div style="flex-grow: 1"></div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 18px; font-weight: 700">Terén 64×64</span>
+        <div style="display: flex; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#r-grass"/></svg><span style="font-size: 15px; font-weight: 700">grass</span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#r-forest"/></svg><span style="font-size: 15px; font-weight: 700">forest</span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#r-rock"/></svg><span style="font-size: 15px; font-weight: 700">rock</span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#r-fertile"/></svg><span style="font-size: 15px; font-weight: 700">fertile</span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#r-water"/></svg><span style="font-size: 15px; font-weight: 700">water</span></div>
+        </div>
+        <span style="font-size: 16px; font-weight: 700">Napojení 3×3 (dlaždice se opakují bez švu)</span>
+        <svg width="384" height="192" viewBox="0 0 384 192" aria-hidden="true"><rect width="192" height="192" fill="url(#r-pat-forest)"/><rect x="192" width="192" height="192" fill="url(#r-pat-fertile)"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h3 style="margin: 0; font-size: 32px; font-weight: 700">Ikony surovin 32×32 (a 2×)</h3>
+      <div style="display: flex; gap: 28px; align-items: flex-end">
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wood"/></svg><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wood"/></svg><span style="font-size: 16px; font-weight: 700">wood</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-stone"/></svg><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-stone"/></svg><span style="font-size: 16px; font-weight: 700">stone</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-apple"/></svg><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-apple"/></svg><span style="font-size: 16px; font-weight: 700">apple</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wheat"/></svg><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-wheat"/></svg><span style="font-size: 16px; font-weight: 700">wheat</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-bread"/></svg><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-bread"/></svg><span style="font-size: 16px; font-weight: 700">bread</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-flour"/></svg><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-flour"/></svg><span style="font-size: 16px; font-weight: 700">flour</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-meat"/></svg><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-meat"/></svg><span style="font-size: 16px; font-weight: 700">meat</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-gold"/></svg><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><use href="#r-ico-gold"/></svg><span style="font-size: 16px; font-weight: 700">gold</span></div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h3 style="margin: 0; font-size: 32px; font-weight: 700">Poddaný 24×32, 4 směry (1× a 4×) a chůze</h3>
+      <div style="display: flex; gap: 22px; align-items: flex-end">
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="24" height="32" viewBox="0 0 24 32" aria-hidden="true"><use href="#r-peasant-s"/></svg><svg width="96" height="128" viewBox="0 0 24 32" aria-hidden="true"><use href="#r-peasant-s"/></svg><span style="font-size: 16px; font-weight: 700">s</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="24" height="32" viewBox="0 0 24 32" aria-hidden="true"><use href="#r-peasant-e"/></svg><svg width="96" height="128" viewBox="0 0 24 32" aria-hidden="true"><use href="#r-peasant-e"/></svg><span style="font-size: 16px; font-weight: 700">e</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="24" height="32" viewBox="0 0 24 32" aria-hidden="true"><use href="#r-peasant-n"/></svg><svg width="96" height="128" viewBox="0 0 24 32" aria-hidden="true"><use href="#r-peasant-n"/></svg><span style="font-size: 16px; font-weight: 700">n</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="24" height="32" viewBox="0 0 24 32" aria-hidden="true"><use href="#r-peasant-w"/></svg><svg width="96" height="128" viewBox="0 0 24 32" aria-hidden="true"><use href="#r-peasant-w"/></svg><span style="font-size: 16px; font-weight: 700">w (zrcadlo e)</span></div>
+        <div style="width: 1.5px; height: 140px; background: #2a2118"></div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; gap: 6px">
+            <svg width="72" height="96" viewBox="0 0 24 32" aria-hidden="true"><path d="M11 25L7.5 31M13 25L16.5 31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/><use href="#r-pe-top" width="24" height="32"/></svg>
+            <svg width="72" height="96" viewBox="0 0 24 32" aria-hidden="true"><path d="M11.5 25L11 31M13 25L14 29.5" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/><use href="#r-pe-top" width="24" height="32" y="-0.6"/></svg>
+            <svg width="72" height="96" viewBox="0 0 24 32" aria-hidden="true"><path d="M11 25L16.5 31M13 25L7.5 31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/><use href="#r-pe-top" width="24" height="32"/></svg>
+            <svg width="72" height="96" viewBox="0 0 24 32" aria-hidden="true"><path d="M11.5 25L10.5 29.5M13 25L13 31" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/><use href="#r-pe-top" width="24" height="32" y="-0.6"/></svg>
+          </div>
+          <span style="font-size: 16px; font-weight: 700">peasant_walk_e, snímky 1 až 4</span>
+          <div style="display: flex; gap: 10px; align-items: flex-end"><svg width="72" height="120" viewBox="0 -8 24 40" aria-hidden="true"><use href="#r-peasant-e" width="24" height="32"/><use href="#r-ico-wood" x="5" y="-8" width="14" height="14"/></svg><span style="font-size: 16px; font-weight: 700; max-width: 150px">nese dřevo: ikona nad hlavou</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <h3 style="margin: 0; font-size: 32px; font-weight: 700">Lovec (hunter, ve hře) a voják (soldier, jen návrh) 24×32, 4 směry</h3>
+    <div style="display: flex; gap: 22px; align-items: flex-end">
+      <sc-for list="{{units}}" as="u" hint-placeholder-count="8">
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="24" height="32" viewBox="0 0 24 32" aria-hidden="true"><use href="{{u.ref}}"/></svg><svg width="96" height="128" viewBox="0 0 24 32" aria-hidden="true"><use href="{{u.ref}}"/></svg><span style="font-size: 16px; font-weight: 700">{{u.label}}</span></div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h3 style="margin: 0; font-size: 32px; font-weight: 700">Oddálení 0,5×</h3>
+      <svg width="960" height="540" viewBox="0 0 1920 1080" role="img" aria-label="Mapa v polovičním měřítku" style="border: 2px solid #2a2118"><use href="#r-map" width="1920" height="1080"/></svg>
+      <span style="font-size: 16px; font-weight: 700">Siluety v 0,5× (jedna barva)</span>
+      <svg width="960" height="140" viewBox="0 0 1920 280" aria-hidden="true">
+        <g filter="url(#r-sil)"><use href="#r-keep" x="0" y="12" width="192" height="256"/><use href="#r-stockpile" x="260" y="12" width="192" height="256"/><use href="#r-wheat_farm" x="520" y="12" width="192" height="256"/><use href="#r-mill" x="780" y="76" width="128" height="192"/><use href="#r-woodcutter" x="980" y="140" width="64" height="128"/><use href="#r-hovel" x="1100" y="140" width="64" height="128"/><use href="#r-campfire" x="1220" y="140" width="64" height="128"/><use href="#r-peasant-s" x="1340" y="220" width="36" height="48"/></g>
+      </svg>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 18px; flex-grow: 1">
+      <h3 style="margin: 0; font-size: 32px; font-weight: 700">Hodnocení</h3>
+      <div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-weight: 800; font-size: 21px">Čitelnost: střední</p><p style="margin: 0; font-size: 19px; line-height: 1.45">Zblízka nejkrásnější a nejvíc "naše". V 0,5× ale šrafura splývá v šedý šum a tlumené barvy terénu jsou si blízko, takže les, tráva a úrodná půda se liší hlavně kresbou. Siluety budov (modré kužely pevnosti, mlýn na kozlíku) drží dobře.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-weight: 800; font-size: 21px">Cena dalších assetů: nízká až střední</p><p style="margin: 0; font-size: 19px; line-height: 1.45">Linka plus výplň plus jeden sdílený vzorek šrafury. Rychlejší než pohádkový směr, pomalejší než flat, protože linka musí mít stejnou váhu a rytmus všude.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-weight: 800; font-size: 21px">Riziko nekonzistence: nízké až střední</p><p style="margin: 0; font-size: 19px; line-height: 1.45">Tloušťka linky a hustota šrafury se dají zapsat. Riziko je ve škálování: SVG linka se při zoomu ztenčuje jinak než výplň, takže je potřeba pevný zoom nebo dvě sady (1× a 0,5×).</p></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-weight: 800; font-size: 21px">Pro koho</p><p style="margin: 0; font-size: 19px; line-height: 1.45">Nejoriginálnější a nejvíc sedí k tématu kroniky a pána. Silná volba pro HUD a menu, i kdyby mapa šla jiným směrem.</p></div>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":3600}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+units: ['s', 'e', 'n', 'w'].map(function (d) { return { ref: '#r-hunter-' + d, label: 'hunter ' + d }; }).concat(['s', 'e', 'n', 'w'].map(function (d) { return { ref: '#r-soldier-' + d, label: 'soldier ' + d }; })),
+palette: [
+{ name: 'Pergamen', hex: '#efe5cc' },
+{ name: 'Inkoust', hex: '#2a2118' },
+{ name: 'Tráva', hex: '#bcc391' },
+{ name: 'Les', hex: '#7d9466' },
+{ name: 'Úrodná', hex: '#cfab72' },
+{ name: 'Kámen', hex: '#c2baab' },
+{ name: 'Voda', hex: '#94b6b6' },
+{ name: 'Rumělka', hex: '#a9472f' },
+{ name: 'Modř', hex: '#2f4f7f' },
+{ name: 'Zlato', hex: '#c8962e' },
+{ name: 'Dřevo', hex: '#7a5a3a' },
+{ name: 'Zeď', hex: '#e6d9b8' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

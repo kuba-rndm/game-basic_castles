@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Směr D: Kronika</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&amp;family=Fira+Sans+Condensed:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2d4a8a}a:hover{color:#1c3162}
+</style>
+</helmet>
+<div style="width: 1920px; height: 3860px; position: relative; overflow: hidden; background: #efe4cb; color: #2b1d14; font-family: 'Fira Sans Condensed', sans-serif">
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+<defs>
+  <symbol id="k-grass" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#8fa257"/>
+    <path d="M4 10q8-6 18-2q6 6-2 10q-12 2-16-8ZM36 36q10-6 20 0q4 8-6 10q-12 0-14-10Z" fill="#9db063"/>
+    <path d="M12 30l2-6l2 6M44 14l2-6l2 6M24 52l2-6l2 6M54 54l2-5l2 5M8 46l1.5-4l1.5 4" stroke="#6a7c38" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="30" cy="22" r="1.6" fill="#f0d36a"/><circle cx="50" cy="28" r="1.4" fill="#f4efe0"/>
+  </symbol>
+  <symbol id="k-fertile" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#8b6236"/>
+    <rect y="4" width="64" height="8" fill="#a07444"/><rect y="20" width="64" height="8" fill="#a07444"/><rect y="36" width="64" height="8" fill="#a07444"/><rect y="52" width="64" height="8" fill="#a07444"/>
+    <rect y="4" width="64" height="2" fill="#b98a55"/><rect y="20" width="64" height="2" fill="#b98a55"/><rect y="36" width="64" height="2" fill="#b98a55"/><rect y="52" width="64" height="2" fill="#b98a55"/>
+    <rect y="12" width="64" height="2" fill="#6b4a27"/><rect y="28" width="64" height="2" fill="#6b4a27"/><rect y="44" width="64" height="2" fill="#6b4a27"/><rect y="60" width="64" height="2" fill="#6b4a27"/>
+    <path d="M12 4q1-4 3-5M40 20q1-4 3-5M26 36q1-4 3-5M54 52q1-4 3-5" stroke="#7fa046" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="k-rock" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#8d8a80"/>
+    <path d="M4 44L10 24L26 16L40 24L44 42L36 48H10Z" fill="#9d978a" stroke="#2b1d14" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M10 24L26 16L24 28L12 32Z" fill="#c4bdaf"/><path d="M40 24L44 42L36 48L30 34Z" fill="#6f6a60"/>
+    <path d="M26 16L24 28L30 34" stroke="#2b1d14" stroke-width="1.2" fill="none"/>
+    <path d="M38 60L44 48L56 46L62 58L58 62H40Z" fill="#9d978a" stroke="#2b1d14" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M44 48L56 46L52 52Z" fill="#c4bdaf"/><path d="M56 46L62 58L58 62L52 54Z" fill="#6f6a60"/>
+    <circle cx="52" cy="14" r="2.5" fill="#6f6a60"/><circle cx="20" cy="58" r="2" fill="#6f6a60"/>
+  </symbol>
+  <symbol id="k-forest" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#5f7340"/>
+    <ellipse cx="22" cy="40" rx="14" ry="4" fill="#2b1d14" opacity="0.3"/>
+    <rect x="18.5" y="26" width="7" height="14" fill="#6b4428" stroke="#2b1d14" stroke-width="1.6"/>
+    <path d="M7 24q-3-12 8-15q3-8 12-6q10 1 10 10q6 6 0 12q-4 5-15 4q-13 0-15-5Z" fill="#3e6b35" stroke="#2b1d14" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M11 18q0-7 8-8q4-5 10-2q-6 1-8 6q-4 0-10 4Z" fill="#5f9142"/>
+    <path d="M35 14q4 7-2 12q-5 4-13 3q8-3 10-8q3-4 5-7Z" fill="#2c4f28"/>
+    <ellipse cx="46" cy="60" rx="13" ry="3.5" fill="#2b1d14" opacity="0.3"/>
+    <rect x="43" y="47" width="6" height="13" fill="#6b4428" stroke="#2b1d14" stroke-width="1.6"/>
+    <path d="M32 44q-3-11 7-14q3-7 11-5q9 1 9 9q5 6 0 11q-4 4-14 4q-11 0-13-5Z" fill="#386431" stroke="#2b1d14" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M36 39q0-6 7-7q4-5 9-2q-5 1-7 5q-4 0-9 4Z" fill="#5a8a3f"/>
+  </symbol>
+  <symbol id="k-water" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#3f7f95"/>
+    <path d="M0 22q16-6 32 0q16 6 32 0V34q-16 6-32 0q-16-6-32 0Z" fill="#4a8ea4"/>
+    <path d="M8 14h12M38 44h14M16 54h6" stroke="#cfe8ee" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="k-keep" viewBox="0 0 192 256">
+    <ellipse cx="100" cy="240" rx="92" ry="14" fill="#2b1d14" opacity="0.28"/>
+    <rect x="22" y="116" width="148" height="34" fill="#d5cab4" stroke="#2b1d14" stroke-width="2.5"/>
+    <rect x="64" y="54" width="64" height="94" fill="#c9bca2" stroke="#2b1d14" stroke-width="2.5"/>
+    <rect x="66" y="56" width="6" height="90" fill="#ded3bd"/><rect x="108" y="56" width="18" height="90" fill="#a89a80"/>
+    <path d="M78 98V84a6 6 0 0 1 12 0V98Z" fill="#2b1d14"/><path d="M79 98V90h10v8Z" fill="#f2b84b"/>
+    <path d="M100 98V84a6 6 0 0 1 12 0V98Z" fill="#2b1d14"/>
+    <path d="M54 60L74 16H118L138 60Z" fill="#3d4f7a" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M56 59L74 17L86 59Z" fill="#5068a0"/><path d="M118 17L137 59H110Z" fill="#2c3a5c"/>
+    <path d="M66 32H126M61 44H131M58 54H134" stroke="#2b1d14" stroke-width="1.2" opacity="0.4"/>
+    <path d="M54 60L74 16H118L138 60Z" fill="none" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M96 16V1" stroke="#2b1d14" stroke-width="2.4"/><path d="M96 2L116 6L96 12Z" fill="#2d4a8a" stroke="#2b1d14" stroke-width="1.6" stroke-linejoin="round"/><path d="M98 5.5L108 7L98 8.6Z" fill="#e3b04b"/>
+    <rect x="22" y="142" width="148" height="96" fill="#c4b69b" stroke="#2b1d14" stroke-width="2.5"/>
+    <path d="M22 166H170M22 190H170M22 214H170M46 142V166M86 142V166M126 142V166M66 166V190M146 166V190M46 190V214M126 190V214M56 214V238M140 214V238" stroke="#8f8068" stroke-width="1.3"/>
+    <path d="M24 145H168" stroke="#e3d9c4" stroke-width="2"/>
+    <g fill="#d3c7b0" stroke="#2b1d14" stroke-width="2"><rect x="22" y="130" width="13" height="13"/><rect x="43" y="130" width="13" height="13"/><rect x="64" y="130" width="13" height="13"/><rect x="115" y="130" width="13" height="13"/><rect x="136" y="130" width="13" height="13"/><rect x="157" y="130" width="13" height="13"/></g>
+    <path d="M72 238V202a24 24 0 0 1 48 0V238Z" fill="#a89a80" stroke="#2b1d14" stroke-width="2.5"/>
+    <path d="M80 238V204a16 16 0 0 1 32 0V238Z" fill="#6b4428" stroke="#2b1d14" stroke-width="2"/>
+    <path d="M88 238V192M96 238V188M104 238V192" stroke="#4a2e1a" stroke-width="1.5"/>
+    <g fill="#2b1d14"><circle cx="84" cy="212" r="1.4"/><circle cx="108" cy="212" r="1.4"/><circle cx="84" cy="226" r="1.4"/><circle cx="108" cy="226" r="1.4"/></g>
+    <path d="M50 150H66V186L58 180L50 186Z" fill="#2d4a8a" stroke="#2b1d14" stroke-width="1.8" stroke-linejoin="round"/><path d="M58 160l4 6l-4 6l-4-6Z" fill="#e3b04b"/>
+    <path d="M126 150H142V186L134 180L126 186Z" fill="#2d4a8a" stroke="#2b1d14" stroke-width="1.8" stroke-linejoin="round"/><path d="M134 160l4 6l-4 6l-4-6Z" fill="#e3b04b"/>
+    <path d="M70 196q3-6 1-10q4 3 3 8Z" fill="#f2a03b" stroke="#2b1d14" stroke-width="1"/><path d="M122 196q3-6 1-10q4 3 3 8Z" fill="#f2a03b" stroke="#2b1d14" stroke-width="1"/>
+    <rect x="6" y="96" width="46" height="144" rx="6" fill="#c9bca2" stroke="#2b1d14" stroke-width="2.5"/>
+    <rect x="8" y="98" width="7" height="140" fill="#ded3bd"/><rect x="36" y="98" width="14" height="140" fill="#a89a80"/>
+    <rect x="140" y="96" width="46" height="144" rx="6" fill="#c9bca2" stroke="#2b1d14" stroke-width="2.5"/>
+    <rect x="142" y="98" width="7" height="140" fill="#ded3bd"/><rect x="170" y="98" width="14" height="140" fill="#a89a80"/>
+    <rect x="6" y="96" width="46" height="144" rx="6" fill="none" stroke="#2b1d14" stroke-width="2.5"/><rect x="140" y="96" width="46" height="144" rx="6" fill="none" stroke="#2b1d14" stroke-width="2.5"/>
+    <path d="M6 150H52M6 196H52M140 150H186M140 196H186" stroke="#8f8068" stroke-width="1.3"/>
+    <rect x="25" y="160" width="7" height="18" rx="3" fill="#2b1d14"/><rect x="159" y="160" width="7" height="18" rx="3" fill="#2b1d14"/>
+    <path d="M0 104L29 44L58 104Q29 114 0 104Z" fill="#3d4f7a" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M3 103L29 46L20 108Q10 107 3 103Z" fill="#5068a0"/><path d="M29 46L56 103Q48 107 40 108Z" fill="#2c3a5c"/>
+    <path d="M134 104L163 44L192 104Q163 114 134 104Z" fill="#3d4f7a" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M137 103L163 46L154 108Q144 107 137 103Z" fill="#5068a0"/><path d="M163 46L190 103Q182 107 174 108Z" fill="#2c3a5c"/>
+    <path d="M0 104L29 44L58 104Q29 114 0 104ZM134 104L163 44L192 104Q163 114 134 104Z" fill="none" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="k-stockpile" viewBox="0 0 192 256">
+    <ellipse cx="98" cy="244" rx="92" ry="10" fill="#2b1d14" opacity="0.25"/>
+    <rect x="8" y="80" width="176" height="162" rx="8" fill="#b59a6c" stroke="#2b1d14" stroke-width="2.5"/>
+    <path d="M24 120h22M140 130h26M30 226h30M118 110h16" stroke="#9c8156" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="18" y="84" width="104" height="22" fill="#4a3423"/>
+    <rect x="18" y="80" width="7" height="30" fill="#7a5233" stroke="#2b1d14" stroke-width="1.8"/><rect x="115" y="80" width="7" height="30" fill="#7a5233" stroke="#2b1d14" stroke-width="1.8"/>
+    <path d="M6 94L28 40H120L134 94Z" fill="#d8a948" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M8 93L28 42L42 93Z" fill="#ecc466"/><path d="M120 42L132 93H112Z" fill="#b5852f"/>
+    <path d="M20 66H128M14 80H132" stroke="#9c6f22" stroke-width="1.5" opacity="0.7"/>
+    <path d="M6 94L28 40H120L134 94Z" fill="none" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>
+    <g stroke="#2b1d14" stroke-width="2">
+      <rect x="28" y="160" width="66" height="14" rx="7" fill="#8f5f36"/><rect x="32" y="146" width="62" height="14" rx="7" fill="#a46e40"/><rect x="38" y="132" width="54" height="14" rx="7" fill="#8f5f36"/>
+      <circle cx="94" cy="167" r="7" fill="#e6c08a"/><circle cx="94" cy="153" r="7" fill="#e6c08a"/><circle cx="92" cy="139" r="7" fill="#e6c08a"/>
+    </g>
+    <circle cx="94" cy="167" r="2.4" fill="#b98a55"/><circle cx="94" cy="153" r="2.4" fill="#b98a55"/><circle cx="92" cy="139" r="2.4" fill="#b98a55"/>
+    <path d="M110 182L118 160L136 150L154 156L164 176L160 184Z" fill="#9d978a" stroke="#2b1d14" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M118 160L136 150L130 166Z" fill="#c4bdaf"/><path d="M154 156L164 176L160 184L146 170Z" fill="#6f6a60"/>
+    <g stroke="#2b1d14" stroke-width="2" stroke-linejoin="round"><path d="M60 230q-4-22 8-26q-4-6 2-8h10q6 2 2 8q12 4 8 26Z" fill="#e9dcb8"/><path d="M92 232q-4-22 8-26q-4-6 2-8h10q6 2 2 8q12 4 8 26Z" fill="#dccb9f"/></g>
+    <path d="M70 204h12M102 206h12" stroke="#7a5233" stroke-width="2"/>
+    <rect x="132" y="198" width="24" height="32" rx="6" fill="#8f5f36" stroke="#2b1d14" stroke-width="2"/><path d="M132 206H156M132 222H156" stroke="#4a3423" stroke-width="2.5"/><rect x="134" y="200" width="5" height="28" rx="2" fill="#a97a4a"/>
+    <path d="M172 112V54" stroke="#2b1d14" stroke-width="3"/><path d="M172 56L192 60L172 68Z" fill="#2d4a8a" stroke="#2b1d14" stroke-width="1.6" stroke-linejoin="round"/>
+    <g fill="#7a5233" stroke="#2b1d14" stroke-width="1.8"><rect x="4" y="232" width="8" height="18" rx="2"/><rect x="64" y="232" width="8" height="18" rx="2"/><rect x="124" y="232" width="8" height="18" rx="2"/><rect x="180" y="232" width="8" height="18" rx="2"/></g>
+    <path d="M6 240H186" stroke="#7a5233" stroke-width="4"/><path d="M6 240H186" stroke="#2b1d14" stroke-width="1" opacity="0.5"/>
+  </symbol>
+
+  <symbol id="k-wheat_farm" viewBox="0 0 192 256">
+    <rect x="6" y="72" width="180" height="176" rx="6" fill="#d9ad45" stroke="#2b1d14" stroke-width="2.5"/>
+    <path d="M12 90H180M12 110H180M12 130H180M12 150H180M12 170H180M12 190H180M12 210H180M12 230H180" stroke="#b5862c" stroke-width="5"/>
+    <path d="M12 86H180M12 126H180M12 166H180M12 206H180" stroke="#efcb6a" stroke-width="2"/>
+    <g stroke="#2b1d14" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M30 222L40 196L50 222Z" fill="#e6bd57"/><path d="M58 228L68 202L78 228Z" fill="#e6bd57"/><path d="M96 220L106 194L116 220Z" fill="#e6bd57"/>
+    </g>
+    <path d="M40 196L50 222H40ZM68 202L78 228H68ZM106 194L116 220H106Z" fill="#b5862c"/>
+    <path d="M34 214h12M62 220h12M100 212h12" stroke="#7a5233" stroke-width="2"/>
+    <rect x="136" y="64" width="42" height="34" fill="#a46e40" stroke="#2b1d14" stroke-width="2.2"/><rect x="164" y="64" width="14" height="34" fill="#7a5233"/>
+    <rect x="148" y="78" width="12" height="20" fill="#2b1d14"/>
+    <path d="M128 70L144 34H170L186 70Z" fill="#d8a948" stroke="#2b1d14" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M130 69L144 36L152 69Z" fill="#ecc466"/><path d="M170 36L184 69H170Z" fill="#b5852f"/>
+    <path d="M128 70L144 34H170L186 70Z" fill="none" stroke="#2b1d14" stroke-width="2.6" stroke-linejoin="round"/>
+    <g fill="#7a5233" stroke="#2b1d14" stroke-width="1.6"><rect x="2" y="238" width="7" height="14" rx="2"/><rect x="62" y="238" width="7" height="14" rx="2"/><rect x="122" y="238" width="7" height="14" rx="2"/><rect x="183" y="238" width="7" height="14" rx="2"/></g>
+    <path d="M5 245H187" stroke="#7a5233" stroke-width="3.5"/>
+  </symbol>
+
+  <symbol id="k-mill" viewBox="0 0 128 192">
+    <ellipse cx="66" cy="182" rx="54" ry="9" fill="#2b1d14" opacity="0.28"/>
+    <path d="M36 182L46 82H82L92 182Z" fill="#c9bca2" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M38 180L47 84H53L45 180Z" fill="#ded3bd"/><path d="M70 84H81L90 180H74Z" fill="#a89a80"/>
+    <path d="M42 120H86M40 150H88" stroke="#8f8068" stroke-width="1.3"/>
+    <path d="M36 182L46 82H82L92 182Z" fill="none" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M54 182V160a10 10 0 0 1 20 0V182Z" fill="#6b4428" stroke="#2b1d14" stroke-width="2"/>
+    <path d="M58 132V124a6 6 0 0 1 12 0V132Z" fill="#2b1d14"/><rect x="59" y="127" width="10" height="5" fill="#f2b84b"/>
+    <path d="M38 90Q64 44 90 90Z" fill="#a8412d" stroke="#2b1d14" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M42 88Q52 64 62 56Q54 72 54 88Z" fill="#c75a3f"/><path d="M76 66Q86 76 88 88H76Z" fill="#7f2f20"/>
+    <g stroke="#2b1d14" stroke-width="2" stroke-linejoin="round">
+      <g transform="rotate(25 64 70)"><rect x="61" y="6" width="6" height="64" fill="#7a5233"/><rect x="67" y="10" width="16" height="50" fill="#efe2c4"/><path d="M67 22h16M67 34h16M67 46h16M75 10v50" stroke-width="1.2"/></g>
+      <g transform="rotate(115 64 70)"><rect x="61" y="6" width="6" height="64" fill="#7a5233"/><rect x="67" y="10" width="16" height="50" fill="#efe2c4"/><path d="M67 22h16M67 34h16M67 46h16M75 10v50" stroke-width="1.2"/></g>
+      <g transform="rotate(205 64 70)"><rect x="61" y="6" width="6" height="64" fill="#7a5233"/><rect x="67" y="10" width="16" height="50" fill="#efe2c4"/><path d="M67 22h16M67 34h16M67 46h16M75 10v50" stroke-width="1.2"/></g>
+      <g transform="rotate(295 64 70)"><rect x="61" y="6" width="6" height="64" fill="#7a5233"/><rect x="67" y="10" width="16" height="50" fill="#efe2c4"/><path d="M67 22h16M67 34h16M67 46h16M75 10v50" stroke-width="1.2"/></g>
+    </g>
+    <circle cx="64" cy="70" r="7" fill="#4a3423" stroke="#2b1d14" stroke-width="2"/>
+    <path d="M94 182q-3-14 5-17q-2-4 2-5h7q4 1 2 5q8 3 5 17Z" fill="#e9dcb8" stroke="#2b1d14" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M24 182q-3-12 4-14q-2-3 2-4h6q3 1 1 4q7 2 4 14Z" fill="#dccb9f" stroke="#2b1d14" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="k-woodcutter" viewBox="0 0 64 128">
+    <ellipse cx="32" cy="121" rx="30" ry="6" fill="#2b1d14" opacity="0.28"/>
+    <rect x="9" y="94" width="32" height="27" fill="#a46e40" stroke="#2b1d14" stroke-width="2"/>
+    <rect x="31" y="95" width="9" height="25" fill="#7a5233"/><path d="M10 103H40M10 112H40" stroke="#7a5233" stroke-width="1.5"/>
+    <rect x="16" y="104" width="10" height="17" fill="#2b1d14"/>
+    <path d="M1 98L25 52L49 98Z" fill="#8f5f36" stroke="#2b1d14" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M3 97L25 54L18 97Z" fill="#b07a47"/><path d="M25 54L47 97H34Z" fill="#6b4428"/>
+    <path d="M10 86H40M15 76H35M19 66H31" stroke="#2b1d14" stroke-width="1.2" opacity="0.45"/>
+    <path d="M1 98L25 52L49 98Z" fill="none" stroke="#2b1d14" stroke-width="2.6" stroke-linejoin="round"/>
+    <g stroke="#2b1d14" stroke-width="1.8"><circle cx="49" cy="116" r="6" fill="#e6c08a"/><circle cx="58" cy="116" r="5" fill="#e6c08a"/><circle cx="54" cy="106" r="5.5" fill="#e6c08a"/></g>
+    <circle cx="49" cy="116" r="1.8" fill="#b98a55"/><circle cx="54" cy="106" r="1.6" fill="#b98a55"/>
+    <rect x="44" y="90" width="12" height="8" rx="2" fill="#8f5f36" stroke="#2b1d14" stroke-width="1.6"/>
+    <path d="M50 92L55 78" stroke="#2b1d14" stroke-width="3.4" stroke-linecap="round"/><path d="M50 92L55 78" stroke="#a46e40" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M52 80l8-4l2 6l-6 2Z" fill="#c4bdaf" stroke="#2b1d14" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="k-hovel" viewBox="0 0 64 128">
+    <ellipse cx="32" cy="121" rx="29" ry="6" fill="#2b1d14" opacity="0.28"/>
+    <rect x="13" y="96" width="38" height="25" fill="#ecdcb6" stroke="#2b1d14" stroke-width="2"/>
+    <rect x="40" y="97" width="10" height="23" fill="#cdb98e"/>
+    <path d="M26 121V109a5 5 0 0 1 10 0V121Z" fill="#6b4428" stroke="#2b1d14" stroke-width="1.6"/>
+    <rect x="16" y="102" width="7" height="7" fill="#2b1d14"/><rect x="16.5" y="105" width="6" height="3.5" fill="#f2b84b"/>
+    <rect x="15" y="110" width="9" height="3" fill="#a8412d" stroke="#2b1d14" stroke-width="1"/>
+    <rect x="40" y="56" width="8" height="20" fill="#9d978a" stroke="#2b1d14" stroke-width="1.8"/>
+    <circle cx="46" cy="48" r="4" fill="#d9d4ca" stroke="#2b1d14" stroke-width="1.2"/><circle cx="52" cy="41" r="3" fill="#e9e5dc" stroke="#2b1d14" stroke-width="1.1"/>
+    <path d="M4 100Q4 64 32 56Q60 64 60 100Z" fill="#d8a948" stroke="#2b1d14" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M7 98Q8 70 30 58Q18 74 18 98Z" fill="#ecc466"/><path d="M46 64Q58 76 57 98H46Z" fill="#b5852f"/>
+    <path d="M10 90Q32 84 54 90" stroke="#9c6f22" stroke-width="1.5" fill="none"/>
+    <path d="M4 100Q4 64 32 56Q60 64 60 100Z" fill="none" stroke="#2b1d14" stroke-width="2.6" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="k-campfire" viewBox="0 0 64 128">
+    <ellipse cx="32" cy="112" rx="24" ry="9" fill="#2b1d14" opacity="0.3"/>
+    <g fill="#9d978a" stroke="#2b1d14" stroke-width="1.6"><ellipse cx="12" cy="110" rx="6" ry="4.5"/><ellipse cx="52" cy="110" rx="6" ry="4.5"/><ellipse cx="20" cy="119" rx="6" ry="4.5"/><ellipse cx="44" cy="119" rx="6" ry="4.5"/><ellipse cx="32" cy="121" rx="6" ry="4.5"/></g>
+    <path d="M20 112l24-8M20 104l24 8" stroke="#2b1d14" stroke-width="6" stroke-linecap="round"/><path d="M20 112l24-8M20 104l24 8" stroke="#8f5f36" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M32 74q13 12 10 26q-2 9-10 9q-9 0-10-9q-1-10 7-15q-2 7 2 9q3-10 1-20Z" fill="#e8702f" stroke="#2b1d14" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M32 92q5 5 4 10q-1 4-4 4q-4 0-4-4q0-5 4-10Z" fill="#f7d35a"/>
+  </symbol>
+
+  <symbol id="k-hunter_lodge" viewBox="0 0 64 128">
+    <ellipse cx="32" cy="121" rx="30" ry="6" fill="#2b1d14" opacity="0.28"/>
+    <rect x="8" y="94" width="36" height="27" fill="#8f5f36" stroke="#2b1d14" stroke-width="2"/>
+    <path d="M9 101H43M9 108H43M9 115H43" stroke="#5e3c22" stroke-width="2"/>
+    <rect x="33" y="95" width="10" height="25" fill="#6b4428" opacity="0.7"/>
+    <rect x="19" y="104" width="12" height="17" fill="#2b1d14"/>
+    <path d="M1 98L26 56L51 98Z" fill="#4f6b34" stroke="#2b1d14" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M3 97L26 58L18 97Z" fill="#6a8a44"/><path d="M26 58L49 97H35Z" fill="#3a5226"/>
+    <path d="M1 98L26 56L51 98Z" fill="none" stroke="#2b1d14" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M25 72q-7-5-10-14M18 64l-6-1M27 72q7-5 10-14M34 64l6-1" stroke="#2b1d14" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M25 72q-7-5-10-14M18 64l-6-1M27 72q7-5 10-14M34 64l6-1" stroke="#f1e4c4" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M48 121V96M60 121V96M47 98H61" stroke="#2b1d14" stroke-width="3.4" stroke-linecap="round"/><path d="M48 121V96M60 121V96M47 98H61" stroke="#8f5f36" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M50 100q5-2 9 0l-1 15q-3 2-7 0Z" fill="#c98a55" stroke="#2b1d14" stroke-width="1.6" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="k-ico-wood" viewBox="0 0 32 32">
+    <g stroke="#2b1d14" stroke-width="1.8"><rect x="3" y="17" width="22" height="10" rx="5" fill="#8f5f36"/><circle cx="25" cy="22" r="5" fill="#e6c08a"/><rect x="5" y="6" width="20" height="10" rx="5" fill="#a46e40"/><circle cx="25" cy="11" r="5" fill="#e6c08a"/></g>
+    <circle cx="25" cy="22" r="1.6" fill="#b98a55"/><circle cx="25" cy="11" r="1.6" fill="#b98a55"/><path d="M8 9h12" stroke="#c48c58" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="k-ico-stone" viewBox="0 0 32 32">
+    <path d="M3 26L7 13L17 7L27 11L30 23L26 28H6Z" fill="#9d978a" stroke="#2b1d14" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M7 13L17 7L14 16Z" fill="#c4bdaf"/><path d="M27 11L30 23L26 28L19 18Z" fill="#6f6a60"/>
+  </symbol>
+  <symbol id="k-ico-apple" viewBox="0 0 32 32">
+    <path d="M16 10C8 5 3 12 5 20C7 27 12 29 16 27C20 29 25 27 27 20C29 12 24 5 16 10Z" fill="#c23a2c" stroke="#2b1d14" stroke-width="1.8"/>
+    <path d="M18 11C24 8 28 13 26 19C25 24 21 27 18 26Z" fill="#952a20"/><ellipse cx="10.5" cy="16" rx="2" ry="3.2" fill="#ec7d6c"/>
+    <path d="M16 10Q17 4 23 3Q21 9 16 10Z" fill="#5f9142" stroke="#2b1d14" stroke-width="1.3"/>
+  </symbol>
+  <symbol id="k-ico-wheat" viewBox="0 0 32 32">
+    <path d="M16 29L10 7M16 29L16 4M16 29L22 7" stroke="#2b1d14" stroke-width="3.2" stroke-linecap="round"/><path d="M16 29L10 7M16 29L16 4M16 29L22 7" stroke="#d9ad45" stroke-width="1.6" stroke-linecap="round"/>
+    <g fill="#efcb6a" stroke="#2b1d14" stroke-width="1.3"><ellipse cx="10" cy="8" rx="2.6" ry="4.6" transform="rotate(-15 10 8)"/><ellipse cx="16" cy="5" rx="2.6" ry="4.6"/><ellipse cx="22" cy="8" rx="2.6" ry="4.6" transform="rotate(15 22 8)"/><ellipse cx="12" cy="14" rx="2.1" ry="3.6" transform="rotate(-15 12 14)"/><ellipse cx="20" cy="14" rx="2.1" ry="3.6" transform="rotate(15 20 14)"/></g>
+    <rect x="11.5" y="19" width="9" height="4.5" rx="1.5" fill="#2d4a8a" stroke="#2b1d14" stroke-width="1.3"/>
+  </symbol>
+  <symbol id="k-ico-bread" viewBox="0 0 32 32">
+    <path d="M3 21Q3 10 16 9Q29 10 29 21Q29 26 24 26H8Q3 26 3 21Z" fill="#c98140" stroke="#2b1d14" stroke-width="1.8"/>
+    <path d="M18 10Q28 11 28 21Q28 25 24 25H18Z" fill="#a4632c"/>
+    <path d="M9 14l3 6M15 12l3 7M21 14l3 6" stroke="#f2cf9a" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="k-ico-flour" viewBox="0 0 32 32">
+    <path d="M7 28q-3-14 5-18q-3-4 1-6h6q4 2 1 6q8 4 5 18Z" fill="#f1e8d2" stroke="#2b1d14" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M18 11q7 4 5 16h-5Z" fill="#d6c8a6"/><path d="M11 10h10" stroke="#2d4a8a" stroke-width="2.4"/>
+  </symbol>
+  <symbol id="k-ico-meat" viewBox="0 0 32 32">
+    <path d="M17 4C25 3 30 10 27 17C25 22 19 24 14 21L11 18C8 13 10 5 17 4Z" fill="#b8432f" stroke="#2b1d14" stroke-width="1.8"/>
+    <path d="M27 13C25 20 20 23 15 21L19 15C22 16 25 14 27 10Z" fill="#8c2f22"/><path d="M14 9C17 6 21 6 23 8" stroke="#e8897d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M12 19L7 24" stroke="#2b1d14" stroke-width="5.4" stroke-linecap="round"/><path d="M12 19L7 24" stroke="#f1e4c4" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="5" cy="24" r="2.7" fill="#f1e4c4" stroke="#2b1d14" stroke-width="1.4"/><circle cx="7.5" cy="27" r="2.7" fill="#f1e4c4" stroke="#2b1d14" stroke-width="1.4"/>
+  </symbol>
+  <symbol id="k-ico-gold" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="12" fill="#e3b04b" stroke="#2b1d14" stroke-width="2"/><path d="M16 4A12 12 0 0 1 16 28Z" fill="#c08f2e"/><circle cx="16" cy="16" r="7.5" fill="none" stroke="#7f5a14" stroke-width="1.4"/><path d="M13 12h6l-3 9Z" fill="#7f5a14"/>
+  </symbol>
+
+  <symbol id="k-pe-top" viewBox="0 0 24 32">
+    <path d="M6.5 15Q12 11.5 17.5 15L17.5 26H6.5Z" fill="#b8562f" stroke="#2b1d14" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M13.5 13.5L17.5 15V26H13.5Z" fill="#8f3f22"/>
+    <path d="M6.5 21.5H17.5" stroke="#4a3423" stroke-width="1.8"/>
+    <rect x="11" y="16" width="4.4" height="8" rx="2.2" fill="#9c4727" stroke="#2b1d14" stroke-width="1"/>
+    <circle cx="12.5" cy="8.6" r="5.6" fill="#efc59a" stroke="#2b1d14" stroke-width="1.4"/>
+    <circle cx="18.2" cy="10" r="1.2" fill="#efc59a" stroke="#2b1d14" stroke-width="0.9"/>
+    <circle cx="15.2" cy="8.8" r="1" fill="#2b1d14"/>
+    <path d="M6.4 8.6Q6 2 12.5 2Q18 2 18.4 6.6L12 6.4L10.4 11.6Z" fill="#6b4428" stroke="#2b1d14" stroke-width="1.1" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="k-peasant-e" viewBox="0 0 24 32">
+    <path d="M11 25L9.5 31M13 25L14.5 31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M11 25L9.5 31M13 25L14.5 31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/>
+    <use href="#k-pe-top" width="24" height="32"/>
+  </symbol>
+  <symbol id="k-peasant-w" viewBox="0 0 24 32">
+    <g transform="translate(24 0) scale(-1 1)"><use href="#k-peasant-e" width="24" height="32"/></g>
+  </symbol>
+  <symbol id="k-peasant-s" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M9.5 25V31M14.5 25V31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/>
+    <path d="M5.5 15Q12 11.5 18.5 15L19 26H5Z" fill="#b8562f" stroke="#2b1d14" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M13 13L18.5 15L19 26H13Z" fill="#8f3f22"/>
+    <path d="M9 16H15V26H9Z" fill="#e9dcb8" stroke="#2b1d14" stroke-width="0.9"/>
+    <path d="M5.5 21.5H18.5" stroke="#4a3423" stroke-width="1.8"/>
+    <circle cx="12" cy="8.6" r="5.6" fill="#efc59a" stroke="#2b1d14" stroke-width="1.4"/>
+    <circle cx="9.9" cy="9.4" r="1" fill="#2b1d14"/><circle cx="14.1" cy="9.4" r="1" fill="#2b1d14"/>
+    <path d="M6 7.6Q6.4 2 12 2Q17.6 2 18 7.6Q12 5.4 6 7.6Z" fill="#6b4428" stroke="#2b1d14" stroke-width="1.1" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="k-peasant-n" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M9.5 25V31M14.5 25V31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/>
+    <path d="M5.5 15Q12 11.5 18.5 15L19 26H5Z" fill="#9c4727" stroke="#2b1d14" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M5.5 15L11 13V26H5Z" fill="#b8562f"/>
+    <path d="M5.5 21.5H18.5" stroke="#4a3423" stroke-width="1.8"/>
+    <circle cx="12" cy="8.6" r="5.6" fill="#6b4428" stroke="#2b1d14" stroke-width="1.4"/>
+    <path d="M8 6Q12 3.5 16 6" stroke="#8f5f36" stroke-width="1.4" fill="none"/>
+  </symbol>
+
+  <symbol id="k-hu-top" viewBox="0 0 24 32">
+    <rect x="4.5" y="12" width="3.4" height="11" rx="1" fill="#7a5233" stroke="#2b1d14" stroke-width="1"/><path d="M5.2 12V8.6M7.2 12V8.6" stroke="#e3b04b" stroke-width="1.3"/>
+    <path d="M6.5 15Q12 11.5 17.5 15L17.5 26H6.5Z" fill="#4f6b34" stroke="#2b1d14" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M13.5 13.5L17.5 15V26H13.5Z" fill="#3a5226"/>
+    <path d="M6.5 21.5H17.5" stroke="#4a3423" stroke-width="1.8"/>
+    <circle cx="12.5" cy="8.6" r="5.6" fill="#efc59a" stroke="#2b1d14" stroke-width="1.4"/>
+    <circle cx="15.2" cy="8.8" r="1" fill="#2b1d14"/>
+    <path d="M6.4 11Q5.6 1.4 13 2Q18.6 2.6 18.4 7L12 6.6L10.6 12Z" fill="#3a5226" stroke="#2b1d14" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M19.2 11.5Q24 19 19.2 26.5" stroke="#2b1d14" stroke-width="3" fill="none"/><path d="M19.2 11.5Q24 19 19.2 26.5" stroke="#a46e40" stroke-width="1.4" fill="none"/><path d="M19.2 11.5V26.5" stroke="#f1e4c4" stroke-width="0.6"/>
+    <rect x="15" y="16" width="4.2" height="4.2" rx="2.1" fill="#efc59a" stroke="#2b1d14" stroke-width="0.9"/>
+  </symbol>
+  <symbol id="k-hunter-e" viewBox="0 0 24 32">
+    <path d="M11 25L9.5 31M13 25L14.5 31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M11 25L9.5 31M13 25L14.5 31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/>
+    <use href="#k-hu-top" width="24" height="32"/>
+  </symbol>
+  <symbol id="k-hunter-w" viewBox="0 0 24 32">
+    <g transform="translate(24 0) scale(-1 1)"><use href="#k-hunter-e" width="24" height="32"/></g>
+  </symbol>
+  <symbol id="k-hunter-s" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M9.5 25V31M14.5 25V31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/>
+    <path d="M5.5 15Q12 11.5 18.5 15L19 26H5Z" fill="#4f6b34" stroke="#2b1d14" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M13 13L18.5 15L19 26H13Z" fill="#3a5226"/>
+    <path d="M5.5 21.5H18.5" stroke="#4a3423" stroke-width="1.8"/>
+    <circle cx="12" cy="8.6" r="5.6" fill="#efc59a" stroke="#2b1d14" stroke-width="1.4"/>
+    <circle cx="9.9" cy="9.6" r="1" fill="#2b1d14"/><circle cx="14.1" cy="9.6" r="1" fill="#2b1d14"/>
+    <path d="M5.6 12Q4.6 0.6 12 1Q19.4 0.6 18.4 12L16.6 7.4Q12 4.6 7.4 7.4Z" fill="#3a5226" stroke="#2b1d14" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M19.8 11.5Q24 19 19.8 26.5" stroke="#2b1d14" stroke-width="3" fill="none"/><path d="M19.8 11.5Q24 19 19.8 26.5" stroke="#a46e40" stroke-width="1.4" fill="none"/>
+  </symbol>
+  <symbol id="k-hunter-n" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M9.5 25V31M14.5 25V31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/>
+    <path d="M5.5 15Q12 11.5 18.5 15L19 26H5Z" fill="#3a5226" stroke="#2b1d14" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="10" y="12" width="4.4" height="11" rx="1" fill="#7a5233" stroke="#2b1d14" stroke-width="1"/><path d="M11 12V8.4M13.2 12V8.4" stroke="#e3b04b" stroke-width="1.4"/>
+    <path d="M5.6 12Q4.6 0.6 12 1Q19.4 0.6 18.4 12Q12 14.4 5.6 12Z" fill="#3a5226" stroke="#2b1d14" stroke-width="1.2" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="k-so-top" viewBox="0 0 24 32">
+    <path d="M6.5 15Q12 11.5 17.5 15L17.5 26H6.5Z" fill="#2d4a8a" stroke="#2b1d14" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M13.5 13.5L17.5 15V26H13.5Z" fill="#1f3566"/>
+    <path d="M6.5 21.5H17.5" stroke="#4a3423" stroke-width="1.8"/>
+    <circle cx="12.5" cy="9" r="5.4" fill="#efc59a" stroke="#2b1d14" stroke-width="1.4"/>
+    <circle cx="15.2" cy="9.6" r="1" fill="#2b1d14"/>
+    <path d="M7 8Q12.5 0 18 8Z" fill="#c4bdaf" stroke="#2b1d14" stroke-width="1.1" stroke-linejoin="round"/><path d="M12.5 3Q17 4 18 8H12.5Z" fill="#8a847a"/>
+    <rect x="4.6" y="7" width="16" height="2.4" rx="1.2" fill="#9d978a" stroke="#2b1d14" stroke-width="0.9"/>
+    <path d="M19.4 30.5V3" stroke="#2b1d14" stroke-width="2.8"/><path d="M19.4 30.5V3" stroke="#a46e40" stroke-width="1.2"/><path d="M19.4 0.4l2 3.6h-4Z" fill="#dcd6ca" stroke="#2b1d14" stroke-width="0.8"/>
+    <path d="M5.6 15H14.4V20Q14.4 24.4 10 26Q5.6 24.4 5.6 20Z" fill="#e3b04b" stroke="#2b1d14" stroke-width="1.2"/><path d="M10 15.6V25.4" stroke="#2d4a8a" stroke-width="2.4"/>
+  </symbol>
+  <symbol id="k-soldier-e" viewBox="0 0 24 32">
+    <path d="M11 25L9.5 31M13 25L14.5 31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M11 25L9.5 31M13 25L14.5 31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/>
+    <use href="#k-so-top" width="24" height="32"/>
+  </symbol>
+  <symbol id="k-soldier-w" viewBox="0 0 24 32">
+    <g transform="translate(24 0) scale(-1 1)"><use href="#k-soldier-e" width="24" height="32"/></g>
+  </symbol>
+  <symbol id="k-soldier-s" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M9.5 25V31M14.5 25V31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/>
+    <path d="M3.6 30.5V3" stroke="#2b1d14" stroke-width="2.8"/><path d="M3.6 30.5V3" stroke="#a46e40" stroke-width="1.2"/><path d="M3.6 0.4l2 3.6h-4Z" fill="#dcd6ca" stroke="#2b1d14" stroke-width="0.8"/>
+    <path d="M5.5 15Q12 11.5 18.5 15L19 26H5Z" fill="#2d4a8a" stroke="#2b1d14" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M13 13L18.5 15L19 26H13Z" fill="#1f3566"/><path d="M12 13V26" stroke="#e3b04b" stroke-width="1.8"/>
+    <circle cx="12" cy="9" r="5.4" fill="#efc59a" stroke="#2b1d14" stroke-width="1.4"/>
+    <circle cx="9.9" cy="10.2" r="1" fill="#2b1d14"/><circle cx="14.1" cy="10.2" r="1" fill="#2b1d14"/>
+    <path d="M6.5 8Q12 0 17.5 8Z" fill="#c4bdaf" stroke="#2b1d14" stroke-width="1.1" stroke-linejoin="round"/>
+    <rect x="4" y="7" width="16" height="2.4" rx="1.2" fill="#9d978a" stroke="#2b1d14" stroke-width="0.9"/>
+    <path d="M13.6 15H22.4V20Q22.4 24.4 18 26Q13.6 24.4 13.6 20Z" fill="#e3b04b" stroke="#2b1d14" stroke-width="1.2"/><path d="M18 15.6V25.4" stroke="#2d4a8a" stroke-width="2.4"/>
+  </symbol>
+  <symbol id="k-soldier-n" viewBox="0 0 24 32">
+    <path d="M9.5 25V31M14.5 25V31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M9.5 25V31M14.5 25V31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/>
+    <path d="M20.4 30.5V3" stroke="#2b1d14" stroke-width="2.8"/><path d="M20.4 30.5V3" stroke="#a46e40" stroke-width="1.2"/><path d="M20.4 0.4l2 3.6h-4Z" fill="#dcd6ca" stroke="#2b1d14" stroke-width="0.8"/>
+    <path d="M5.5 15Q12 11.5 18.5 15L19 26H5Z" fill="#1f3566" stroke="#2b1d14" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="12" cy="9" r="5.4" fill="#6b4428" stroke="#2b1d14" stroke-width="1.4"/>
+    <path d="M6.5 8Q12 0 17.5 8Z" fill="#c4bdaf" stroke="#2b1d14" stroke-width="1.1" stroke-linejoin="round"/>
+    <rect x="4" y="7" width="16" height="2.4" rx="1.2" fill="#9d978a" stroke="#2b1d14" stroke-width="0.9"/>
+    <path d="M7.2 14H16.8V19.6Q16.8 24.4 12 26Q7.2 24.4 7.2 19.6Z" fill="#e3b04b" stroke="#2b1d14" stroke-width="1.2"/><path d="M12 14.6V25.4" stroke="#2d4a8a" stroke-width="2.4"/>
+  </symbol>
+
+  <pattern id="k-pat-grass" width="64" height="64" patternUnits="userSpaceOnUse"><use href="#k-grass" width="64" height="64"/></pattern>
+  <pattern id="k-pat-forest" width="64" height="64" patternUnits="userSpaceOnUse"><use href="#k-forest" width="64" height="64"/></pattern>
+  <pattern id="k-pat-rock" width="64" height="64" patternUnits="userSpaceOnUse"><use href="#k-rock" width="64" height="64"/></pattern>
+  <pattern id="k-pat-fertile" width="64" height="64" patternUnits="userSpaceOnUse"><use href="#k-fertile" width="64" height="64"/></pattern>
+  <pattern id="k-pat-water" width="64" height="64" patternUnits="userSpaceOnUse"><use href="#k-water" width="64" height="64"/></pattern>
+  <pattern id="k-pat-grid" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#e2d4b4"/><path d="M0 0.5H64M0.5 0V64" stroke="#b8a37a" stroke-width="1" stroke-dasharray="4 3"/></pattern>
+  <filter id="k-sil"><feColorMatrix type="matrix" values="0 0 0 0 0.17  0 0 0 0 0.11  0 0 0 0 0.08  0 0 0 1 0"/></filter>
+
+  <symbol id="k-map" viewBox="0 0 1920 1080">
+    <rect width="1920" height="1080" fill="url(#k-pat-grass)"/>
+    <path d="M0 0H384V128H448V320H320V448H192V704H0Z" fill="url(#k-pat-forest)"/>
+    <path d="M1472 0H1920V384H1792V448H1600V256H1472Z" fill="url(#k-pat-rock)"/>
+    <path d="M1664 576H1920V896H1728V768H1664Z" fill="url(#k-pat-water)"/>
+    <path d="M1664 576H1920V896H1728V768H1664Z" fill="none" stroke="#2b1d14" stroke-width="3" opacity="0.6"/>
+    <path d="M448 640H1216V1080H448Z" fill="url(#k-pat-fertile)"/>
+    <path d="M480 388C620 430 760 520 928 520C1040 520 1150 500 1184 452M928 520C980 600 1060 610 1150 640M1184 452C1260 420 1360 340 1472 300" stroke="#7a6a45" stroke-width="22" fill="none" stroke-linecap="round" opacity="0.55"/>
+    <path d="M480 388C620 430 760 520 928 520C1040 520 1150 500 1184 452M928 520C980 600 1060 610 1150 640M1184 452C1260 420 1360 340 1472 300" stroke="#c9b07a" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <use href="#k-hovel" x="640" y="128" width="64" height="128"/>
+    <use href="#k-hovel" x="704" y="128" width="64" height="128"/>
+    <use href="#k-woodcutter" x="448" y="256" width="64" height="128"/>
+    <use href="#k-peasant-e" x="410" y="232" width="24" height="32"/>
+    <use href="#k-stockpile" x="1088" y="192" width="192" height="256"/>
+    <use href="#k-peasant-w" x="1330" y="296" width="24" height="32"/>
+    <use href="#k-ico-stone" x="1334" y="276" width="16" height="16"/>
+    <use href="#k-peasant-e" x="600" y="408" width="24" height="32"/>
+    <use href="#k-ico-wood" x="604" y="388" width="16" height="16"/>
+    <use href="#k-hovel" x="1280" y="384" width="64" height="128"/>
+    <use href="#k-keep" x="832" y="256" width="192" height="256"/>
+    <use href="#k-soldier-s" x="876" y="514" width="24" height="32"/>
+    <use href="#k-soldier-s" x="956" y="514" width="24" height="32"/>
+    <use href="#k-hunter_lodge" x="256" y="512" width="64" height="128"/>
+    <use href="#k-hunter-w" x="212" y="610" width="24" height="32"/>
+    <use href="#k-ico-meat" x="216" y="590" width="16" height="16"/>
+    <use href="#k-peasant-w" x="740" y="480" width="24" height="32"/>
+    <use href="#k-woodcutter" x="384" y="448" width="64" height="128"/>
+    <use href="#k-campfire" x="1088" y="448" width="64" height="128"/>
+    <use href="#k-peasant-s" x="1160" y="528" width="24" height="32"/>
+    <use href="#k-peasant-e" x="1050" y="540" width="24" height="32"/>
+    <use href="#k-peasant-s" x="996" y="600" width="24" height="32"/>
+    <use href="#k-ico-wheat" x="1000" y="580" width="16" height="16"/>
+    <rect x="1088" y="640" width="128" height="128" rx="6" fill="#e3b04b" fill-opacity="0.18" stroke="#e3b04b" stroke-width="3"/>
+    <path d="M1088 656V640H1104M1200 640H1216V656M1216 752V768H1200M1104 768H1088V752" stroke="#2b1d14" stroke-width="4" fill="none"/>
+    <use href="#k-mill" x="1088" y="576" width="128" height="192"/>
+    <use href="#k-peasant-n" x="1140" y="770" width="24" height="32"/>
+    <use href="#k-ico-wheat" x="1144" y="750" width="16" height="16"/>
+    <use href="#k-wheat_farm" x="512" y="640" width="192" height="256"/>
+    <use href="#k-wheat_farm" x="768" y="640" width="192" height="256"/>
+    <use href="#k-peasant-e" x="720" y="860" width="24" height="32"/>
+  </symbol>
+</defs>
+</svg>
+
+<div style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden">
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Herní mapa: pevnost, pole, les a poddaní"><use href="#k-map" width="1920" height="1080"/></svg>
+
+  <div style="position: absolute; left: 0; top: 0; width: 1920px; height: 62px; box-sizing: border-box; padding: 0 18px; background: #3b2618; border-bottom: 3px solid #c8963e; box-shadow: inset 0 2px 0 #5a3b25, 0 4px 0 rgba(43,29,20,0.5); display: flex; align-items: center; gap: 14px; color: #f3e3c0">
+    <div style="height: 42px; display: flex; align-items: center; padding: 0 22px; background: #2d4a8a; border: 2px solid #c8963e; clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%)"><span style="font-family: Cinzel, serif; font-weight: 900; font-size: 20px; letter-spacing: 0.04em; color: #f3e3c0">Hradní hra</span></div>
+    <span style="font-size: 16px; font-weight: 600; color: #d9c49a">Rok 1, jaro</span>
+    <span style="display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 6px; background: #2a1b11; border: 2px solid #8a6326; border-radius: 22px"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-gold"/></svg><span style="font-weight: 800; font-size: 24px">500</span><span style="font-size: 15px; font-weight: 600; color: #d9c49a">zlato</span></span>
+    <span style="display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 8px; background: #2a1b11; border: 2px solid #8a6326; border-radius: 22px"><svg width="24" height="32" viewBox="0 0 24 32" aria-hidden="true"><use href="#k-peasant-s"/></svg><span style="font-weight: 800; font-size: 24px">8 / 14</span><span style="font-size: 15px; font-weight: 600; color: #d9c49a">poddaní</span></span>
+    <span style="display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 6px; background: #2a1b11; border: 2px solid #8a6326; border-radius: 22px"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5H27V15Q27 25 16 29Q5 25 5 15Z" fill="#2d4a8a" stroke="#c8963e" stroke-width="2"/><path d="M11 14q5 6 10 0" stroke="#f3e3c0" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="12" cy="10.5" r="1.6" fill="#f3e3c0"/><circle cx="20" cy="10.5" r="1.6" fill="#f3e3c0"/></svg><span style="font-weight: 800; font-size: 24px">62</span><span style="font-size: 15px; font-weight: 600; color: #d9c49a">oblíbenost</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1L13 11H1Z" fill="#9fd36a"/></svg><span style="font-weight: 800; font-size: 19px; color: #b7e087">+3</span></span>
+    <span style="flex-grow: 1"></span>
+    <span style="display: flex; align-items: center; gap: 16px; height: 42px; padding: 0 16px; background: #2a1b11; border: 2px solid #8a6326; border-radius: 22px">
+      <span style="display: flex; align-items: center; gap: 5px"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-wood"/></svg><span style="font-weight: 800; font-size: 21px">100</span></span>
+      <span style="display: flex; align-items: center; gap: 5px"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-stone"/></svg><span style="font-weight: 800; font-size: 21px">40</span></span>
+      <span style="display: flex; align-items: center; gap: 5px"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-apple"/></svg><span style="font-weight: 800; font-size: 21px">40</span></span>
+      <span style="display: flex; align-items: center; gap: 5px"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-meat"/></svg><span style="font-weight: 800; font-size: 21px">6</span></span>
+      <span style="display: flex; align-items: center; gap: 5px"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-wheat"/></svg><span style="font-weight: 800; font-size: 21px">12</span></span>
+      <span style="display: flex; align-items: center; gap: 5px"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-bread"/></svg><span style="font-weight: 800; font-size: 21px">0</span></span>
+    </span>
+    <span style="display: flex; gap: 4px">
+      <button style="height: 42px; min-width: 44px; padding: 0 10px; border-radius: 8px; border: 2px solid #8a6326; background: #2a1b11; font: 700 16px 'Fira Sans Condensed', sans-serif; color: #f3e3c0">Pauza</button>
+      <button style="height: 42px; min-width: 44px; padding: 0 10px; border-radius: 8px; border: 2px solid #f0cf7c; background: #c8963e; font: 800 17px 'Fira Sans Condensed', sans-serif; color: #2b1d14">1×</button>
+      <button style="height: 42px; min-width: 44px; padding: 0 10px; border-radius: 8px; border: 2px solid #8a6326; background: #2a1b11; font: 700 16px 'Fira Sans Condensed', sans-serif; color: #f3e3c0">3×</button>
+    </span>
+  </div>
+
+  <div style="position: absolute; right: 22px; bottom: 156px; width: 430px; box-sizing: border-box; background: #3b2618; border: 3px solid #c8963e; border-radius: 10px; padding: 8px; box-shadow: 0 8px 0 rgba(43,29,20,0.45)">
+    <div style="background: #ecdcb6; border: 2px solid #2b1d14; border-radius: 6px; padding: 30px 18px 16px; display: flex; flex-direction: column; gap: 12px; position: relative">
+      <div style="position: absolute; left: 50%; top: -22px; transform: translateX(-50%); height: 44px; min-width: 200px; display: flex; align-items: center; justify-content: center; background: #2d4a8a; border-top: 2px solid #c8963e; border-bottom: 2px solid #c8963e; clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%, 8% 50%)"><h3 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 24px; color: #f3e3c0; letter-spacing: 0.06em">Mlýn</h3></div>
+      <button aria-label="Zavřít" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border-radius: 8px; border: 2px solid #2b1d14; background: #d9c49a; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" stroke="#2b1d14" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      <div style="display: flex; gap: 14px; align-items: center">
+        <div style="width: 84px; height: 104px; background: #8fa257; border: 2px solid #2b1d14; border-radius: 6px; display: flex; align-items: center; justify-content: center"><svg width="64" height="96" viewBox="0 0 128 192" aria-hidden="true"><use href="#k-mill"/></svg></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 17px; line-height: 1.3; padding-right: 30px">
+          <p style="margin: 0"><strong>Mlynář:</strong> nese mouku do pekárny</p>
+          <p style="margin: 0">Z obilí mele mouku. Pekárna je 9 dlaždic daleko.</p>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 17px">
+        <div style="display: flex; align-items: center; gap: 8px"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-wheat"/></svg><span style="width: 72px; font-weight: 700">Obilí</span><div style="flex-grow: 1; height: 14px; background: #cdb98e; border: 2px solid #2b1d14; border-radius: 7px; overflow: hidden"><div style="width: 30%; height: 100%; background: #d9ad45"></div></div><span style="width: 52px; text-align: right; font-weight: 800">3 / 10</span></div>
+        <div style="display: flex; align-items: center; gap: 8px"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-flour"/></svg><span style="width: 72px; font-weight: 700">Mouka</span><div style="flex-grow: 1; height: 14px; background: #cdb98e; border: 2px solid #2b1d14; border-radius: 7px; overflow: hidden"><div style="width: 20%; height: 100%; background: #f1e8d2"></div></div><span style="width: 52px; text-align: right; font-weight: 800">1 / 5</span></div>
+        <div style="display: flex; align-items: center; gap: 8px"><span style="width: 24px"></span><span style="width: 72px; font-weight: 700">Výroba</span><div style="flex-grow: 1; height: 14px; background: #cdb98e; border: 2px solid #2b1d14; border-radius: 7px; overflow: hidden"><div style="width: 60%; height: 100%; background: #5f9142"></div></div><span style="width: 52px; text-align: right; font-weight: 800">60 %</span></div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button style="flex-grow: 1; height: 44px; border-radius: 8px; border: 2px solid #2b1d14; background: #d9c49a; font: 700 17px 'Fira Sans Condensed', sans-serif; color: #2b1d14">Zastavit práci</button>
+        <button style="flex-grow: 1; height: 44px; border-radius: 8px; border: 2px solid #2b1d14; background: #a8412d; font: 700 17px 'Fira Sans Condensed', sans-serif; color: #fbf1dc">Zbourat (vrátí 50 %)</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; bottom: 0; width: 1920px; height: 136px; box-sizing: border-box; background: #3b2618; border-top: 3px solid #c8963e; box-shadow: inset 0 3px 0 #5a3b25; padding: 12px 18px; display: flex; gap: 14px; align-items: stretch">
+    <div style="display: flex; flex-direction: column; gap: 6px; width: 170px">
+      <button style="flex-grow: 1; border-radius: 8px; border: 2px solid #f0cf7c; background: #c8963e; color: #2b1d14; font: 800 16px 'Fira Sans Condensed', sans-serif; text-align: left; padding: 0 12px">Výroba a jídlo</button>
+      <button style="flex-grow: 1; border-radius: 8px; border: 2px solid #8a6326; background: #2a1b11; color: #f3e3c0; font: 700 16px 'Fira Sans Condensed', sans-serif; text-align: left; padding: 0 12px">Bydlení a sklady</button>
+    </div>
+    <div style="display: flex; gap: 10px; flex-grow: 1">
+      <button style="width: 150px; border-radius: 8px; border: 3px solid #f0cf7c; background: #ecdcb6; box-shadow: 0 0 0 2px #2b1d14; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2b1d14">
+        <svg width="40" height="80" viewBox="0 0 64 128" aria-hidden="true"><use href="#k-woodcutter"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 16px 'Fira Sans Condensed', sans-serif">Dřevorubec</span><span style="display: flex; align-items: center; gap: 3px; font: 800 16px 'Fira Sans Condensed', sans-serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-wood"/></svg>3</span></span>
+      </button>
+      <button style="width: 140px; border-radius: 8px; border: 2px solid #2b1d14; background: #ecdcb6; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2b1d14">
+        <svg width="40" height="80" viewBox="0 0 64 128" aria-hidden="true"><use href="#k-hunter_lodge"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 16px 'Fira Sans Condensed', sans-serif">Lovec</span><span style="display: flex; align-items: center; gap: 3px; font: 800 16px 'Fira Sans Condensed', sans-serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-wood"/></svg>5</span></span>
+      </button>
+      <button style="width: 170px; border-radius: 8px; border: 2px solid #2b1d14; background: #ecdcb6; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2b1d14">
+        <svg width="56" height="74" viewBox="0 0 192 256" aria-hidden="true"><use href="#k-wheat_farm"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 16px 'Fira Sans Condensed', sans-serif">Pole s obilím</span><span style="display: flex; align-items: center; gap: 3px; font: 800 16px 'Fira Sans Condensed', sans-serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-wood"/></svg>15</span></span>
+      </button>
+      <button style="width: 170px; border-radius: 8px; border: 2px solid #2b1d14; background: #ecdcb6; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2b1d14">
+        <svg width="54" height="80" viewBox="0 0 128 192" aria-hidden="true"><use href="#k-mill"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 16px 'Fira Sans Condensed', sans-serif">Mlýn</span><span style="display: flex; align-items: center; gap: 3px; font: 800 16px 'Fira Sans Condensed', sans-serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-wood"/></svg>20<svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true" style="margin-left: 6px"><use href="#k-ico-gold"/></svg>20</span></span>
+      </button>
+      <button style="width: 140px; border-radius: 8px; border: 2px solid #2b1d14; background: #ecdcb6; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2b1d14">
+        <svg width="40" height="80" viewBox="0 0 64 128" aria-hidden="true"><use href="#k-hovel"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 16px 'Fira Sans Condensed', sans-serif">Chatrč</span><span style="display: flex; align-items: center; gap: 3px; font: 800 16px 'Fira Sans Condensed', sans-serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-wood"/></svg>6</span></span>
+      </button>
+      <button style="width: 150px; border-radius: 8px; border: 2px solid #2b1d14; background: #ecdcb6; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; color: #2b1d14">
+        <svg width="56" height="74" viewBox="0 0 192 256" aria-hidden="true"><use href="#k-stockpile"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 700 16px 'Fira Sans Condensed', sans-serif">Sklad</span><span style="display: flex; align-items: center; gap: 3px; font: 800 16px 'Fira Sans Condensed', sans-serif"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#k-ico-wood"/></svg>10</span></span>
+      </button>
+    </div>
+    <div style="width: 380px; background: #ecdcb6; border: 2px solid #2b1d14; border-radius: 8px; padding: 10px 14px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 4px">
+      <p style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 18px">Dřevorubec</p>
+      <p style="margin: 0; font-size: 16px; line-height: 1.3">Kácí nejbližší strom a nosí dřevo do skladu. Stav jen do 8 dlaždic od lesa.</p>
+    </div>
+  </div>
+</div>
+
+<div style="position: absolute; left: 0; top: 1080px; width: 1920px; box-sizing: border-box; padding: 64px 80px; display: flex; flex-direction: column; gap: 52px">
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0; font-weight: 700; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: #2d4a8a">Směr D · slug kronika · pohádkový a herní</p>
+      <h2 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 60px; line-height: 1">Kronika</h2>
+      <p style="margin: 0; font-size: 19px; line-height: 1.45">Hutná herní ilustrace: přerostlé střechy a krátké zdi, tmavě hnědá kontura (vnější 2,5 až 3 px, vnitřní 1,2 až 1,5 px), tři tóny se světlem zleva nahoře, syté budovy na tlumené zemi. Každá budova nese barvu pána (modrá se zlatou) na korouhvi nebo látce. HUD je ořechové dřevo s mosazí, pergamenové výplně a heraldická stuha s názvem.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h3 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 26px">Paleta</h3>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{palette}}" as="c" hint-placeholder-count="16">
+          <div style="display: flex; flex-direction: column; gap: 3px"><div style="height: 36px; border-radius: 6px; border: 2px solid #2b1d14; background: {{c.hex}}"></div><span style="font-size: 14px; font-weight: 700">{{c.name}}</span><span style="font-size: 13px; font-family: monospace">{{c.hex}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h3 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 26px">Písmo</h3>
+      <p style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 40px; line-height: 1.1">Mlýn a pekárna</p>
+      <p style="margin: 0; font-size: 15px; color: #5e4630">Cinzel 900, jen tituly a stuhy</p>
+      <p style="margin: 0; font-weight: 800; font-size: 28px">500 zlata · 8 / 14 · +3</p>
+      <p style="margin: 0; font-size: 15px; color: #5e4630">Fira Sans Condensed 800, čísla</p>
+      <p style="margin: 0; font-size: 19px; line-height: 1.4">Žluťoučký kůň úpěl ďábelské ódy. Kácí nejbližší strom a nosí dřevo do skladu.</p>
+      <p style="margin: 0; font-size: 15px; color: #5e4630">Fira Sans Condensed 500 až 700, popisy, plná čeština</p>
+    </div>
+  </div>
+
+  <div style="background: #3b2618; color: #f3e3c0; border: 3px solid #c8963e; border-radius: 10px; padding: 24px 28px; display: flex; flex-direction: column; gap: 10px">
+    <h3 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 24px">Co jsem vzal odkud</h3>
+    <p style="margin: 0; font-size: 18px; line-height: 1.45"><strong>The Settlers (II až IV):</strong> přerostlé střechy, krátké zdi a viditelné hromady zboží u budov, takže je výroba čitelná na první pohled a hra působí hřejivě.</p>
+    <p style="margin: 0; font-size: 18px; line-height: 1.45"><strong>Age of Empires II DE:</strong> jedno světlo zleva nahoře, tvrdý stín pod každou budovou a barva vlastníka na každém objektu; tady jako korouhev pána v modré a zlaté.</p>
+    <p style="margin: 0; font-size: 18px; line-height: 1.45"><strong>Northgard a Against the Storm:</strong> stylizace místo realismu, tři tóny s tmavou (ne černou) konturou, syté budovy na tlumené zemi; proto se budova odlepí od terénu i v oddálení.</p>
+    <p style="margin: 0; font-size: 18px; line-height: 1.45"><strong>Anno a Foundation:</strong> teplé odpolední světlo a bohatý, ale uspořádaný rámec UI (dřevo, kov, stuhy). <strong>Banished a Manor Lords</strong> jako varování: realistický detail na malé budově se v oddálení slije, proto tu detail roste jen do velikosti, kterou udrží kontura.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <h3 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 28px">Budovy 1:1 na mřížce 64 px (přesah nahoru max 1 dlaždice)</h3>
+    <div style="display: flex; gap: 30px; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="192" height="256" viewBox="0 0 192 256" aria-hidden="true"><rect y="64" width="192" height="192" fill="url(#k-pat-grid)"/><use href="#k-keep" width="192" height="256"/></svg><span style="font-size: 15px; font-weight: 700">keep · 3×3 · 192×256</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="192" height="256" viewBox="0 0 192 256" aria-hidden="true"><rect y="64" width="192" height="192" fill="url(#k-pat-grid)"/><use href="#k-stockpile" width="192" height="256"/></svg><span style="font-size: 15px; font-weight: 700">stockpile · 3×3 · 192×256</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="192" height="256" viewBox="0 0 192 256" aria-hidden="true"><rect y="64" width="192" height="192" fill="url(#k-pat-grid)"/><use href="#k-wheat_farm" width="192" height="256"/></svg><span style="font-size: 15px; font-weight: 700">wheat_farm · 3×3 · 192×256</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="128" height="192" viewBox="0 0 128 192" aria-hidden="true"><rect y="64" width="128" height="128" fill="url(#k-pat-grid)"/><use href="#k-mill" width="128" height="192"/></svg><span style="font-size: 15px; font-weight: 700">mill · 2×2 · 128×192</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="128" viewBox="0 0 64 128" aria-hidden="true"><rect y="64" width="64" height="64" fill="url(#k-pat-grid)"/><use href="#k-woodcutter" width="64" height="128"/></svg><span style="font-size: 15px; font-weight: 700">woodcutter<br>1×1 · 64×128</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="128" viewBox="0 0 64 128" aria-hidden="true"><rect y="64" width="64" height="64" fill="url(#k-pat-grid)"/><use href="#k-hovel" width="64" height="128"/></svg><span style="font-size: 15px; font-weight: 700">hovel<br>1×1 · 64×128</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="128" viewBox="0 0 64 128" aria-hidden="true"><rect y="64" width="64" height="64" fill="url(#k-pat-grid)"/><use href="#k-campfire" width="64" height="128"/></svg><span style="font-size: 15px; font-weight: 700">campfire<br>1×1 · 64×128</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="128" viewBox="0 0 64 128" aria-hidden="true"><rect y="64" width="64" height="64" fill="url(#k-pat-grid)"/><use href="#k-hunter_lodge" width="64" height="128"/></svg><span style="font-size: 15px; font-weight: 700">hunter_lodge<br>1×1 · 64×128</span></div>
+      <div style="flex-grow: 1"></div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 17px; font-weight: 700">Terén 64×64</span>
+        <div style="display: flex; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-grass"/></svg><span style="font-size: 14px; font-weight: 700">grass</span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-forest"/></svg><span style="font-size: 14px; font-weight: 700">forest</span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-rock"/></svg><span style="font-size: 14px; font-weight: 700">rock</span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-fertile"/></svg><span style="font-size: 14px; font-weight: 700">fertile</span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-water"/></svg><span style="font-size: 14px; font-weight: 700">water</span></div>
+        </div>
+        <span style="font-size: 15px; font-weight: 700">Napojení 3×3 (dlaždice se opakují bez švu)</span>
+        <svg width="384" height="192" viewBox="0 0 384 192" aria-hidden="true"><rect width="192" height="192" fill="url(#k-pat-forest)"/><rect x="192" width="192" height="192" fill="url(#k-pat-fertile)"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h3 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 28px">Ikony surovin 32×32 (a 2×)</h3>
+      <div style="display: flex; gap: 24px; align-items: flex-end">
+        <sc-for list="{{icons}}" as="i" hint-placeholder-count="8">
+          <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><use href="{{i.ref}}"/></svg><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><use href="{{i.ref}}"/></svg><span style="font-size: 15px; font-weight: 700">{{i.label}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h3 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 28px">Poddaný 24×32, 4 směry a chůze</h3>
+      <div style="display: flex; gap: 20px; align-items: flex-end">
+        <sc-for list="{{peasants}}" as="u" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="24" height="32" viewBox="0 0 24 32" aria-hidden="true"><use href="{{u.ref}}"/></svg><svg width="96" height="128" viewBox="0 0 24 32" aria-hidden="true"><use href="{{u.ref}}"/></svg><span style="font-size: 15px; font-weight: 700">{{u.label}}</span></div>
+        </sc-for>
+        <div style="width: 2px; height: 140px; background: #c8b48c"></div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; gap: 6px">
+            <svg width="72" height="96" viewBox="0 0 24 32" aria-hidden="true"><path d="M11 25L7.5 31M13 25L16.5 31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M11 25L7.5 31" stroke="#3d2d1e" stroke-width="2" stroke-linecap="round"/><path d="M13 25L16.5 31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/><use href="#k-pe-top" width="24" height="32"/></svg>
+            <svg width="72" height="96" viewBox="0 0 24 32" aria-hidden="true"><path d="M11.5 25L11 31M13 25L14 29.5" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M11.5 25L11 31" stroke="#3d2d1e" stroke-width="2" stroke-linecap="round"/><path d="M13 25L14 29.5" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/><use href="#k-pe-top" width="24" height="32" y="-0.6"/></svg>
+            <svg width="72" height="96" viewBox="0 0 24 32" aria-hidden="true"><path d="M11 25L16.5 31M13 25L7.5 31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M11 25L16.5 31" stroke="#3d2d1e" stroke-width="2" stroke-linecap="round"/><path d="M13 25L7.5 31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/><use href="#k-pe-top" width="24" height="32"/></svg>
+            <svg width="72" height="96" viewBox="0 0 24 32" aria-hidden="true"><path d="M11.5 25L10.5 29.5M13 25L13 31" stroke="#2b1d14" stroke-width="3.6" stroke-linecap="round"/><path d="M11.5 25L10.5 29.5" stroke="#3d2d1e" stroke-width="2" stroke-linecap="round"/><path d="M13 25L13 31" stroke="#5e4630" stroke-width="2" stroke-linecap="round"/><use href="#k-pe-top" width="24" height="32" y="-0.6"/></svg>
+          </div>
+          <span style="font-size: 15px; font-weight: 700">peasant_walk_e, snímky 1 až 4</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <h3 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 28px">Lovec (hunter, ve hře) a voják (soldier, jen návrh) 24×32, 4 směry</h3>
+    <div style="display: flex; gap: 22px; align-items: flex-end">
+      <sc-for list="{{units}}" as="u" hint-placeholder-count="8">
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><svg width="24" height="32" viewBox="0 0 24 32" aria-hidden="true"><use href="{{u.ref}}"/></svg><svg width="96" height="128" viewBox="0 0 24 32" aria-hidden="true"><use href="{{u.ref}}"/></svg><span style="font-size: 15px; font-weight: 700">{{u.label}}</span></div>
+      </sc-for>
+      <div style="width: 2px; height: 140px; background: #c8b48c"></div>
+      <div style="display: flex; gap: 10px; align-items: flex-end"><svg width="72" height="120" viewBox="0 -8 24 40" aria-hidden="true"><use href="#k-hunter-e" width="24" height="32"/><use href="#k-ico-meat" x="5" y="-8" width="14" height="14"/></svg><span style="font-size: 15px; font-weight: 700; max-width: 150px">lovec nese zvěřinu: ikona nad hlavou</span></div>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h3 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 28px">Oddálení 0,5×</h3>
+      <svg width="960" height="540" viewBox="0 0 1920 1080" role="img" aria-label="Mapa v polovičním měřítku" style="border: 3px solid #2b1d14; border-radius: 8px"><use href="#k-map" width="1920" height="1080"/></svg>
+      <span style="font-size: 15px; font-weight: 700">Siluety v 0,5× (jedna barva)</span>
+      <svg width="960" height="140" viewBox="0 0 1920 280" aria-hidden="true">
+        <g filter="url(#k-sil)"><use href="#k-keep" x="0" y="12" width="192" height="256"/><use href="#k-stockpile" x="240" y="12" width="192" height="256"/><use href="#k-wheat_farm" x="480" y="12" width="192" height="256"/><use href="#k-mill" x="720" y="76" width="128" height="192"/><use href="#k-woodcutter" x="900" y="140" width="64" height="128"/><use href="#k-hovel" x="1010" y="140" width="64" height="128"/><use href="#k-campfire" x="1120" y="140" width="64" height="128"/><use href="#k-hunter_lodge" x="1230" y="140" width="64" height="128"/><use href="#k-peasant-s" x="1340" y="220" width="36" height="48"/><use href="#k-soldier-s" x="1400" y="220" width="36" height="48"/></g>
+      </svg>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 18px; flex-grow: 1">
+      <h3 style="margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 28px">Hodnocení</h3>
+      <div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-weight: 800; font-size: 20px">Čitelnost: velmi dobrá</p><p style="margin: 0; font-size: 18px; line-height: 1.45">Kontura a sytost oddělí budovy od tlumené země i v 0,5×. Siluety se liší: tři modré kužely pevnosti, kříž lopatek, velká slaměná střecha skladu, kulatá chatrč, parohy lovce. Slabší místo: dřevorubec a chata lovce mají podobný obrys, drží je barva střechy a parohy.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-weight: 800; font-size: 20px">Cena dalších assetů: střední</p><p style="margin: 0; font-size: 18px; line-height: 1.45">Víc vrstev než flat (kontura, tři tóny, materiál), ale vše z opakovaných dílů: střecha (sláma, šindel, břidlice), zeď (kámen, trám, omítka), dveře, okno se světlem, korouhev. Odhadem 1,5 až 2× práce flat směru na budovu.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-weight: 800; font-size: 20px">Riziko nekonzistence: nízké až střední</p><p style="margin: 0; font-size: 18px; line-height: 1.45">Pravidla jdou zapsat (tloušťky kontur, tři tóny, poměr střecha ku zdi 60 ku 40, barva pána), riziko je v míře detailu. Řeší to strop: max 4 materiálové tahy na dlaždici a katalog dílů ve STYLE_GUIDE.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-weight: 800; font-size: 20px">Pro koho</p><p style="margin: 0; font-size: 18px; line-height: 1.45">Nejblíž náladě klasických hradních budovatelských her, přitom vlastní: heraldická modrá se zlatou, přerostlé střechy, stuhy v HUDu. Nejvíc "hra", ne aplikace.</p></div>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":3860}}'>
+class Component extends DCLogic {
+renderVals() {
+var dirs = ['s', 'e', 'n', 'w'];
+return {
+icons: ['wood', 'stone', 'apple', 'wheat', 'bread', 'flour', 'meat', 'gold'].map(function (n) { return { ref: '#k-ico-' + n, label: n }; }),
+peasants: dirs.map(function (d) { return { ref: '#k-peasant-' + d, label: d === 'w' ? 'w (zrcadlo e)' : d }; }),
+units: dirs.map(function (d) { return { ref: '#k-hunter-' + d, label: 'hunter ' + d }; }).concat(dirs.map(function (d) { return { ref: '#k-soldier-' + d, label: 'soldier ' + d }; })),
+palette: [
+{ name: 'Kontura', hex: '#2b1d14' },
+{ name: 'Tráva', hex: '#8fa257' },
+{ name: 'Les', hex: '#3e6b35' },
+{ name: 'Úrodná', hex: '#8b6236' },
+{ name: 'Kámen skála', hex: '#9d978a' },
+{ name: 'Voda', hex: '#3f7f95' },
+{ name: 'Zeď', hex: '#c9bca2' },
+{ name: 'Sláma', hex: '#d8a948' },
+{ name: 'Trám', hex: '#8f5f36' },
+{ name: 'Břidlice', hex: '#3d4f7a' },
+{ name: 'Barva pána', hex: '#2d4a8a' },
+{ name: 'Zlato, mosaz', hex: '#e3b04b' },
+{ name: 'Cihla střecha', hex: '#a8412d' },
+{ name: 'Poddaný', hex: '#b8562f' },
+{ name: 'Ořech HUD', hex: '#3b2618' },
+{ name: 'Pergamen', hex: '#ecdcb6' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
