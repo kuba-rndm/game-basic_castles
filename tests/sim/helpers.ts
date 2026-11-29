@@ -32,7 +32,7 @@ export function build(sim: Simulation, type: BuildingId, x: number, y: number): 
 /** Plenty of wood, stone and gold so tests are not limited by costs. */
 export function rich(sim: Simulation): void {
   const sp = Object.values(sim.state.buildings).find((b) => b.type === 'stockpile')!;
-  sp.store.wood = 400;
+  sp.store.wood = 150;
   sp.store.stone = 50;
   sim.state.gold = 5000;
 }
