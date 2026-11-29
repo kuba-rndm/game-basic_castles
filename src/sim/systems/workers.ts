@@ -5,7 +5,7 @@ import { BALANCE } from '../../config/balance';
 import { BUILDINGS } from '../../config/buildings';
 import { T, TERRAIN_IDS } from '../../config/terrain';
 import { buildingDoorIndex } from '../grid';
-import { deposit, findDeliveryTarget, findFetchSource, inputBatch, take } from '../logistics';
+import { deposit, findDeliveryTarget, findFetchSource, inputBatch, refund, take } from '../logistics';
 import { nextInt } from '../rng';
 import type { Simulation } from '../sim';
 import type { Building, Peasant, Task } from '../state';
@@ -26,21 +26,20 @@ export function assignJobs(sim: Simulation): void {
     if (free.length === 0) return;
     const door = buildingDoorIndex(s, b);
     const w = s.map.w;
-    let best = -1;
-    let bestD = Infinity;
-    for (let i = 0; i < free.length; i++) {
+    const dx = door % w;
+    const dy = Math.floor(door / w);
+    // Nearest first; skip anyone without a route (e.g. walled in) instead of giving up on the building.
+    const order = free
+      .map((p, i) => ({ i, d: Math.abs(p.x - dx) + Math.abs(p.y - dy) }))
+      .sort((a, c) => a.d - c.d || free![a.i].id - free![c.i].id);
+    for (const { i } of order) {
       const p = free[i];
-      const d = Math.abs(p.x - (door % w)) + Math.abs(p.y - Math.floor(door / w));
-      if (d < bestD) {
-        bestD = d;
-        best = i;
-      }
+      if (!walkTo(sim, p, door, 'toJob', b.id)) continue;
+      free.splice(i, 1);
+      p.jobId = b.id;
+      b.workerId = p.id;
+      break;
     }
-    const p = free[best];
-    if (!walkTo(sim, p, door, 'toJob', b.id)) continue;
-    free.splice(best, 1);
-    p.jobId = b.id;
-    b.workerId = p.id;
   }
 }
 
@@ -51,8 +50,14 @@ export function releaseWorker(sim: Simulation, b: Building): void {
   b.workerId = null;
   if (!p) return;
   p.jobId = null;
-  p.carry = null;
+  dropCarry(sim, p);
   sendToCampfire(sim, p);
+}
+
+/** Puts finished goods a peasant carries into storage (raw logs are lost). */
+export function dropCarry(sim: Simulation, p: Peasant): void {
+  if (p.carry && !p.carry.raw) refund(sim.state, { [p.carry.res]: p.carry.qty });
+  p.carry = null;
 }
 
 /** Sends a jobless peasant to stand by the campfire. */
@@ -118,7 +123,7 @@ function step(sim: Simulation, p: Peasant): boolean {
   return p.pathPos >= p.path.length;
 }
 
-function wait(p: Peasant): void {
+export function wait(p: Peasant): void {
   setTask(p, 'wait');
   p.timer = BALANCE.peasant.retryTicks;
 }
@@ -265,7 +270,7 @@ function arrivedDeliver(sim: Simulation, p: Peasant): void {
     const job = BUILDINGS[target.type].job;
     const accepts = BUILDINGS[target.type].storage ? true : job?.kind === 'produce' && job.input === p.carry.res;
     if (accepts) {
-      const left = deposit(target, p.carry.res, p.carry.qty);
+      const left = deposit(target, p.carry.res, p.carry.qty, true);
       p.carry = left > 0 ? { res: p.carry.res, qty: left } : null;
     }
   }

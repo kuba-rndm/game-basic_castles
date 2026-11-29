@@ -31,6 +31,8 @@ export function objectiveProgress(sim: Simulation, o: Objective): { have: number
 
 export function updateMissions(sim: Simulation): void {
   const s = sim.state;
+  // Rewards that did not fit in storage are paid as soon as there is room.
+  if (s.missions.pending && Object.keys(s.missions.pending).length > 0) s.missions.pending = refund(s, s.missions.pending);
   const m = currentMission(sim);
   if (!m) return;
   const done = m.objectives.every((o) => {
@@ -38,7 +40,8 @@ export function updateMissions(sim: Simulation): void {
     return p.have >= p.need;
   });
   if (!done) return;
-  refund(s, m.reward);
+  const lost = refund(s, m.reward);
+  for (const [r, v] of Object.entries(lost)) s.missions.pending[r as keyof typeof lost] = (s.missions.pending[r as keyof typeof lost] ?? 0) + (v ?? 0);
   s.missions.completed.push(m.id);
   s.missions.index++;
   s.missions.baseline = { ...s.stats.produced };

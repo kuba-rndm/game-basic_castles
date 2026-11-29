@@ -82,6 +82,8 @@ export interface MissionState {
   /** stats.produced when the current mission started. */
   baseline: ResourceBag;
   completed: string[];
+  /** Rewards waiting for free storage. */
+  pending: ResourceBag;
 }
 
 export interface GameState {

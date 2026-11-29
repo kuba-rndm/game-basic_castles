@@ -5,7 +5,7 @@ import { BUILDINGS, type BuildingId } from '../config/buildings';
 import { T, TERRAIN_IDS } from '../config/terrain';
 import type { Command, CommandResult } from './commands';
 import { generateMap, startCenter } from './mapgen';
-import { doorTile, Grid } from './grid';
+import { buildingDoorIndex, doorTile, Grid } from './grid';
 import { canAfford, pay, refund } from './logistics';
 import { Pathfinder } from './pathfinding';
 import { createRng, nextInt } from './rng';
@@ -13,10 +13,11 @@ import type { Building, GameState, Peasant } from './state';
 import { updateFood } from './systems/food';
 import { MISSION_CHECK_TICKS, updateMissions } from './systems/missions';
 import { updatePopularity } from './systems/popularity';
-import { assignJobs, releaseWorker, sendToCampfire, updatePeasant } from './systems/workers';
+import { assignJobs, releaseWorker, sendToCampfire, updatePeasant, wait, walkTo } from './systems/workers';
+import { edgeTile } from './systems/popularity';
 
 export type PlaceCheck = { ok: true } | { ok: false; reason: PlaceError };
-export type PlaceError = 'bounds' | 'terrain' | 'occupied' | 'door' | 'needsTerrain' | 'cost' | 'notBuildable';
+export type PlaceError = 'bounds' | 'terrain' | 'occupied' | 'door' | 'needsTerrain' | 'cost' | 'notBuildable' | 'blocksPath';
 
 export class Simulation {
   state: GameState;
@@ -51,7 +52,7 @@ export class Simulation {
         trend: 0,
       },
       food: { debt: 0, eatenTypes: [], effectiveRations: 2, shortage: false },
-      missions: { index: 0, baseline: {}, completed: [] },
+      missions: { index: 0, baseline: {}, completed: [], pending: {} },
       nextId: 1,
       stats: { produced: {}, arrived: 0, left: 0 },
     };
@@ -113,6 +114,8 @@ export class Simulation {
         if (!b) return { ok: false, reason: 'missing' };
         if (!BUILDINGS[b.type].buildable) return { ok: false, reason: 'protected' };
         this.removeBuilding(b);
+        // Stored goods move to the other storages; only what does not fit anywhere is lost.
+        if (BUILDINGS[b.type].storage) refund(s, b.store);
         const back: Record<string, number> = {};
         for (const [r, v] of Object.entries(BALANCE.cost[b.type])) back[r] = Math.floor((v ?? 0) * BALANCE.demolishRefund);
         refund(s, back);
@@ -167,8 +170,57 @@ export class Simulation {
         }
       if (!found) return { ok: false, reason: 'needsTerrain' };
     }
+    if (!this.keepsDoorsReachable(def.w, def.h, x, y, di)) return { ok: false, reason: 'blocksPath' };
     if (!ignoreCost && !canAfford(this.state, BALANCE.cost[type])) return { ok: false, reason: 'cost' };
     return { ok: true };
+  }
+
+  private fill: Uint32Array | null = null;
+  private fillGen = 0;
+  private fillQueue: Int32Array | null = null;
+
+  /**
+   * True when, with the footprint blocked, every existing door and the new door stay reachable
+   * from the campfire (4-connected flood fill, a few µs on 64x64).
+   */
+  private keepsDoorsReachable(w: number, h: number, x: number, y: number, newDoor: number): boolean {
+    const fire = this.campfire();
+    if (!fire) return true;
+    const g = this.grid;
+    const n = g.w * g.h;
+    this.fill ??= new Uint32Array(n);
+    this.fillQueue ??= new Int32Array(n);
+    const seen = this.fill;
+    const q = this.fillQueue;
+    const gen = ++this.fillGen;
+    const inFoot = (i: number) => {
+      const tx = i % g.w;
+      const ty = (i - tx) / g.w;
+      return tx >= x && tx < x + w && ty >= y && ty < y + h;
+    };
+    const start = g.idx(fire.x, fire.y + 1);
+    let head = 0;
+    let tail = 0;
+    q[tail++] = start;
+    seen[start] = gen;
+    while (head < tail) {
+      const c = q[head++];
+      const cx = c % g.w;
+      const cy = (c - cx) / g.w;
+      for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
+        if (nx < 0 || ny < 0 || nx >= g.w || ny >= g.h) continue;
+        const ni = ny * g.w + nx;
+        if (seen[ni] === gen || g.blocked[ni] || inFoot(ni)) continue;
+        seen[ni] = gen;
+        q[tail++] = ni;
+      }
+    }
+    if (seen[newDoor] !== gen) return false;
+    for (const b of Object.values(this.state.buildings)) {
+      if (b.type === 'campfire') continue;
+      if (seen[buildingDoorIndex(this.state, b)] !== gen) return false;
+    }
+    return true;
   }
 
   private isDoor(i: number): boolean {
@@ -185,14 +237,26 @@ export class Simulation {
     const s = this.state;
     const b: Building = { id: s.nextId++, type, x, y, workerId: null, store: {}, progress: 0 };
     s.buildings[b.id] = b;
-    this.mapChanged();
+    // Nobody stays inside a new building: peasants on its footprint step out to its door.
+    const def = BUILDINGS[type];
+    const door = doorTile(def, x, y);
+    for (const p of Object.values(s.peasants)) {
+      if (p.x >= x && p.x < x + def.w && p.y >= y && p.y < y + def.h) {
+        p.x = door.x + 0.5;
+        p.y = door.y + 0.5;
+      }
+    }
+    const tiles: number[] = [];
+    for (let ty = y; ty < y + def.h; ty++) for (let tx = x; tx < x + def.w; tx++) tiles.push(ty * s.map.w + tx);
+    this.mapChanged(tiles);
     return b;
   }
 
   removeBuilding(b: Building): void {
     releaseWorker(this, b);
     delete this.state.buildings[b.id];
-    this.mapChanged();
+    // Freed tiles never break existing routes, so nobody needs a new one.
+    this.mapChanged([]);
   }
 
   addPeasant(tx: number, ty: number): Peasant {
@@ -214,18 +278,35 @@ export class Simulation {
     return p;
   }
 
-  /** Walkability changed: rebuild the grid, drop cached routes, replan everyone walking. */
-  mapChanged(): void {
+  /**
+   * Walkability changed: rebuild the grid and drop cached routes. Walkers whose remaining route crosses
+   * a newly blocked tile get a new route (`blocked` undefined = check everyone, e.g. terrain edits in tests).
+   */
+  mapChanged(blocked?: number[]): void {
     this.state.mapVersion++;
     this.grid.rebuild(this.state);
     this.pf.invalidate();
+    const hit = blocked ? new Set(blocked) : null;
     for (const p of Object.values(this.state.peasants)) {
       if (p.pathPos >= p.path.length) continue;
       const goal = p.path[p.path.length - 1];
+      if (hit) {
+        let crosses = false;
+        for (let k = p.pathPos; k < p.path.length - 1 && !crosses; k++) crosses = hit.has(p.path[k]);
+        if (!crosses) continue;
+      }
       const route = this.pf.find(this.tileOf(p), goal);
       if (route) {
         p.path = route;
         p.pathPos = 0;
+      } else if (p.task === 'leaving') {
+        const exit = edgeTile(this);
+        if (exit < 0 || !walkTo(this, p, exit, 'leaving', null)) {
+          delete this.state.peasants[p.id];
+          this.state.stats.left++;
+        }
+      } else if (p.jobId !== null) {
+        wait(p); // keeps the job, retries from where he stands
       } else {
         sendToCampfire(this, p);
       }

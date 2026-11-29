@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { T } from '../../src/config/terrain';
 import { startCenter } from '../../src/sim/mapgen';
 import { Simulation } from '../../src/sim/sim';
+import { inputBufferMax } from '../../src/sim/logistics';
 import { build, flatSim, paint, rich, stock } from './helpers';
 
 const C = startCenter(64);
@@ -77,9 +78,8 @@ describe('production and carrying', () => {
     expect(sim.state.stats.produced.wheat).toBeGreaterThan(0);
     expect(sim.state.stats.produced.flour).toBeGreaterThan(0);
     expect(stock(sim, 'granary').bread).toBeGreaterThan(0);
-    // Everything went straight down the chain: no wheat ended up in the stockpile.
-    expect(stock(sim, 'stockpile').wheat ?? 0).toBe(0);
-    expect(sim.state.buildings[mill]).toBeDefined();
+    // The mill's buffer never overflows; surplus wheat goes to the stockpile instead.
+    expect(sim.state.buildings[mill].store.wheat ?? 0).toBeLessThanOrEqual(inputBufferMax(sim.state.buildings[mill]));
   });
 
   it('a mill without a farm fetches wheat from the stockpile', () => {

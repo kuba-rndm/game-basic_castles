@@ -5,14 +5,14 @@ import { BUILDINGS } from '../../config/buildings';
 import { nextInt } from '../rng';
 import type { Simulation } from '../sim';
 import type { FactorId, Peasant } from '../state';
-import { walkTo, sendToCampfire } from './workers';
+import { dropCarry, walkTo, sendToCampfire } from './workers';
 
-export function computeFactors(sim: Simulation): Record<FactorId, number> {
+export function computeFactors(sim: Simulation, taxLevel = effectiveTax(sim)): Record<FactorId, number> {
   const s = sim.state;
   const pop = sim.population();
   const f = BALANCE.food;
   const fedTypes = s.food.eatenTypes.length;
-  const taxIdx = effectiveTax(sim) - BALANCE.tax.min;
+  const taxIdx = taxLevel - BALANCE.tax.min;
   return {
     food: s.food.shortage ? f.shortageEffect : 0,
     rations: f.rationEffect[s.food.effectiveRations],
@@ -35,9 +35,11 @@ export function updatePopularity(sim: Simulation): void {
   const pop = sim.population();
   const P = BALANCE.popularity;
 
-  s.gold = Math.max(0, s.gold + pop * BALANCE.tax.goldPerPerson[effectiveTax(sim) - BALANCE.tax.min]);
+  // Decide the tax level once, before paying, so the last affordable bribe still counts.
+  const tax = effectiveTax(sim);
+  s.gold = Math.max(0, s.gold + pop * BALANCE.tax.goldPerPerson[tax - BALANCE.tax.min]);
 
-  const factors = computeFactors(sim);
+  const factors = computeFactors(sim, tax);
   s.popularity.factors = factors;
   s.popularity.trend = Object.values(factors).reduce((a, b) => a + b, 0);
   s.popularity.value = Math.max(0, Math.min(100, s.popularity.value + s.popularity.trend * P.step));
@@ -46,7 +48,7 @@ export function updatePopularity(sim: Simulation): void {
   else if (s.popularity.value < P.threshold && pop > 0) emigrate(sim);
 }
 
-function edgeTile(sim: Simulation): number {
+export function edgeTile(sim: Simulation): number {
   const { w, h } = sim.state.map;
   for (let attempt = 0; attempt < 40; attempt++) {
     const side = nextInt(sim.state.rng, 0, 3);
@@ -81,7 +83,7 @@ function emigrate(sim: Simulation): void {
     }
     p.jobId = null;
   }
-  p.carry = null;
+  dropCarry(sim, p);
   const exit = edgeTile(sim);
   if (exit < 0 || !walkTo(sim, p, exit, 'leaving', null)) {
     delete sim.state.peasants[p.id];

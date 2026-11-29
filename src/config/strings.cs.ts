@@ -95,6 +95,7 @@ export const S = {
     door: 'Vchod musí zůstat volný',
     needsTerrain: 'Chybí potřebný terén',
     cost: 'Nemáš dost surovin',
+    blocksPath: 'Tahle stavba by zatarasila cestu nebo vchod',
     notBuildable: 'Tohle se stavět nedá',
     protected: 'Tuhle budovu zbourat nejde',
     missing: 'Budova už neexistuje',

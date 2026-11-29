@@ -61,9 +61,14 @@ function nearest(state: GameState, list: Building[], from: number): Building | n
  */
 export function findDeliveryTarget(state: GameState, res: ResourceId, qty: number, from: number): Building | null {
   const all = Object.values(state.buildings);
+  // Goods already on their way count against a consumer's buffer, so producers do not all pile into one mill.
+  const incoming = new Map<number, number>();
+  for (const p of Object.values(state.peasants)) {
+    if (p.task === 'toDeliver' && p.target !== null && p.carry?.res === res) incoming.set(p.target, (incoming.get(p.target) ?? 0) + p.carry.qty);
+  }
   const consumers = all.filter((b) => {
     const job = BUILDINGS[b.type].job;
-    return job?.kind === 'produce' && job.input === res && (b.store[res] ?? 0) < inputBufferMax(b);
+    return job?.kind === 'produce' && job.input === res && (b.store[res] ?? 0) + (incoming.get(b.id) ?? 0) < inputBufferMax(b);
   });
   const c = nearest(state, consumers, from);
   if (c) return c;
@@ -77,11 +82,12 @@ export function findFetchSource(state: GameState, res: ResourceId, from: number)
   return nearest(state, stores, from);
 }
 
-/** Puts goods into a building. Returns what did not fit. */
-export function deposit(b: Building, res: ResourceId, qty: number): number {
+/** Puts goods into a building. Returns what did not fit. capInput: producers accept only up to their buffer max. */
+export function deposit(b: Building, res: ResourceId, qty: number, capInput = false): number {
   const def = BUILDINGS[b.type];
   let fit = qty;
   if (def.storage) fit = Math.max(0, Math.min(qty, freeSpace(b)));
+  else if (capInput) fit = Math.max(0, Math.min(qty, inputBufferMax(b) - (b.store[res] ?? 0)));
   b.store[res] = (b.store[res] ?? 0) + fit;
   return qty - fit;
 }
@@ -131,8 +137,9 @@ export function pay(state: GameState, cost: ResourceBag): void {
   }
 }
 
-/** Adds goods to the first storages with space. Returns what was lost. */
-export function refund(state: GameState, bag: ResourceBag): void {
+/** Adds goods to the first storages with space. Returns what did not fit anywhere. */
+export function refund(state: GameState, bag: ResourceBag): ResourceBag {
+  const lost: ResourceBag = {};
   for (const [r, v] of Object.entries(bag)) {
     const res = r as ResourceId;
     let left = Math.floor(v ?? 0);
@@ -145,5 +152,7 @@ export function refund(state: GameState, bag: ResourceBag): void {
       if (!isStorageFor(b, res)) continue;
       left = deposit(b, res, left);
     }
+    if (left > 0) lost[res] = left;
   }
+  return lost;
 }
