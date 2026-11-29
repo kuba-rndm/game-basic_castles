@@ -163,6 +163,16 @@ function drawBuilding(ctx: CanvasRenderingContext2D, id: BuildingId, w: number, 
       ctx.beginPath(); ctx.moveTo(26, h - 20); ctx.lineTo(32, h - 44); ctx.lineTo(38, h - 20); ctx.fill();
       break;
     case 'woodcutter':
+    case 'barracks':
+      walls();
+      roof(top + 4, '#3d4f7a');
+      ctx.fillStyle = '#2d4a8a';
+      ctx.fillRect(w / 2 + 20, top - 30, 18, 12);
+      ctx.fillStyle = '#4a2e1a';
+      ctx.fillRect(w / 2 + 18, top - 30, 3, 50);
+      ctx.fillStyle = shade(col, 0.4);
+      ctx.fillRect(w / 2 - 9, wallBottom - 24, 18, 24);
+      break;
     case 'hovel':
       walls();
       roof(id === 'hovel' ? top + 4 : 10);
@@ -293,6 +303,7 @@ export function drawPlaceholder(id: string, e: SpriteEntry): HTMLCanvasElement {
   else if (e.kind === 'unit') {
     const rows = e.sheet?.rowOrder ?? ['s', 'w', 'e', 'n'];
     if (id === 'hunter') drawPeasantSheet(ctx, e.w, e.h, rows, '#4f6b2f', '#3d5222');
+    else if (id === 'soldier') drawPeasantSheet(ctx, e.w, e.h, rows, '#2d4a8a', '#9aa0a8');
     else drawPeasantSheet(ctx, e.w, e.h, rows);
   }
   else drawIcon(ctx, id as ResourceId);

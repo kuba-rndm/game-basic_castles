@@ -43,6 +43,7 @@ export const BALANCE = {
     mill: { wood: 20, gold: 20 },
     bakery: { wood: 10, stone: 5, gold: 10 },
     hovel: { wood: 8 },
+    barracks: { wood: 30, stone: 20 },
   } satisfies Record<BuildingId, ResourceBag> as Record<BuildingId, ResourceBag>,
 
   /** Fraction of the cost returned on demolition. */
@@ -94,6 +95,20 @@ export const BALANCE = {
     goldPerPerson: [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.0],
     /** Popularity effect, index = level - min. */
     effect: [5, 3, 1, 0, -2, -4, -6, -8, -11],
+  },
+
+  military: {
+    /** Gold to turn one free peasant into a soldier. */
+    recruitCost: { gold: 20 } as ResourceBag,
+    soldiersPerBarracks: 4,
+    /** Gold per soldier per popularity period; unpaid soldiers leave the service one per period. */
+    upkeep: 0.5,
+    /** +1 popularity ("safety") per this many soldiers, up to safetyMax. */
+    soldiersPerSafety: 3,
+    safetyMax: 3,
+    /** Patrol: walk to a random tile this far from the keep, then stand for standTicks. */
+    patrolRadius: 7,
+    standTicks: 40,
   },
 
   popularity: {

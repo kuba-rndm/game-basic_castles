@@ -5,7 +5,7 @@ import { BUILDINGS } from '../../config/buildings';
 import { nextInt } from '../rng';
 import type { Simulation } from '../sim';
 import type { FactorId, Peasant } from '../state';
-import { dropCarry, walkTo, sendToCampfire } from './workers';
+import { dismissSoldier, dropCarry, walkTo, sendToCampfire } from './workers';
 
 export function computeFactors(sim: Simulation, taxLevel = effectiveTax(sim)): Record<FactorId, number> {
   const s = sim.state;
@@ -19,6 +19,7 @@ export function computeFactors(sim: Simulation, taxLevel = effectiveTax(sim)): R
     variety: s.rations > 0 && !s.food.shortage ? Math.max(0, fedTypes - 1) * f.varietyPerExtraType : 0,
     tax: BALANCE.tax.effect[taxIdx],
     overcrowding: -Math.floor(Math.max(0, pop - sim.housing()) * BALANCE.popularity.overcrowdingPerPerson),
+    safety: Math.min(BALANCE.military.safetyMax, Math.floor(sim.soldiers().length / BALANCE.military.soldiersPerSafety)),
   };
 }
 
@@ -38,6 +39,12 @@ export function updatePopularity(sim: Simulation): void {
   // Decide the tax level once, before paying, so the last affordable bribe still counts.
   const tax = effectiveTax(sim);
   s.gold = Math.max(0, s.gold + pop * BALANCE.tax.goldPerPerson[tax - BALANCE.tax.min]);
+
+  // Soldiers' pay; if the treasury cannot pay, one soldier leaves the service.
+  const soldiers = sim.soldiers();
+  const upkeep = soldiers.length * BALANCE.military.upkeep;
+  if (s.gold >= upkeep) s.gold -= upkeep;
+  else if (soldiers.length > 0) dismissSoldier(sim, soldiers[soldiers.length - 1]);
 
   const factors = computeFactors(sim, tax);
   s.popularity.factors = factors;
@@ -73,7 +80,9 @@ function immigrate(sim: Simulation): void {
 function emigrate(sim: Simulation): void {
   const all = Object.values(sim.state.peasants).filter((p) => p.task !== 'leaving');
   const idle = all.filter((p) => p.jobId === null);
-  const p: Peasant | undefined = idle.length > 0 ? idle[idle.length - 1] : all[all.length - 1];
+  const civil = all.filter((p) => !p.soldier);
+  // Idle people leave first, then workers, soldiers last.
+  const p: Peasant | undefined = idle.at(-1) ?? civil.at(-1) ?? all.at(-1);
   if (!p) return;
   if (p.jobId !== null) {
     const b = sim.state.buildings[p.jobId];
@@ -84,6 +93,7 @@ function emigrate(sim: Simulation): void {
     p.jobId = null;
   }
   dropCarry(sim, p);
+  p.soldier = false;
   const exit = edgeTile(sim);
   if (exit < 0 || !walkTo(sim, p, exit, 'leaving', null)) {
     delete sim.state.peasants[p.id];

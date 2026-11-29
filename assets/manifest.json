@@ -322,6 +322,16 @@
         1
       ]
     },
+    "barracks": {
+      "kind": "building",
+      "file": null,
+      "w": 128,
+      "h": 192,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
     "peasant": {
       "kind": "unit",
       "file": "design/kronika/sprites/peasant.svg",
@@ -345,6 +355,26 @@
     "hunter": {
       "kind": "unit",
       "file": "design/kronika/sprites/hunter.svg",
+      "w": 24,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.9
+      ],
+      "sheet": {
+        "cols": 4,
+        "rows": 4,
+        "rowOrder": [
+          "s",
+          "w",
+          "e",
+          "n"
+        ]
+      }
+    },
+    "soldier": {
+      "kind": "unit",
+      "file": "design/kronika/sprites/soldier.svg",
       "w": 24,
       "h": 32,
       "anchor": [

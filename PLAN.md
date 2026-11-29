@@ -49,6 +49,7 @@ HUD dělám v HTML/CSS nad canvasem, ne v Phaseru: ostřejší čeština, rychle
   | `mill` | mlýn | 2×2 | kdekoli |
   | `bakery` | pekárna | 2×2 | kdekoli |
   | `hovel` | chatrč | 1×1 | kdekoli |
+  | `barracks` | kasárna | 2×2 | kdekoli (přidáno 29. 11.: verbování vojáků) |
 - **Postavy:** `peasant`, `hunter` (pracovník lovecké chaty; `soldier` jen v designu), animace `peasant_walk_{n,e,s,w}` 4 snímky + `peasant_idle`; nesené zboží = ikona suroviny nad hlavou (žádné extra sprity).
 
 ## Datový model simulace

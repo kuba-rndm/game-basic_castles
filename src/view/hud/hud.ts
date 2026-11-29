@@ -40,6 +40,10 @@ function costHtml(cost: ResourceBag): string {
   return parts.length ? parts.join('') : `<span class="cost">${S.ui.free}</span>`;
 }
 
+function rewardText(bag: ResourceBag): string {
+  return `${S.rewardLabel}: ` + Object.entries(bag).map(([r, v]) => `${v} ${S.resourceGen[r as ResourceId]}`).join(', ');
+}
+
 const TOP_RES: ResourceId[] = ['wood', 'stone', 'apple', 'meat', 'bread', 'wheat', 'flour'];
 
 export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): void {
@@ -119,6 +123,10 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     if (!b) return;
     if (b.dataset.rations) ctrl.dispatch({ type: 'setRations', level: Number(b.dataset.rations) });
     if (b.dataset.demolish) ctrl.dispatch({ type: 'demolish', id: Number(b.dataset.demolish) });
+    if (b.dataset.recruit) {
+      const r = ctrl.dispatch({ type: 'recruit', barracksId: Number(b.dataset.recruit) });
+      if (!r.ok) ctrl.flash(r.reason);
+    }
     if (b.dataset.close) ctrl.select(null);
   });
 
@@ -201,6 +209,12 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       }
       if (w?.carry) rows.push(`<div class="row"><span>${S.task.toDeliver}</span><b>${img(w.carry.res, 'ico sm')}${w.carry.qty}</b></div>`);
     }
+    if (b.type === 'barracks') {
+      const mine = Object.values(sim.state.peasants).filter((p) => p.soldier && p.jobId === b.id).length;
+      rows.push(`<div class="row"><span>${S.ui.soldiers}</span><b>${mine} / ${BALANCE.military.soldiersPerBarracks}</b></div>`);
+      rows.push(`<div class="row"><span>${S.ui.upkeep}</span><b>${num(BALANCE.military.upkeep)} ${S.resourceGen.gold} / 10 s</b></div>`);
+      rows.push(`<button class="recruit" data-recruit="${b.id}">${S.ui.recruit} · ${costHtml(BALANCE.military.recruitCost)}</button>`);
+    }
     if (def.storage) {
       const items = Object.entries(b.store).filter(([, v]) => (v ?? 0) > 0);
       rows.push(`<div class="row"><span>${S.ui.capacity}</span><b>${storedTotal(b)} / ${capacityOf(b)}</b></div>`);
@@ -236,7 +250,8 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     const ms = ctrl.sim.state.missions;
     if (ms.completed.length > missionsSeen) {
       const id = ms.completed[ms.completed.length - 1];
-      showToast(`${S.missionDone}: ${S.mission[id].title}. ${S.mission[id].reward}`, true);
+      const done = MISSIONS.find((x) => x.id === id)!;
+      showToast(`${S.missionDone}: ${S.mission[id].title}. ${rewardText(done.reward)}`, true);
       missionsSeen = ms.completed.length;
     }
     const m = MISSIONS[ms.index];
@@ -253,6 +268,10 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
         o.kind === 'build' ? S.objective.build(S.building[o.building], o.count)
         : o.kind === 'produce' ? S.objective.produce(S.resourceGen[o.res], o.qty)
         : o.kind === 'population' ? S.objective.population(o.count)
+        : o.kind === 'popularity' ? S.objective.popularity(o.value)
+        : o.kind === 'gold' ? S.objective.gold(o.qty)
+        : o.kind === 'soldiers' ? S.objective.soldiers(o.count)
+        : o.kind === 'stock' ? S.objective.stock(S.resourceGen[o.res], o.qty)
         : S.objective.foodTypes(o.count);
       const count = p.need > 1 ? `<em>${Math.min(p.have, p.need)}/${p.need}</em>` : '';
       return `<li class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : ''}</i><span>${label}</span>${count}</li>`;
@@ -262,7 +281,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       <div class="mtitle">${t.title}</div>
       <p>${t.intro}</p>
       <ul>${rows.join('')}</ul>
-      <div class="mreward">${t.reward}</div>`);
+      <div class="mreward">${rewardText(m.reward)}</div>`);
   }
 
   function render(): void {

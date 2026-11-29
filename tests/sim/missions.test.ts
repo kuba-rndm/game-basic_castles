@@ -24,7 +24,7 @@ describe('intro missions', () => {
     expect(currentMission(sim)?.id).toBe('food');
   });
 
-  it('mission 2 counts food kinds, housing and people, then all missions are done', () => {
+  it('mission 2 counts food kinds, housing and people, then mission 3 starts', () => {
     const sim = flatSim();
     rich(sim);
     sim.state.missions.index = 1;
@@ -36,7 +36,7 @@ describe('intro missions', () => {
     sim.state.popularity.value = 90;
     sim.run(4000);
     expect(sim.state.missions.completed).toEqual(['food']);
-    expect(currentMission(sim)).toBeNull();
+    expect(currentMission(sim)?.id).toBe('stone');
   });
 
   it('production counts only from the start of the mission', () => {
@@ -44,5 +44,27 @@ describe('intro missions', () => {
     sim.state.stats.produced.wood = 50;
     sim.state.missions.baseline = { wood: 50 };
     expect(objectiveProgress(sim, { kind: 'produce', res: 'wood', qty: 20 })).toEqual({ have: 0, need: 20 });
+  });
+});
+
+describe('mission list', () => {
+  it('has 22 missions with unique ids, titles and Czech labels for every objective', async () => {
+    const { S } = await import('../../src/config/strings.cs');
+    expect(MISSIONS.length).toBe(22);
+    expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(22);
+    for (const m of MISSIONS) expect(S.mission[m.id]?.title).toBeTruthy();
+  });
+
+  it('reports progress for every objective kind', () => {
+    const sim = flatSim();
+    rich(sim);
+    sim.state.gold = 700;
+    for (const m of MISSIONS) for (const o of m.objectives) {
+      const p = objectiveProgress(sim, o);
+      expect(Number.isFinite(p.have)).toBe(true);
+      expect(p.need).toBeGreaterThan(0);
+    }
+    expect(objectiveProgress(sim, { kind: 'gold', qty: 600 }).have).toBe(700);
+    expect(objectiveProgress(sim, { kind: 'stock', res: 'wood', qty: 1 }).have).toBe(150);
   });
 });

@@ -13,7 +13,7 @@ import type { Building, GameState, Peasant } from './state';
 import { updateFood } from './systems/food';
 import { MISSION_CHECK_TICKS, updateMissions } from './systems/missions';
 import { updatePopularity } from './systems/popularity';
-import { assignJobs, releaseWorker, sendToCampfire, updatePeasant, wait, walkTo } from './systems/workers';
+import { assignJobs, dismissSoldier, releaseWorker, sendToCampfire, updatePeasant, wait, walkTo } from './systems/workers';
 import { edgeTile } from './systems/popularity';
 
 export type PlaceCheck = { ok: true } | { ok: false; reason: PlaceError };
@@ -48,7 +48,7 @@ export class Simulation {
       rations: 2,
       popularity: {
         value: BALANCE.start.popularity,
-        factors: { food: 0, rations: 0, variety: 0, tax: 0, overcrowding: 0 },
+        factors: { food: 0, rations: 0, variety: 0, tax: 0, overcrowding: 0, safety: 0 },
         trend: 0,
       },
       food: { debt: 0, eatenTypes: [], effectiveRations: 2, shortage: false },
@@ -124,6 +124,21 @@ export class Simulation {
       case 'setTax':
         s.tax = Math.max(BALANCE.tax.min, Math.min(BALANCE.tax.max, Math.round(cmd.level)));
         return { ok: true };
+      case 'recruit': {
+        const b = s.buildings[cmd.barracksId];
+        if (!b || b.type !== 'barracks') return { ok: false, reason: 'missing' };
+        const recruits = Object.values(s.peasants).filter((p) => p.soldier && p.jobId === b.id).length;
+        if (recruits >= BALANCE.military.soldiersPerBarracks) return { ok: false, reason: 'barracksFull' };
+        if (!canAfford(s, BALANCE.military.recruitCost)) return { ok: false, reason: 'cost' };
+        const free = Object.values(s.peasants).find((p) => p.jobId === null && !p.soldier && (p.task === 'idle' || p.task === 'arriving'));
+        if (!free) return { ok: false, reason: 'noPeasant' };
+        pay(s, BALANCE.military.recruitCost);
+        free.soldier = true;
+        free.jobId = b.id; // the barracks he serves; not a workplace
+        free.task = 'wait';
+        free.timer = 1;
+        return { ok: true, id: free.id };
+      }
       case 'setRations':
         s.rations = Math.max(0, Math.min(3, Math.round(cmd.level)));
         return { ok: true };
@@ -254,6 +269,7 @@ export class Simulation {
 
   removeBuilding(b: Building): void {
     releaseWorker(this, b);
+    for (const p of Object.values(this.state.peasants)) if (p.soldier && p.jobId === b.id) dismissSoldier(this, p);
     delete this.state.buildings[b.id];
     // Freed tiles never break existing routes, so nobody needs a new one.
     this.mapChanged([]);
@@ -315,6 +331,10 @@ export class Simulation {
 
   tileOf(p: Peasant): number {
     return Math.floor(p.y) * this.state.map.w + Math.floor(p.x);
+  }
+
+  soldiers(): Peasant[] {
+    return Object.values(this.state.peasants).filter((p) => p.soldier && p.task !== 'leaving');
   }
 
   population(): number {

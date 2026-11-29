@@ -3,7 +3,7 @@
 Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projects`. Interní, nesdílet. Bez cen, hesel a osobních údajů.
 
 ## Stav teď
-- Děláme: MVP hotové, běží grafická explorace v Claude Design (4 směry).
+- Děláme: MVP + audit + voják + 22 misí hotové; grafika Kronika 2 se kreslí.
 - Poslední hotové (a kde): milníky a až e + lovecká chata, `main` na GitHubu `kuba-rndm/game-basic_castles`.
 - Rozpracované a necommitnuté: `design/` (explorace, píše subagent).
 - Čeká na: Kubův výběr grafického směru v Design artefaktu https://claude.ai/artifact/Xc2jgsRc5MJBkhb5KkbSY5
@@ -11,6 +11,12 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Nedělat: boj, pivo, víra, obchod, sezóny, události, hradby, ukládání, izometrie, zvuky (mimo MVP).
 
 ## Záznamy
+
+### 2026-11-29 10:00, audit, voják, 22 misí, grafika v2
+- **Kuba:** „udělej tomu audit“, „přidej varianty terénu“, „přidej 20 misí, přidej 1 vojenskou jednotku“, „posuň grafiku ještě kousek ke strongholdu“.
+- **Rozhodnuto (návrh, Kuba může změnit):** voják bez boje: kasárna verbují volné lidi za 20 zlata, vojáci hlídkují u pevnosti, +1 bezpečí za 3 vojáky (max +3), žold 0,5 zlata za vojáka na 10 s, při nezaplacení jeden odejde.
+- **Uděláno:** audit (sim 0,012 ms/tick při 150 lidech, determinismus ověřen) a opravy: zaseknutí pracovníci, zatarasené vchody, lidé uvnitř budov, poslední úplatek, ztracené odměny a zboží, přetékání mlýna, cílené přeplánování cest, zoom ke kurzoru, terén jako jedna tilemap vrstva. 3 varianty terénu. 22 misí (8 typů cílů). Testy 48/48.
+- **Plyne z toho:** Kronika 2 (zemitější, přirozenější proporce) dělá subagent do `design/kronika2/`, přepnutí `node scripts/use-sprites.mjs kronika2`.
 
 ### 2026-11-29 02:00, lovec do hry
 - **Kontext:** Kuba při prohlížení explorace chtěl lovce a jednu vojenskou jednotku.

@@ -6,7 +6,7 @@ import type { Controller } from '../controller';
 
 const DIRS = ['s', 'w', 'e', 'n'];
 /** Unit sprite per workplace type. */
-const UNIT_FOR_JOB: Record<string, string> = { hunter_lodge: 'hunter' };
+const UNIT_FOR_JOB: Record<string, string> = { hunter_lodge: 'hunter', barracks: 'soldier' };
 const ZOOM_MIN = 0.3;
 const ZOOM_MAX = 2;
 const DRAG_THRESHOLD = 6;

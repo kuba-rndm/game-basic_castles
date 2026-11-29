@@ -16,6 +16,7 @@ export const BUILDING_IDS = [
   'mill',
   'bakery',
   'hovel',
+  'barracks',
 ] as const;
 export type BuildingId = (typeof BUILDING_IDS)[number];
 
@@ -40,7 +41,7 @@ export interface BuildingDef {
   h: number;
   /** Shown in the build bar. Start-only buildings are false. */
   buildable: boolean;
-  category: 'base' | 'industry' | 'food' | 'housing';
+  category: 'base' | 'industry' | 'food' | 'housing' | 'military';
   placement: PlacementRule;
   job?: JobDef;
   storage?: 'stockpile' | 'granary';
@@ -86,5 +87,6 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     id: 'bakery', w: 2, h: 2, buildable: true, category: 'food',
     placement: { allowed: LAND }, job: { kind: 'produce', input: 'flour', output: 'bread' }, color: '#b5643a',
   },
+  barracks: { id: 'barracks', w: 2, h: 2, buildable: true, category: 'military', placement: { allowed: LAND }, color: '#5b5f7a' },
   hovel: { id: 'hovel', w: 1, h: 1, buildable: true, category: 'housing', placement: { allowed: LAND }, color: '#9c8063' },
 };

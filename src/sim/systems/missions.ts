@@ -3,7 +3,7 @@
 import { BUILDINGS } from '../../config/buildings';
 import { MISSIONS, type MissionDef, type Objective } from '../../config/missions';
 import { FOOD_IDS } from '../../config/resources';
-import { refund } from '../logistics';
+import { refund, totals } from '../logistics';
 import type { Simulation } from '../sim';
 
 export const MISSION_CHECK_TICKS = 5;
@@ -21,6 +21,14 @@ export function objectiveProgress(sim: Simulation, o: Objective): { have: number
       return { have: Math.max(0, (s.stats.produced[o.res] ?? 0) - (s.missions.baseline[o.res] ?? 0)), need: o.qty };
     case 'population':
       return { have: sim.population(), need: o.count };
+    case 'popularity':
+      return { have: Math.floor(s.popularity.value), need: o.value };
+    case 'gold':
+      return { have: Math.floor(s.gold), need: o.qty };
+    case 'soldiers':
+      return { have: sim.soldiers().length, need: o.count };
+    case 'stock':
+      return { have: totals(s)[o.res] ?? 0, need: o.qty };
     case 'foodTypes': {
       const granaries = Object.values(s.buildings).filter((b) => BUILDINGS[b.type].storage === 'granary');
       const kinds = FOOD_IDS.filter((r) => granaries.some((g) => (g.store[r] ?? 0) > 0)).length;

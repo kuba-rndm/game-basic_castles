@@ -130,6 +130,7 @@ export function wait(p: Peasant): void {
 
 export function updatePeasant(sim: Simulation, p: Peasant): void {
   const s = sim.state;
+  if (p.soldier && p.task !== 'leaving') return updateSoldier(sim, p);
   switch (p.task) {
     case 'idle':
       return;
@@ -174,6 +175,37 @@ export function updatePeasant(sim: Simulation, p: Peasant): void {
       if (step(sim, p)) arrivedFetch(sim, p);
       return;
   }
+}
+
+/** Soldiers patrol around the keep: walk to a random nearby tile, stand guard, repeat. */
+function updateSoldier(sim: Simulation, p: Peasant): void {
+  if (p.task === 'patrol' && p.pathPos < p.path.length) {
+    step(sim, p);
+    return;
+  }
+  if (--p.timer > 0) return;
+  const s = sim.state;
+  const keep = Object.values(s.buildings).find((b) => b.type === 'keep');
+  const r = BALANCE.military.patrolRadius;
+  const cx = keep ? keep.x + 1 : Math.floor(p.x);
+  const cy = keep ? keep.y + 4 : Math.floor(p.y);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const tx = cx + nextInt(s.rng, -r, r);
+    const ty = cy + nextInt(s.rng, -r, r);
+    if (!sim.grid.inBounds(tx, ty) || sim.grid.blocked[ty * s.map.w + tx]) continue;
+    if (walkTo(sim, p, ty * s.map.w + tx, 'patrol', null)) {
+      p.timer = BALANCE.military.standTicks;
+      return;
+    }
+  }
+  wait(p);
+}
+
+/** Ends military service: the soldier becomes a free peasant again. */
+export function dismissSoldier(sim: Simulation, p: Peasant): void {
+  p.soldier = false;
+  p.jobId = null;
+  sendToCampfire(sim, p);
 }
 
 function jobOf(sim: Simulation, p: Peasant): Building | null {

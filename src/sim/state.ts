@@ -36,7 +36,8 @@ export type Task =
   | 'work' // producing at the workplace
   | 'toDeliver' // carrying goods to a target building
   | 'toFetch' // walking to storage to pick up input
-  | 'wait'; // blocked, retries after a timer
+  | 'wait' // blocked, retries after a timer
+  | 'patrol'; // soldier walking or standing guard
 
 export interface Peasant {
   id: number;
@@ -55,9 +56,11 @@ export interface Peasant {
   target: number | null;
   /** Facing for the view: 0 s, 1 w, 2 e, 3 n. */
   dir: number;
+  /** Soldier: no job, patrols around the keep, costs upkeep, adds safety. */
+  soldier?: boolean;
 }
 
-export type FactorId = 'food' | 'rations' | 'variety' | 'tax' | 'overcrowding';
+export type FactorId = 'food' | 'rations' | 'variety' | 'tax' | 'overcrowding' | 'safety';
 
 export interface PopularityState {
   value: number;
