@@ -23,6 +23,10 @@ Každý směr má: obrazovku 1920×1080 s HUDem, budovy (keep, stockpile, wheat_
 
 Rešerše pro směr D (Settlers, AoE II DE, Northgard, Against the Storm, Anno, Foundation, Banished, Manor Lords) je shrnutá přímo v artefaktu, z paměti, bez nové webové rešerše.
 
-## Další krok
+## Výběr
 
-Kuba vybere směr. Pak vznikne `STYLE_GUIDE.md` a finální sprity v `design/<slug>/sprites/<id>.svg`.
+Kuba vybral **D: Kronika** (29. 11. 2026).
+
+- Pravidla: `STYLE_GUIDE.md` (paleta, tvary, světlo, písmo Fraunces + Source Sans 3, rozměry, prompt pro generátor).
+- Sprity: `kronika/sprites/<id>.svg` (5 terénů, 12 budov, sheety peasant, hunter, soldier, 8 ikon).
+- Kontrola: `kronika/preview.html` (otevřít přes Vite server, např. `http://localhost:5181/design/kronika/preview.html`).

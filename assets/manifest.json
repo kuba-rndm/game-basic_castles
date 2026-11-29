@@ -4,7 +4,7 @@
   "sprites": {
     "grass": {
       "kind": "terrain",
-      "file": null,
+      "file": "design/kronika/sprites/grass.svg",
       "w": 64,
       "h": 64,
       "anchor": [
@@ -14,7 +14,7 @@
     },
     "forest": {
       "kind": "terrain",
-      "file": null,
+      "file": "design/kronika/sprites/forest.svg",
       "w": 64,
       "h": 64,
       "anchor": [
@@ -24,7 +24,7 @@
     },
     "rock": {
       "kind": "terrain",
-      "file": null,
+      "file": "design/kronika/sprites/rock.svg",
       "w": 64,
       "h": 64,
       "anchor": [
@@ -34,7 +34,7 @@
     },
     "fertile": {
       "kind": "terrain",
-      "file": null,
+      "file": "design/kronika/sprites/fertile.svg",
       "w": 64,
       "h": 64,
       "anchor": [
@@ -44,7 +44,7 @@
     },
     "water": {
       "kind": "terrain",
-      "file": null,
+      "file": "design/kronika/sprites/water.svg",
       "w": 64,
       "h": 64,
       "anchor": [
@@ -54,7 +54,7 @@
     },
     "keep": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/keep.svg",
       "w": 192,
       "h": 256,
       "anchor": [
@@ -64,7 +64,7 @@
     },
     "stockpile": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/stockpile.svg",
       "w": 192,
       "h": 256,
       "anchor": [
@@ -74,7 +74,7 @@
     },
     "granary": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/granary.svg",
       "w": 128,
       "h": 192,
       "anchor": [
@@ -84,7 +84,7 @@
     },
     "campfire": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/campfire.svg",
       "w": 64,
       "h": 128,
       "anchor": [
@@ -94,7 +94,7 @@
     },
     "woodcutter": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/woodcutter.svg",
       "w": 64,
       "h": 128,
       "anchor": [
@@ -104,7 +104,7 @@
     },
     "quarry": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/quarry.svg",
       "w": 128,
       "h": 192,
       "anchor": [
@@ -114,7 +114,7 @@
     },
     "hunter_lodge": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/hunter_lodge.svg",
       "w": 64,
       "h": 128,
       "anchor": [
@@ -124,7 +124,7 @@
     },
     "orchard": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/orchard.svg",
       "w": 192,
       "h": 256,
       "anchor": [
@@ -134,7 +134,7 @@
     },
     "wheat_farm": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/wheat_farm.svg",
       "w": 192,
       "h": 256,
       "anchor": [
@@ -144,7 +144,7 @@
     },
     "mill": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/mill.svg",
       "w": 128,
       "h": 192,
       "anchor": [
@@ -154,7 +154,7 @@
     },
     "bakery": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/bakery.svg",
       "w": 128,
       "h": 192,
       "anchor": [
@@ -164,7 +164,7 @@
     },
     "hovel": {
       "kind": "building",
-      "file": null,
+      "file": "design/kronika/sprites/hovel.svg",
       "w": 64,
       "h": 128,
       "anchor": [
@@ -174,7 +174,7 @@
     },
     "peasant": {
       "kind": "unit",
-      "file": null,
+      "file": "design/kronika/sprites/peasant.svg",
       "w": 24,
       "h": 32,
       "anchor": [
@@ -194,7 +194,7 @@
     },
     "hunter": {
       "kind": "unit",
-      "file": null,
+      "file": "design/kronika/sprites/hunter.svg",
       "w": 24,
       "h": 32,
       "anchor": [
@@ -214,7 +214,7 @@
     },
     "wood": {
       "kind": "icon",
-      "file": null,
+      "file": "design/kronika/sprites/wood.svg",
       "w": 32,
       "h": 32,
       "anchor": [
@@ -224,7 +224,7 @@
     },
     "stone": {
       "kind": "icon",
-      "file": null,
+      "file": "design/kronika/sprites/stone.svg",
       "w": 32,
       "h": 32,
       "anchor": [
@@ -234,7 +234,7 @@
     },
     "apple": {
       "kind": "icon",
-      "file": null,
+      "file": "design/kronika/sprites/apple.svg",
       "w": 32,
       "h": 32,
       "anchor": [
@@ -244,7 +244,7 @@
     },
     "meat": {
       "kind": "icon",
-      "file": null,
+      "file": "design/kronika/sprites/meat.svg",
       "w": 32,
       "h": 32,
       "anchor": [
@@ -254,7 +254,7 @@
     },
     "wheat": {
       "kind": "icon",
-      "file": null,
+      "file": "design/kronika/sprites/wheat.svg",
       "w": 32,
       "h": 32,
       "anchor": [
@@ -264,7 +264,7 @@
     },
     "flour": {
       "kind": "icon",
-      "file": null,
+      "file": "design/kronika/sprites/flour.svg",
       "w": 32,
       "h": 32,
       "anchor": [
@@ -274,7 +274,7 @@
     },
     "bread": {
       "kind": "icon",
-      "file": null,
+      "file": "design/kronika/sprites/bread.svg",
       "w": 32,
       "h": 32,
       "anchor": [
@@ -284,7 +284,7 @@
     },
     "gold": {
       "kind": "icon",
-      "file": null,
+      "file": "design/kronika/sprites/gold.svg",
       "w": 32,
       "h": 32,
       "anchor": [

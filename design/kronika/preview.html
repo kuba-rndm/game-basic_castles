@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kronika: kontrola spritů</title>
+<style>
+  :root { --bg: #efe4cb; --ink: #2b1d14; }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+  h1 { margin: 0 0 8px; font-size: 26px; }
+  h2 { margin: 28px 0 10px; font-size: 19px; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; }
+  .cell { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .grass { background: url(sprites/grass.svg) repeat; background-size: 64px 64px; padding: 10px; border: 2px solid var(--ink); display: flex; gap: 12px; align-items: flex-end; }
+  .half img { transform-origin: bottom left; }
+  .tile6 { width: 384px; height: 384px; background-size: 64px 64px; background-repeat: repeat; border: 2px solid var(--ink); }
+  .tile6.small { width: 192px; height: 192px; background-size: 32px 32px; }
+  img { image-rendering: auto; display: block; }
+  code { font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Kronika: kontrola spritů</h1>
+<p>Každý soubor z <code>sprites/</code> v 1× a 0,5× na trávě. Terén jako mřížka 6×6 kvůli švům. Červená tečka = kotva (dole uprostřed).</p>
+
+<h2>Terén 6×6 (1× a 0,5×)</h2>
+<div class="row" id="terrain"></div>
+
+<h2>Budovy 1× na trávě</h2>
+<div class="grass" id="b1"></div>
+<h2>Budovy 0,5×</h2>
+<div class="grass" id="b2"></div>
+
+<h2>Postavy (sheet 96×128: řádky s, w, e, n; 4 snímky) v 1× a 2×</h2>
+<div class="grass" id="u"></div>
+
+<h2>Ikony 32×32 v 1× a 0,5×</h2>
+<div class="grass" id="i"></div>
+
+<script>
+const T = ['grass', 'forest', 'rock', 'fertile', 'water'];
+const B = [['keep',192,256],['stockpile',192,256],['orchard',192,256],['wheat_farm',192,256],['granary',128,192],['quarry',128,192],['mill',128,192],['bakery',128,192],['woodcutter',64,128],['hunter_lodge',64,128],['hovel',64,128],['campfire',64,128]];
+const U = ['peasant', 'hunter', 'soldier'];
+const I = ['wood','stone','apple','meat','wheat','flour','bread','gold'];
+const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
+for (const t of T) {
+  document.getElementById('terrain').append(el(`<div class="cell"><div class="tile6" style="background-image:url(sprites/${t}.svg)"></div><div class="tile6 small" style="background-image:url(sprites/${t}.svg)"></div><span>${t}</span></div>`));
+}
+for (const [id, w, h] of B) {
+  const mk = (s) => `<div class="cell"><div style="position:relative;width:${w*s}px;height:${h*s}px"><img src="sprites/${id}.svg" width="${w*s}" height="${h*s}" alt="${id}"><span style="position:absolute;left:${w*s/2-3}px;top:${h*s-3}px;width:6px;height:6px;border-radius:3px;background:#e0302a"></span></div><span style="color:#fff;font-weight:700;text-shadow:0 1px 2px #000">${id}</span></div>`;
+  document.getElementById('b1').append(el(mk(1)));
+  document.getElementById('b2').append(el(mk(0.5)));
+}
+for (const id of U) {
+  document.getElementById('u').append(el(`<div class="cell"><img src="sprites/${id}.svg" width="96" height="128" alt="${id}"><img src="sprites/${id}.svg" width="192" height="256" alt="${id} 2x"><span style="color:#fff;font-weight:700;text-shadow:0 1px 2px #000">${id}</span></div>`));
+}
+for (const id of I) {
+  document.getElementById('i').append(el(`<div class="cell"><img src="sprites/${id}.svg" width="32" height="32" alt="${id}"><img src="sprites/${id}.svg" width="16" height="16" alt="${id} half"><span style="color:#fff;font-weight:700;text-shadow:0 1px 2px #000">${id}</span></div>`));
+}
+</script>
+</body>
+</html>

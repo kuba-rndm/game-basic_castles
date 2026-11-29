@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192" viewBox="0 0 128 192">
+<ellipse cx="64" cy="185" rx="62" ry="6" fill="#2b1d14" opacity="0.28"/>
+<rect x="4" y="100" width="120" height="84" rx="8" fill="#7d7a70" stroke="#2b1d14" stroke-width="2.5"/>
+<path d="M14 172h20M86 140h24M60 150h12" stroke="#6a675e" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M4 132L10 84L32 70L58 78L86 64L112 74L124 96V132Z" fill="#9d978a" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M11 85L32 71.5L30 96L12.5 104Z" fill="#c4bdaf"/><path d="M59 79L86 65.5L80 92L62 98Z" fill="#c4bdaf"/><path d="M111.5 75L122.5 96.5V130.5H108L104 96Z" fill="#6f6a60"/>
+<path d="M8 112H58M60 104H120M14 124H118" stroke="#2b1d14" stroke-width="1.6"/>
+<path d="M4 132L10 84L32 70L58 78L86 64L112 74L124 96V132Z" fill="none" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="12" y="150" width="20" height="14" fill="#c4bdaf" stroke="#2b1d14" stroke-width="1.8"/><rect x="16" y="138" width="20" height="13" fill="#d6d0c4" stroke="#2b1d14" stroke-width="1.8"/><rect x="30" y="156" width="16" height="12" fill="#b9b3a6" stroke="#2b1d14" stroke-width="1.8"/>
+<path d="M94 176L106 46L118 176" stroke="#2b1d14" stroke-width="4.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M94 176L106 46L118 176" stroke="#8f5f36" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M106 48L72 66" stroke="#2b1d14" stroke-width="4.4" stroke-linecap="round"/><path d="M106 48L72 66" stroke="#8f5f36" stroke-width="2" stroke-linecap="round"/>
+<path d="M74 66V120" stroke="#2b1d14" stroke-width="1.2"/><rect x="68" y="120" width="12" height="10" fill="#c4bdaf" stroke="#2b1d14" stroke-width="1.6"/>
+<rect x="48" y="156" width="32" height="26" fill="#a46e40" stroke="#2b1d14" stroke-width="2"/>
+<path d="M42 160L64 138L86 160Z" fill="#6b4428" stroke="#2b1d14" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M45 158.6L64 141.2L58 158.6Z" fill="#8f5f36"/>
+<path d="M42 160L64 138L86 160Z" fill="none" stroke="#2b1d14" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="58" y="166" width="12" height="16" fill="#2b1d14"/>
+</svg>
