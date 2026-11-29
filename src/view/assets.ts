@@ -7,7 +7,7 @@ import { RESOURCES, type ResourceId } from '../config/resources';
 import { TERRAIN, type TerrainId } from '../config/terrain';
 
 export interface SpriteEntry {
-  kind: 'terrain' | 'building' | 'unit' | 'icon';
+  kind: 'terrain' | 'building' | 'unit' | 'icon' | 'decal';
   file: string | null;
   w: number;
   h: number;
@@ -306,6 +306,11 @@ export function drawPlaceholder(id: string, e: SpriteEntry): HTMLCanvasElement {
     else if (id === 'soldier') drawPeasantSheet(ctx, e.w, e.h, rows, '#2d4a8a', '#9aa0a8');
     else drawPeasantSheet(ctx, e.w, e.h, rows);
   }
-  else drawIcon(ctx, id as ResourceId);
+  else if (e.kind === 'decal') {
+    ctx.fillStyle = id.includes('boulder') ? '#9d978a' : id.includes('patch') ? 'rgba(255,255,255,0.08)' : '#3e6b35';
+    ctx.beginPath();
+    ctx.ellipse(e.w / 2, e.h / 2, e.w / 2 - 1, e.h / 2 - 1, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else drawIcon(ctx, id as ResourceId);
   return c;
 }

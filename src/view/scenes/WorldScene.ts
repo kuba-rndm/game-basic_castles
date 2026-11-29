@@ -3,6 +3,7 @@ import { BUILDINGS } from '../../config/buildings';
 import { TERRAIN_IDS } from '../../config/terrain';
 import { MANIFEST, terrainVariants, TILE } from '../assets';
 import type { Controller } from '../controller';
+import { Decor } from '../render/Decor';
 
 const DIRS = ['s', 'w', 'e', 'n'];
 /** Unit sprite per workplace type. */
@@ -20,6 +21,8 @@ interface PeasantView {
 export class WorldScene extends Phaser.Scene {
   private ctrl!: Controller;
   private terrainLayer!: Phaser.Tilemaps.TilemapLayer;
+  private decor!: Decor;
+  private builtVersion = -1;
   /** Texture key -> tile index in the runtime terrain atlas. */
   private terrainIndex = new Map<string, number>();
   private buildings = new Map<number, Phaser.GameObjects.Image>();
@@ -39,6 +42,7 @@ export class WorldScene extends Phaser.Scene {
     const { map } = this.ctrl.sim.state;
 
     this.buildTerrainLayer();
+    this.decor = new Decor(this, this.ctrl.sim);
 
     this.overlay = this.add.graphics().setDepth(1e6);
     this.ghost = this.add.image(0, 0, 'hovel').setAlpha(0.65).setVisible(false).setDepth(1e6 + 1);
@@ -199,7 +203,14 @@ export class WorldScene extends Phaser.Scene {
   private syncTerrain(): void {
     const sim = this.ctrl.sim;
     const w = sim.state.map.w;
-    for (const i of sim.dirtyTiles) this.terrainLayer.putTileAt(this.terrainIndex.get(this.terrainKey(i))!, i % w, Math.floor(i / w));
+    for (const i of sim.dirtyTiles) {
+      this.terrainLayer.putTileAt(this.terrainIndex.get(this.terrainKey(i))!, i % w, Math.floor(i / w));
+      this.decor.retile(i);
+    }
+    if (this.builtVersion !== sim.state.mapVersion) {
+      this.builtVersion = sim.state.mapVersion;
+      this.decor.syncBuildings();
+    }
     sim.dirtyTiles.length = 0;
   }
 

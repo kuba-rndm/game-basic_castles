@@ -108,6 +108,7 @@ Kontura je vždy `#2b1d14`, nikdy čistá černá.
 - Kontura jen na objektech (stromy, kameny), ne na ploše.
 - Každý terén má 3 varianty (`<id>_v1..v3.svg`), hra je střídá podle pozice, aby nebyla vidět mřížka. Varianty generuje `kronika/tools/terrain_variants.py`: stejné díly, jiné rozmístění, nikdy zrcadlené (světlo zůstává zleva shora).
 - Žádný pruh přes celou šířku dlaždice (kromě brázd na poli), jinak vzniknou pruhy po 64 px.
+- Tráva, les a skála: dlaždice jsou jen skoro jednolitá půda. Stromy, keře, balvany, trsy a barevné skvrny jsou samostatné sprity `decal_*` (generuje `kronika2/tools/decals.py`) a hra je rozhazuje volně mimo mřížku, smí přesahovat okraje. Na loukách vedle lesa a skály přidává keře, stromky a kamení, aby hranice nebyly rovné.
 
 ## Postavy
 - Rámeček 24×32, nohy kolem y = 29, kotva (0,5; 0,9).
