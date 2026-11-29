@@ -25,7 +25,7 @@ Ovládání: WASD nebo tažení myší posouvá, kolečko zoomuje, klik na budov
 Výrobní budova typu `produce` s `input` si vstup nechá přivézt od výrobce, nebo si pro něj dojde do skladu. Typ `gather` chodí sbírat do terénu (dřevorubec).
 
 ## Jak vyměnit sprite
-Celý grafický směr najednou: `node scripts/use-sprites.mjs kronika` (vezme `design/kronika/sprites/<id>.svg`, zkontroluje rozměry, chybějící nechá jako placeholder; `none` vrátí placeholdery). Aktuálně je zapojená Kronika, pravidla stylu v [design/STYLE_GUIDE.md](design/STYLE_GUIDE.md), písmo Fraunces a Source Sans 3 (balíčky `@fontsource-variable/*`).
+Celý grafický směr najednou: `node scripts/use-sprites.mjs kronika` (vezme `design/kronika/sprites/<id>.svg`, zkontroluje rozměry, chybějící nechá jako placeholder; `none` vrátí placeholdery). Aktuálně je zapojená Kronika 2 (`kronika2`), pravidla stylu v [design/STYLE_GUIDE.md](design/STYLE_GUIDE.md), písmo Fraunces a Source Sans 3 (balíčky `@fontsource-variable/*`).
 
 Jeden sprite ručně: V `assets/manifest.json` nastav `file` na cestu od kořene projektu, např. `"design/flat/sprites/keep.svg"`. Bundluje se všechno SVG/PNG v `design/` a `assets/`. Rozměr a anchor bere hra z manifestu, kód se nemění. Poddaný je sheet 4 × 4 snímky (řádky s, w, e, n).
 

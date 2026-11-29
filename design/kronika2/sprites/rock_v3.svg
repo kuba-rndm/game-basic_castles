@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<rect width="64" height="64" fill="#8a867a"/>
+<path d="M30.2 10.7Q30.6 12.4 30.6 14.3Q30.5 16.2 27.1 16.2Q23.8 16.2 21.4 15.7Q19 15.1 17.2 13.8Q15.4 12.4 17 10.9Q18.5 9.4 21.1 8.5Q23.8 7.6 26.7 8.3Q29.7 9 30.2 10.7Z" fill="#938f82"/>
+<path d="M32.7 8.4Q33.4 10.4 32.7 12.4Q32 14.5 29.2 14.7Q26.4 15 24.1 13.8Q21.7 12.6 21.1 10.2Q20.4 7.7 23.3 6.3Q26.1 5 29.1 5.6Q32.1 6.3 32.7 8.4Z" fill="#938f82"/>
+<ellipse cx="29" cy="54.3" rx="15.6" ry="4.2" fill="#3a2a1e" opacity="0.28"/><path d="M11.6 49.1 L15.2 39 L24.2 34.2 L35 36.6 L41.6 46.2 L37.4 54.8 L17.6 55.8Z" fill="#a29d91" stroke="#3a2a1e" stroke-width="1.1" stroke-linejoin="round"/><path d="M11.6 49.1 L15.2 39 L24.2 34.2 L25.1 43.3 L15.2 48.6Z" fill="#bbb6a9"/><path d="M35 36.6 L41.6 46.2 L37.4 54.8 L29.6 49.1Z" fill="#78746b"/><path d="M11.6 49.1 L15.2 39 L24.2 34.2 L35 36.6 L41.6 46.2 L37.4 54.8 L17.6 55.8Z" fill="none" stroke="#3a2a1e" stroke-width="1.1" stroke-linejoin="round"/><ellipse cx="27.4" cy="41.2" rx="1.9" ry="1.2" fill="#8d9858"/>
+<ellipse cx="53.6" cy="13.4" rx="8.3" ry="2.2" fill="#3a2a1e" opacity="0.28"/><path d="M44.3 10.6 L46.2 5.2 L51 2.6 L56.8 3.9 L60.3 9 L58.1 13.6 L47.5 14.2Z" fill="#a29d91" stroke="#3a2a1e" stroke-width="1.1" stroke-linejoin="round"/><path d="M44.3 10.6 L46.2 5.2 L51 2.6 L51.5 7.5 L46.2 10.3Z" fill="#bbb6a9"/><path d="M56.8 3.9 L60.3 9 L58.1 13.6 L53.9 10.6Z" fill="#78746b"/><path d="M44.3 10.6 L46.2 5.2 L51 2.6 L56.8 3.9 L60.3 9 L58.1 13.6 L47.5 14.2Z" fill="none" stroke="#3a2a1e" stroke-width="1.1" stroke-linejoin="round"/><ellipse cx="52.8" cy="7.3" rx="2.3" ry="0.8" fill="#a3a35e"/>
+<ellipse cx="6.9" cy="23.9" rx="4.2" ry="1.1" fill="#3a2a1e" opacity="0.28"/><path d="M2.2 22.5 L3.2 19.8 L5.6 18.5 L8.5 19.1 L10.2 21.7 L9.1 24 L3.8 24.3Z" fill="#a29d91" stroke="#3a2a1e" stroke-width="1.1" stroke-linejoin="round"/><path d="M2.2 22.5 L3.2 19.8 L5.6 18.5 L5.8 20.9 L3.2 22.3Z" fill="#bbb6a9"/><path d="M8.5 19.1 L10.2 21.7 L9.1 24 L7 22.5Z" fill="#78746b"/><path d="M2.2 22.5 L3.2 19.8 L5.6 18.5 L8.5 19.1 L10.2 21.7 L9.1 24 L3.8 24.3Z" fill="none" stroke="#3a2a1e" stroke-width="1.1" stroke-linejoin="round"/><ellipse cx="5.7" cy="20.2" rx="2.1" ry="1.3" fill="#8d9858"/><ellipse cx="6.3" cy="20.6" rx="2.5" ry="1" fill="#8d9858"/>
+<circle cx="21.8" cy="14.7" r="0.8" fill="#6f6b62"/>
+<circle cx="16.2" cy="3.6" r="1" fill="#6f6b62"/>
+<circle cx="60" cy="48.1" r="1.5" fill="#6f6b62"/>
+<circle cx="61.1" cy="28.2" r="1.2" fill="#a8a397"/>
+<circle cx="39" cy="8.8" r="1" fill="#6f6b62"/>
+<circle cx="32.3" cy="9.4" r="0.9" fill="#a8a397"/>
+<circle cx="6.3" cy="49.7" r="1.2" fill="#a8a397"/>
+</svg>

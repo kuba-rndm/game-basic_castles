@@ -4,6 +4,44 @@ Vizuální jazyk Hradní hry. Hra je původní: nenapodobujeme žádnou existuj�
 
 Zdroj pravdy pro tvary: `design/kronika/sprites/*.svg`. Kontrola: `design/kronika/preview.html` (otevři přes běžící Vite server, třeba `http://localhost:5181/design/kronika/preview.html`). Artboard: https://claude.ai/artifact/Xc2jgsRc5MJBkhb5KkbSY5 (D: Kronika).
 
+## Kronika 2 (platí pro nové assety)
+
+Verze 2 posouvá Kroniku blíž klasickým hradním budovatelským hrám: zemitější, těžší, víc zabydlená. Kde se tato sekce liší od zbytku dokumentu, platí tato sekce. Sprity: `kronika2/sprites/`, generátory: `kronika2/tools/` (`buildings.py`, `units.py`, `terrain.py`, `icons.py`, sdílené díly v `lib.py`), kontrola: `kronika2/preview.html` (přes Vite, např. `http://localhost:5181/design/kronika2/preview.html`). Přepnutí hry: `node scripts/use-sprites.mjs kronika2`.
+
+Co se změnilo proti verzi 1:
+- **Proporce:** střecha ku zdi asi 45 ku 55 (dřív 60 ku 40). Zdi vyšší a masivnější, kužely a jehlany nižší. Budova stojí na zemi: kamenný sokl, schody, práh.
+- **Paleta:** zemitá a mírně tlumená. Barva pána jen jako akcent (korouhev, praporek, štít), nikdy velká plocha.
+- **Kontura:** `#3a2a1e` (teplá tmavě hnědá, ne skoro černá). Silueta 1,8 až 2 px u budov 2×2 a 3×3, 1,6 až 1,8 px u 1×1, 0,9 px u postav, 1,3 až 1,4 px u ikon. Uvnitř tenké linky 0,7 až 0,9 px v tmavším odstínu materiálu, ne v barvě kontury.
+- **Stín:** světlo zleva nahoře. Pod každou budovou a stromem měkký kontaktní stín (elipsa `#3a2a1e`, průhlednost 0,26) posunutý doprava, u budov navíc vržený klín doprava dolů (průhlednost 0,16). Pod okapem pruh stínu na zdi (0,22).
+- **Detail:** asi o 30 % víc. Kamenné řady a spáry, řady šindelů, tašek a tahy slámy, prkna a trámy, a drobnosti: sudy, pytle, bedny, hranice dřeva, vozíky, ploty, nářadí, kouř. Pořád max 4 drobnosti na dlaždici navíc k materiálu a silueta musí projít testem v 0,5×.
+- **Postavy:** poměr hlavy k tělu asi 1 ku 4 (hlava 6,6 px), tlumené oblečení, chůze: snímek 0 stoj, 1 krok, 2 přenos váhy (tělo o 0,5 px výš), 3 druhý krok; ruce se kývají proti nohám.
+- **Terén:** malířštější v rámci plochého SVG. Tráva má 2 až 3 tóny skvrn, stébla a hlínu. Les je hustá koruna z rozházené mřížky 3×3 korun plus pár navíc nad tmavým podrostem. Skála jsou šedé balvany s lišejníkem. Úrodná půda má brázdy různé hloubky, ve všech variantách na stejných řádcích. Voda je hlubší modrozelená s měkkými odlesky, bez pruhů. Každý terén má základ a varianty `_v1` až `_v3`, nic nepřesahuje okraj dlaždice.
+
+### Paleta Kronika 2
+
+| Role | Hex |
+|---|---|
+| Kontura | `#3a2a1e` |
+| Kámen: základ / světlo / stín / spára | `#b5a88f` / `#cbbfa6` / `#8e836e` / `#7f7462` |
+| Tmavý kámen (sokl, rámy) | `#968b77` / `#ab9f89` / `#776d5c` |
+| Trám, prkna: základ / světlo / stín / linka | `#7a5a3c` / `#94714d` / `#5a412b` / `#4c3725` |
+| Omítka | `#d6c8a5` / `#e3d7b8` / `#b6a682` |
+| Sláma | `#b28d4c` / `#c8a764` / `#8a6b35`, tahy `#7a5c2c` |
+| Šindel | `#6d5038` / `#86654a` / `#4e3828` |
+| Břidlice (pevnost) | `#58626b` / `#717c86` / `#3f474f` |
+| Taška (pekárna) | `#97503a` / `#ae654d` / `#723a28` |
+| Mech (lovecká chata) | `#5d6a3b` / `#72804a` / `#465030` |
+| Barva pána / zlato (jen akcent) | `#2f4a7d` / `#c49a3e` |
+| Světlo v okně / oheň | `#e9b25a` / `#d9692e`, `#f0c04f` |
+| Tráva: základ / světlá / tmavá skvrna / stéblo / hlína | `#7f8f52` / `#8a9a5c` / `#72824a` / `#5f6e3c` / `#8b7652` |
+| Les: podrost / koruna / světlo / stín | `#3d4f2e` / `#4a6236` / `#5f7843` / `#34472a` |
+| Skála: zem / balvan / světlo / stín / lišejník | `#8a867a` / `#a29d91` / `#bbb6a9` / `#78746b` / `#8d9858` |
+| Úrodná: půda / hřbet / světlo / brázda | `#73512f` / `#8b6440` / `#a07650` / `#553a22` |
+| Voda: základ / hloubka / mělčina / odlesk | `#2e5f6a` / `#29545e` / `#346a75` / `#5f979b`, `#a9cfc8` |
+| Poddaný / lovec / voják | `#8b5b3e` / `#56633a` / `#9a8b6b` s tabardem `#2f4a7d` |
+
+Prompt pro generátor (sekce níže) platí s těmito úpravami: místo "oversized roof (about 60%)" piš "roof about 45% of the height, solid stone or timber walls", obrys "soft dark warm brown outline (#3a2a1e), heavier on the silhouette, thin or none inside", a přidej "cast shadow to the lower right, lived-in props (barrels, sacks, woodpiles, fences)".
+
 ## V kostce
 - Hutná herní ilustrace, ne kostým a ne realismus.
 - Velké střechy, krátké zdi.

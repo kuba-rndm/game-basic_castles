@@ -13,7 +13,7 @@ General method and tone come from `kuba-claude`. This file only adds what is spe
 - All balancing numbers in `src/config/balance.ts`, all in-game text in `src/config/strings.cs.ts` (Czech). Code and comments in English.
 - Tests (`npm test`) cover the simulation, not rendering. Run them before every commit.
 - Sprites only through `assets/manifest.json`; missing files fall back to generated placeholders.
-- `design/` holds the art: `STYLE_GUIDE.md` is binding for new assets (direction Kronika), sprites in `design/kronika/sprites/`, generators in `design/kronika/tools/`. Wire changes with `node scripts/use-sprites.mjs kronika`.
+- `design/` holds the art: `STYLE_GUIDE.md` is binding for new assets (active direction Kronika 2, section "Kronika 2" in the guide), sprites in `design/kronika2/sprites/`, generators in `design/kronika2/tools/`. Wire changes with `node scripts/use-sprites.mjs kronika2`.
 
 ## Start and end of a session
 Read `LOG.md` first (Stav teď, then the newest entries). Write to it at each decision, not only at the end. Method: skill `running-projects`. Plan and ids: `PLAN.md`; how to run, add a building, swap a sprite: `README.md`.

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<rect width="64" height="64" fill="#2e5f6a"/>
+<path d="M56.6 43.9Q58.4 46.1 56.3 48Q54.2 50 50.9 50.6Q47.7 51.1 44.6 50.5Q41.5 49.8 41 47.9Q40.4 46.1 41 44.2Q41.6 42.3 44.6 41.7Q47.7 41.1 51.3 41.4Q54.8 41.7 56.6 43.9Z" fill="#29545e"/>
+<path d="M54.3 12.7Q55.2 15 54.6 17.4Q54 19.9 50 19.9Q46 19.9 43.3 18.5Q40.6 17.1 40.9 15Q41.1 12.9 43.3 10.8Q45.5 8.7 49.5 9.6Q53.4 10.5 54.3 12.7Z" fill="#29545e"/>
+<path d="M25.1 37.9Q27.3 39.8 25.2 41.6Q23 43.4 19.1 43.7Q15.3 44 12.3 43.3Q9.2 42.7 6.7 41.2Q4.1 39.8 6.5 38.2Q8.9 36.7 12.1 36.2Q15.3 35.6 19.1 35.9Q23 36.1 25.1 37.9Z" fill="#346a75"/>
+<path d="M51 27.7Q52.9 30 50.5 32.1Q48.1 34.1 44.6 34.8Q41 35.5 37.8 34.1Q34.5 32.6 34.8 30.1Q35.1 27.7 38.3 26.6Q41.4 25.5 45.2 25.4Q49.1 25.3 51 27.7Z" fill="#346a75"/>
+<path d="M7 24.3q2.2 -2 4.5 0q2.2 2 4.5 0" stroke="#5f979b" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.9"/>
+<path d="M42.8 29.9q1.8 -2 3.6 0q1.8 2 3.6 0" stroke="#5f979b" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.9"/>
+<path d="M43.9 45.7q2.4 -2 4.8 0q2.4 2 4.8 0" stroke="#5f979b" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.9"/>
+<path d="M33.7 17.6q2.5 -2 5.1 0q2.5 2 5.1 0" stroke="#5f979b" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.9"/>
+<path d="M5.4 61.6q2.9 -2 5.7 0q2.9 2 5.7 0" stroke="#5f979b" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.9"/>
+<path d="M30.7 11.4h4.3" stroke="#a9cfc8" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+</svg>
