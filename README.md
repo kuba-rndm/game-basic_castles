@@ -11,6 +11,10 @@ npm run build      # typecheck + produkční build do dist/
 ```
 Ovládání: WASD nebo tažení myší posouvá, kolečko zoomuje, klik na budovu otevře panel, pravé tlačítko nebo Esc ruší stavbu, mezerník pauza. Daně a příděly jsou v panelu pevnosti.
 
+## Hratelná verze online
+Soukromý Claude artefakt (sdílí se přes Share): https://claude.ai/artifact/B6V6ogMjKozHWBvZHcnhzK
+Aktualizace: `npm run build`, pak publikovat `dist/index.html` se soubory z `dist/assets/` do stejného artefaktu (GitHub Pages pro soukromé repo tarif neumožňuje).
+
 ## Architektura
 - `src/sim/` čistý TypeScript bez Phaseru. Tick 10/s, seedovaný RNG, celý stav je JSON (`Simulation.toJSON/fromJSON`).
 - `src/view/` Phaser 4 scény a HTML HUD. Jen čte stav a posílá příkazy (`build`, `demolish`, `setTax`, `setRations`).

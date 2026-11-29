@@ -12,6 +12,10 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-11-29 23:30, hratelný odkaz
+- **Kuba:** „zveřejni“ (GitHub Pages).
+- **Rozhodnuto:** Pages pro soukromé repo tarif neumožňuje (HTTP 422); repo nezveřejňuji (LOG a poznámky jsou interní). Build je soukromý Claude artefakt https://claude.ai/artifact/B6V6ogMjKozHWBvZHcnhzK, sdílí se přes Share. CI workflow testuje a builduje každý push.
+
 ### 2026-11-29 10:00, audit, voják, 22 misí, grafika v2
 - **Kuba:** „udělej tomu audit“, „přidej varianty terénu“, „přidej 20 misí, přidej 1 vojenskou jednotku“, „posuň grafiku ještě kousek ke strongholdu“.
 - **Rozhodnuto (návrh, Kuba může změnit):** voják bez boje: kasárna verbují volné lidi za 20 zlata, vojáci hlídkují u pevnosti, +1 bezpečí za 3 vojáky (max +3), žold 0,5 zlata za vojáka na 10 s, při nezaplacení jeden odejde.
