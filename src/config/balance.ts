@@ -41,7 +41,7 @@ export const BALANCE = {
     wheat_farm: { wood: 15 },
     mill: { wood: 20, gold: 20 },
     bakery: { wood: 10, stone: 5, gold: 10 },
-    hovel: { wood: 6 },
+    hovel: { wood: 8 },
   } satisfies Record<BuildingId, ResourceBag> as Record<BuildingId, ResourceBag>,
 
   /** Fraction of the cost returned on demolition. */

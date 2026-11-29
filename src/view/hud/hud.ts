@@ -22,7 +22,8 @@ function icon(id: string): string {
 
 const img = (id: string, cls = 'ico') => `<img class="${cls}" src="${icon(id)}" alt="">`;
 const fmt = (n: number) => String(Math.floor(n));
-const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+const num = (n: number) => n.toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
+const signed = (n: number) => (n > 0 ? `+${num(n)}` : num(n));
 
 function costHtml(cost: ResourceBag): string {
   const parts = Object.entries(cost).map(([r, v]) => `<span class="cost">${img(r, 'ico sm')}${v}</span>`);
