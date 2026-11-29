@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<rect width="64" height="64" fill="#8fa257"/>
+    <g transform="translate(0.8 27.3)"><path d="M4 10q8-6 18-2q6 6-2 10q-12 2-16-8Z" fill="#9db063"/></g>
+    <g transform="translate(-26.3 -25.5)"><path d="M36 36q10-6 20 0q4 8-6 10q-12 0-14-10Z" fill="#9db063"/></g>
+    <g transform="translate(54.0 15.1)"><path d="M0 6l2-6l2 6" stroke="#6a7c38" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(47.2 44.0)"><path d="M0 6l2-6l2 6" stroke="#6a7c38" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(57.7 50.8)"><path d="M0 4l1.5-4l1.5 4" stroke="#6a7c38" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(32.9 26.4)"><path d="M0 4l1.5-4l1.5 4" stroke="#6a7c38" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(33.9 47.2)"><path d="M0 4l1.5-4l1.5 4" stroke="#6a7c38" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(11.6 51.9)"><circle cx="0" cy="0" r="1.6" fill="#f0d36a"/></g>
+</svg>

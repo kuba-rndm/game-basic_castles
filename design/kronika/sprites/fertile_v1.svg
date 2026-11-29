@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<rect width="64" height="64" fill="#8b6236"/>
+    <rect y="4" width="64" height="8" fill="#a07444"/><rect y="20" width="64" height="8" fill="#a07444"/><rect y="36" width="64" height="8" fill="#a07444"/><rect y="52" width="64" height="8" fill="#a07444"/>
+    <rect y="4" width="64" height="2" fill="#b98a55"/><rect y="20" width="64" height="2" fill="#b98a55"/><rect y="36" width="64" height="2" fill="#b98a55"/><rect y="52" width="64" height="2" fill="#b98a55"/>
+    <rect y="12" width="64" height="2" fill="#6b4a27"/><rect y="28" width="64" height="2" fill="#6b4a27"/><rect y="44" width="64" height="2" fill="#6b4a27"/><rect y="60" width="64" height="2" fill="#6b4a27"/>
+    <g transform="translate(51.4 49.5)"><path d="M0 4q1-4 3-5" stroke="#7fa046" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    <g transform="translate(24.0 33.5)"><path d="M0 4q1-4 3-5" stroke="#7fa046" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    <g transform="translate(39.4 17.5)"><path d="M0 4q1-4 3-5" stroke="#7fa046" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    <g transform="translate(29.2 17.5)"><path d="M0 4q1-4 3-5" stroke="#7fa046" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    <g transform="translate(55.9 17.5)"><path d="M0 4q1-4 3-5" stroke="#7fa046" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+</svg>
