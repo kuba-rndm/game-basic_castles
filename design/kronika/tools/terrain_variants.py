@@ -50,8 +50,9 @@ FERTILE_BASE = '''<rect width="64" height="64" fill="#8b6236"/>
     <rect y="4" width="64" height="8" fill="#a07444"/><rect y="20" width="64" height="8" fill="#a07444"/><rect y="36" width="64" height="8" fill="#a07444"/><rect y="52" width="64" height="8" fill="#a07444"/>
     <rect y="4" width="64" height="2" fill="#b98a55"/><rect y="20" width="64" height="2" fill="#b98a55"/><rect y="36" width="64" height="2" fill="#b98a55"/><rect y="52" width="64" height="2" fill="#b98a55"/>
     <rect y="12" width="64" height="2" fill="#6b4a27"/><rect y="28" width="64" height="2" fill="#6b4a27"/><rect y="44" width="64" height="2" fill="#6b4a27"/><rect y="60" width="64" height="2" fill="#6b4a27"/>'''
-WATER_BASE = '''<rect width="64" height="64" fill="#3f7f95"/>
-    <path d="M0 22q16-6 32 0q16 6 32 0V34q-16 6-32 0q-16-6-32 0Z" fill="#4a8ea4"/>'''
+WATER_BASE = '<rect width="64" height="64" fill="#3f7f95"/>'
+WAVE = ('<path d="M0 3q4-4 8 0q4 4 8 0" stroke="#4a8ea4" stroke-width="3" fill="none" stroke-linecap="round"/>', -1.5, -1.5, 17.5, 6.5)
+WAVE_S = ('<path d="M0 3q3-3 6 0q3 3 6 0" stroke="#4a8ea4" stroke-width="2.6" fill="none" stroke-linecap="round"/>', -1.3, -1.3, 13.3, 5.5)
 
 
 def place(rng, stamps, taken, fixed_y=None):
@@ -96,17 +97,19 @@ def fertile(rng):
 
 
 def water(rng):
-    stamps = [GLINT] * rng.randint(1, 2) + [GLINT_S] * rng.randint(1, 2)
-    taken = [(-1, 14, 65, 40)]  # keep glints off the wave band
-    return WATER_BASE + '\n    ' + '\n    '.join(place(rng, stamps, taken))
+    # No full-width band: short wavelets only, so water has no stripes every 64 px.
+    stamps = [WAVE] * rng.randint(2, 3) + [WAVE_S] * rng.randint(1, 2) + [GLINT_S] * rng.randint(1, 2)
+    return WATER_BASE + '\n    ' + '\n    '.join(place(rng, stamps, []))
 
 
 def main():
     for name, fn in [('grass', grass), ('forest', forest), ('rock', rock), ('fertile', fertile), ('water', water)]:
-        for v in range(1, VARIANTS + 1):
+        # Water's base tile is regenerated too (its old wave band would clash with the variants).
+        for v in range(0 if name == 'water' else 1, VARIANTS + 1):
             rng = random.Random(f'{name}-{v}')
             body = fn(rng)
-            with open(os.path.join(OUT, f'{name}_v{v}.svg'), 'w', encoding='utf-8') as f:
+            fname = f'{name}.svg' if v == 0 else f'{name}_v{v}.svg'
+            with open(os.path.join(OUT, fname), 'w', encoding='utf-8') as f:
                 f.write(HEAD + body + '\n</svg>\n')
     print('ok')
 

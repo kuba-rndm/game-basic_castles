@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { BUILDINGS } from '../../config/buildings';
 import { TERRAIN_IDS } from '../../config/terrain';
-import { MANIFEST, TILE } from '../assets';
+import { MANIFEST, terrainVariants, TILE } from '../assets';
 import type { Controller } from '../controller';
 
 const DIRS = ['s', 'w', 'e', 'n'];
@@ -37,7 +37,7 @@ export class WorldScene extends Phaser.Scene {
     const { map } = this.ctrl.sim.state;
 
     for (let i = 0; i < map.w * map.h; i++) {
-      const img = this.add.image((i % map.w) * TILE, Math.floor(i / map.w) * TILE, TERRAIN_IDS[map.terrain[i]]);
+      const img = this.add.image((i % map.w) * TILE, Math.floor(i / map.w) * TILE, this.terrainKey(i));
       img.setOrigin(0, 0).setDepth(-1);
       this.tiles.push(img);
     }
@@ -151,9 +151,19 @@ export class WorldScene extends Phaser.Scene {
     if (k.S.isDown || k.DOWN.isDown) cam.scrollY += v;
   }
 
+  /** Variant texture for a tile, stable per position (integer hash), so the 64 px grid does not repeat visibly. */
+  private terrainKey(i: number): string {
+    const keys = terrainVariants(TERRAIN_IDS[this.ctrl.sim.state.map.terrain[i]]);
+    let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+    return keys[(h >>> 0) % keys.length];
+  }
+
   private syncTerrain(): void {
     const sim = this.ctrl.sim;
-    for (const i of sim.dirtyTiles) this.tiles[i].setTexture(TERRAIN_IDS[sim.state.map.terrain[i]]);
+    for (const i of sim.dirtyTiles) this.tiles[i].setTexture(this.terrainKey(i));
     sim.dirtyTiles.length = 0;
   }
 

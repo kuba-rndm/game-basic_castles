@@ -1,10 +1,40 @@
 {
-  "$comment": "id -> sprite. file is a path from the project root (e.g. design/flat/sprites/keep.svg); null = placeholder generated in code. w/h in px, anchor as fractions of w/h. Buildings: w = tiles*64, h = tiles*64 + up to 64 overhang, anchor at the bottom centre of the footprint. peasant: sheet of 4 frames x 4 rows (s, w, e, n), each frame w x h. Unit sprites: 'peasant' by default; a worker uses the sprite named like his job's unit (hunter_lodge -> 'hunter') when it exists.",
+  "$comment": "id -> sprite. file is a path from the project root (e.g. design/flat/sprites/keep.svg); null = placeholder generated in code. w/h in px, anchor as fractions of w/h. Buildings: w = tiles*64, h = tiles*64 + up to 64 overhang, anchor at the bottom centre of the footprint. peasant: sheet of 4 frames x 4 rows (s, w, e, n), each frame w x h. Unit sprites: 'peasant' by default; a worker uses the sprite named like his job's unit (hunter_lodge -> 'hunter') when it exists. Terrain variants: <terrain>_v1.._vN are optional; the view picks one per tile from a hash of the tile position.",
   "tileSize": 64,
   "sprites": {
     "grass": {
       "kind": "terrain",
       "file": "design/kronika/sprites/grass.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "grass_v1": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/grass_v1.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "grass_v2": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/grass_v2.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "grass_v3": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/grass_v3.svg",
       "w": 64,
       "h": 64,
       "anchor": [
@@ -22,9 +52,69 @@
         0
       ]
     },
+    "forest_v1": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/forest_v1.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "forest_v2": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/forest_v2.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "forest_v3": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/forest_v3.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
     "rock": {
       "kind": "terrain",
       "file": "design/kronika/sprites/rock.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "rock_v1": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/rock_v1.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "rock_v2": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/rock_v2.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "rock_v3": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/rock_v3.svg",
       "w": 64,
       "h": 64,
       "anchor": [
@@ -42,9 +132,69 @@
         0
       ]
     },
+    "fertile_v1": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/fertile_v1.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "fertile_v2": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/fertile_v2.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "fertile_v3": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/fertile_v3.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
     "water": {
       "kind": "terrain",
       "file": "design/kronika/sprites/water.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "water_v1": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/water_v1.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "water_v2": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/water_v2.svg",
+      "w": 64,
+      "h": 64,
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "water_v3": {
+      "kind": "terrain",
+      "file": "design/kronika/sprites/water_v3.svg",
       "w": 64,
       "h": 64,
       "anchor": [

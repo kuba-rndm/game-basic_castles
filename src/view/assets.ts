@@ -29,6 +29,13 @@ export function fileUrl(file: string): string | null {
   return FILES['/' + file.replace(/^\/+/, '')] ?? null;
 }
 
+/** Texture keys for a terrain: the base id plus its _vN variants from the manifest. */
+export function terrainVariants(id: string): string[] {
+  const out = [id];
+  for (let i = 1; MANIFEST.sprites[`${id}_v${i}`]; i++) out.push(`${id}_v${i}`);
+  return out;
+}
+
 // ---------- placeholders ----------
 
 function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size = 11): void {
@@ -281,7 +288,7 @@ export function drawPlaceholder(id: string, e: SpriteEntry): HTMLCanvasElement {
   c.width = e.w * cols;
   c.height = e.h * rows;
   const ctx = c.getContext('2d')!;
-  if (e.kind === 'terrain') drawTerrain(ctx, id as TerrainId);
+  if (e.kind === 'terrain') drawTerrain(ctx, id.replace(/_v\d+$/, '') as TerrainId);
   else if (e.kind === 'building') drawBuilding(ctx, id as BuildingId, e.w, e.h);
   else if (e.kind === 'unit') {
     const rows = e.sheet?.rowOrder ?? ['s', 'w', 'e', 'n'];

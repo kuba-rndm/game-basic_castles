@@ -68,6 +68,8 @@ Kontura je vždy `#2b1d14`, nikdy čistá černá.
 - Nic nepřesahuje okraj dlaždice, nebo pokračuje přesně na protější straně.
 - Tlumené barvy, nižší kontrast než budovy.
 - Kontura jen na objektech (stromy, kameny), ne na ploše.
+- Každý terén má 3 varianty (`<id>_v1..v3.svg`), hra je střídá podle pozice, aby nebyla vidět mřížka. Varianty generuje `kronika/tools/terrain_variants.py`: stejné díly, jiné rozmístění, nikdy zrcadlené (světlo zůstává zleva shora).
+- Žádný pruh přes celou šířku dlaždice (kromě brázd na poli), jinak vzniknou pruhy po 64 px.
 
 ## Postavy
 - Rámeček 24×32, nohy kolem y = 29, kotva (0,5; 0,9).
