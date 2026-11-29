@@ -22,6 +22,14 @@ function icon(id: string): string {
   return url;
 }
 
+/** Writes innerHTML only when it changed, so images do not reload every refresh. */
+const htmlCache = new WeakMap<Element, string>();
+function setHTML(node: Element, html: string): void {
+  if (htmlCache.get(node) === html) return;
+  htmlCache.set(node, html);
+  node.innerHTML = html;
+}
+
 const img = (id: string, cls = 'ico') => `<img class="${cls}" src="${icon(id)}" alt="">`;
 const fmt = (n: number) => String(Math.floor(n));
 const num = (n: number) => n.toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
@@ -54,6 +62,15 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
   const el = {
     gold: q('gold'), pop: q('pop'), popularity: q('popularity'), res: q('res'), speed: q('speed'),
     panel: q('panel'), toast: q('toast'), builds: q('builds'), mission: q('mission'),
+  };
+
+  // Top bar: structure built once, render() only swaps text so icons never reload or flicker.
+  el.gold.innerHTML = `${img('gold')}<b></b>`;
+  el.pop.innerHTML = `<span>${S.ui.population}</span><b></b>`;
+  el.popularity.innerHTML = `<span>${S.ui.popularity}</span><b></b><em></em>`;
+  el.res.innerHTML = TOP_RES.map((r) => `<span title="${S.resource[r]}">${img(r)}<b data-r="${r}"></b></span>`).join('');
+  const setText = (node: Element | null, text: string) => {
+    if (node && node.textContent !== text) node.textContent = text;
   };
 
   // Speed buttons.
@@ -206,7 +223,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       rows.push(`<div class="row"><span>${S.ui.foodLeft}</span><b>${foodSecs}</b></div>`);
       rows.push(`<p class="note">${S.ui.arrive}</p>`);
     }
-    live.innerHTML = rows.join('');
+    setHTML(live, rows.join(''));
   }
 
   function renderMission(): void {
@@ -219,7 +236,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     const m = MISSIONS[ms.index];
     if (!m) {
       el.mission.hidden = allDoneDismissed;
-      el.mission.innerHTML = `<div class="mtitle">${S.missionsAllDone}</div><button class="close" data-dismiss="1">✕</button>`;
+      setHTML(el.mission, `<div class="mtitle">${S.missionsAllDone}</div><button class="close" data-dismiss="1">✕</button>`);
       return;
     }
     const t = S.mission[m.id];
@@ -234,12 +251,12 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       const count = p.need > 1 ? `<em>${Math.min(p.have, p.need)}/${p.need}</em>` : '';
       return `<li class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : ''}</i><span>${label}</span>${count}</li>`;
     });
-    el.mission.innerHTML = `
+    setHTML(el.mission, `
       <div class="mlabel">${S.missionLabel} ${ms.index + 1}/${MISSIONS.length}</div>
       <div class="mtitle">${t.title}</div>
       <p>${t.intro}</p>
       <ul>${rows.join('')}</ul>
-      <div class="mreward">${t.reward}</div>`;
+      <div class="mreward">${t.reward}</div>`);
   }
 
   function render(): void {
@@ -247,11 +264,15 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     const s = sim.state;
     renderMission();
     const t = totals(s);
-    el.gold.innerHTML = `${img('gold')}<b>${fmt(s.gold)}</b>`;
-    el.pop.innerHTML = `<span>${S.ui.population}</span><b>${sim.population()} / ${sim.housing()}</b>`;
+    setText(el.gold.querySelector('b'), fmt(s.gold));
+    setText(el.pop.querySelector('b'), `${sim.population()} / ${sim.housing()}`);
     const tr = s.popularity.trend;
-    el.popularity.innerHTML = `<span>${S.ui.popularity}</span><b>${fmt(s.popularity.value)}</b><em class="${tr > 0 ? 'pos' : tr < 0 ? 'neg' : ''}" title="${tr > 0 ? S.ui.trendUp : tr < 0 ? S.ui.trendDown : ''}">${tr > 0 ? '▲' : tr < 0 ? '▼' : '•'} ${signed(tr)}</em>`;
-    el.res.innerHTML = TOP_RES.map((r) => `<span title="${S.resource[r]}">${img(r)}${t[r] ?? 0}</span>`).join('');
+    setText(el.popularity.querySelector('b'), fmt(s.popularity.value));
+    const em = el.popularity.querySelector('em')!;
+    em.className = tr > 0 ? 'pos' : tr < 0 ? 'neg' : '';
+    em.title = tr > 0 ? S.ui.trendUp : tr < 0 ? S.ui.trendDown : '';
+    setText(em, `${tr > 0 ? '▲' : tr < 0 ? '▼' : '•'} ${signed(tr)}`);
+    for (const r of TOP_RES) setText(el.res.querySelector(`[data-r="${r}"]`), String(t[r] ?? 0));
     el.speed.querySelectorAll<HTMLElement>('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.speed) === ctrl.speed));
     const m = ctrl.mode;
     el.builds.querySelectorAll<HTMLElement>('.bld').forEach((b) => {

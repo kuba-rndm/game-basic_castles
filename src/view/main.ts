@@ -1,3 +1,5 @@
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/source-sans-3';
 import * as Phaser from 'phaser';
 import { Simulation } from '../sim/sim';
 import { Controller } from './controller';
