@@ -33,7 +33,7 @@ HUD dělám v HTML/CSS nad canvasem, ne v Phaseru: ostřejší čeština, rychle
 
 ## Id (závazná pro kód i sprity)
 - **Terén:** `grass`, `forest`, `rock`, `fertile`, `water`
-- **Suroviny:** `wood`, `stone`, `apple`, `wheat`, `flour`, `bread`, `gold` (ikony 32×32; jídlo = `apple`, `bread`)
+- **Suroviny:** `wood`, `stone`, `apple`, `meat`, `wheat`, `flour`, `bread`, `gold` (ikony 32×32; jídlo = `apple`, `meat`, `bread`)
 - **Budovy (velikost v dlaždicích):**
   | id | česky | rozměr | pravidlo umístění |
   |---|---|---|---|
@@ -43,12 +43,13 @@ HUD dělám v HTML/CSS nad canvasem, ne v Phaseru: ostřejší čeština, rychle
   | `campfire` | ohniště | 1×1 | jen startovní |
   | `woodcutter` | dřevorubec | 1×1 | les do 8 dlaždic |
   | `quarry` | kamenolom | 2×2 | aspoň 2 dlaždice kamene |
+  | `hunter_lodge` | lovecká chata | 1×1 | les do 10 dlaždic (přidáno 29. 11., les neubývá) |
   | `orchard` | sad | 3×3 | tráva nebo úrodná |
   | `wheat_farm` | pole s obilím | 3×3 | jen úrodná |
   | `mill` | mlýn | 2×2 | kdekoli |
   | `bakery` | pekárna | 2×2 | kdekoli |
   | `hovel` | chatrč | 1×1 | kdekoli |
-- **Postava:** `peasant`, animace `peasant_walk_{n,e,s,w}` 4 snímky + `peasant_idle`; nesené zboží = ikona suroviny nad hlavou (žádné extra sprity).
+- **Postavy:** `peasant`, `hunter` (pracovník lovecké chaty; `soldier` jen v designu), animace `peasant_walk_{n,e,s,w}` 4 snímky + `peasant_idle`; nesené zboží = ikona suroviny nad hlavou (žádné extra sprity).
 
 ## Datový model simulace
 - `GameState`: `tick`, `rng`, `map {w, h, terrain[], trees[] (zbývající dřevo na dlaždici), rock[]}`, `buildings{}`, `peasants{}`, `gold`, `tax`, `rations`, `popularity {value, factors{food, rations, variety, tax, overcrowding}, trend}`, `nextId`, `mapVersion`. Celé plain JSON.

@@ -1,5 +1,5 @@
 {
-  "$comment": "id -> sprite. file is a path from the project root (e.g. design/flat/sprites/keep.svg); null = placeholder generated in code. w/h in px, anchor as fractions of w/h. Buildings: w = tiles*64, h = tiles*64 + up to 64 overhang, anchor at the bottom centre of the footprint. peasant: sheet of 4 frames x 4 rows (s, w, e, n), each frame w x h.",
+  "$comment": "id -> sprite. file is a path from the project root (e.g. design/flat/sprites/keep.svg); null = placeholder generated in code. w/h in px, anchor as fractions of w/h. Buildings: w = tiles*64, h = tiles*64 + up to 64 overhang, anchor at the bottom centre of the footprint. peasant: sheet of 4 frames x 4 rows (s, w, e, n), each frame w x h. Unit sprites: 'peasant' by default; a worker uses the sprite named like his job's unit (hunter_lodge -> 'hunter') when it exists.",
   "tileSize": 64,
   "sprites": {
     "grass": {
@@ -112,6 +112,16 @@
         1
       ]
     },
+    "hunter_lodge": {
+      "kind": "building",
+      "file": null,
+      "w": 64,
+      "h": 128,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
     "orchard": {
       "kind": "building",
       "file": null,
@@ -182,6 +192,26 @@
         ]
       }
     },
+    "hunter": {
+      "kind": "unit",
+      "file": null,
+      "w": 24,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.9
+      ],
+      "sheet": {
+        "cols": 4,
+        "rows": 4,
+        "rowOrder": [
+          "s",
+          "w",
+          "e",
+          "n"
+        ]
+      }
+    },
     "wood": {
       "kind": "icon",
       "file": null,
@@ -203,6 +233,16 @@
       ]
     },
     "apple": {
+      "kind": "icon",
+      "file": null,
+      "w": 32,
+      "h": 32,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "meat": {
       "kind": "icon",
       "file": null,
       "w": 32,

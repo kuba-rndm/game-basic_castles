@@ -5,6 +5,8 @@ import { MANIFEST, TILE } from '../assets';
 import type { Controller } from '../controller';
 
 const DIRS = ['s', 'w', 'e', 'n'];
+/** Unit sprite per workplace type. */
+const UNIT_FOR_JOB: Record<string, string> = { hunter_lodge: 'hunter' };
 const ZOOM_MIN = 0.3;
 const ZOOM_MAX = 2;
 const DRAG_THRESHOLD = 6;
@@ -197,11 +199,20 @@ export class WorldScene extends Phaser.Scene {
       const x = (prev.x + (p.x - prev.x) * a) * TILE;
       const y = (prev.y + (p.y - prev.y) * a) * TILE;
       const moving = prev.x !== p.x || prev.y !== p.y;
+      const tex = this.unitTexture(p.jobId);
+      if (v.body.texture.key !== tex) v.body.setTexture(tex, 's0');
       v.body.setPosition(x, y).setDepth(y).setFrame(`${DIRS[p.dir]}${moving ? frame : 0}`);
       if (p.carry) {
         v.carry.setTexture(p.carry.res).setDisplaySize(18, 18).setPosition(x, y - e.h - 6).setDepth(y + 1).setVisible(true);
       } else v.carry.setVisible(false);
     }
+  }
+
+  /** Workers may have their own unit sprite (hunter_lodge -> 'hunter'); everyone else is a peasant. */
+  private unitTexture(jobId: number | null): string {
+    const job = jobId === null ? undefined : this.ctrl.sim.state.buildings[jobId];
+    const unit = job ? UNIT_FOR_JOB[job.type] : undefined;
+    return unit && this.textures.exists(unit) ? unit : 'peasant';
   }
 
   private drawOverlay(): void {

@@ -13,6 +13,7 @@ export const S = {
     campfire: 'Ohniště',
     woodcutter: 'Dřevorubec',
     quarry: 'Kamenolom',
+    hunter_lodge: 'Lovecká chata',
     orchard: 'Sad',
     wheat_farm: 'Obilné pole',
     mill: 'Mlýn',
@@ -26,6 +27,7 @@ export const S = {
     campfire: 'Tady čekají poddaní bez práce.',
     woodcutter: 'Kácí stromy v okolí, dřevo nese do skladu.',
     quarry: 'Láme kámen. Musí stát na skále.',
+    hunter_lodge: 'Loví zvěř v lese, zvěřinu nese do sýpky. Les neubývá.',
     orchard: 'Jablka do sýpky.',
     wheat_farm: 'Obilí pro mlýn. Jen na úrodné půdě.',
     mill: 'Z obilí mele mouku.',
@@ -36,6 +38,7 @@ export const S = {
     wood: 'Dřevo',
     stone: 'Kámen',
     apple: 'Jablka',
+    meat: 'Zvěřina',
     wheat: 'Obilí',
     flour: 'Mouka',
     bread: 'Chléb',
@@ -60,6 +63,10 @@ export const S = {
     tax: 'Daně',
     overcrowding: 'Přelidnění',
   } satisfies Record<FactorId, string>,
+  /** Task text overrides per workplace. */
+  taskAt: {
+    hunter_lodge: { toResource: 'jde na lov', harvest: 'loví', work: 'porcuje úlovek' },
+  } as Partial<Record<BuildingId, Partial<Record<Task, string>>>>,
   rations: ['Žádné', 'Poloviční', 'Normální', 'Dvojité'],
   /** Index = tax level - BALANCE.tax.min. */
   tax: ['Štědré úplatky', 'Úplatky', 'Drobné úplatky', 'Bez daní', 'Nízké daně', 'Mírné daně', 'Vyšší daně', 'Vysoké daně', 'Krutá daň'],
@@ -76,6 +83,7 @@ export const S = {
   } as Record<string, string>,
   needsTerrain: {
     woodcutter: 'Dřevorubec potřebuje les poblíž',
+    hunter_lodge: 'Lovec potřebuje les poblíž',
     quarry: 'Kamenolom musí stát aspoň na 2 políčkách skály',
   } as Partial<Record<BuildingId, string>>,
   ui: {

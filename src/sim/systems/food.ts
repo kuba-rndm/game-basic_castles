@@ -16,9 +16,9 @@ export function updateFood(sim: Simulation): void {
   const units = Math.floor(s.food.debt + 1e-9);
   const available = FOOD_IDS.filter((r) => stockOf(r) > 0);
 
-  // Round-robin over food types so variety is actually eaten.
+  // Round-robin over food types, starting at a rotating offset so every type gets eaten over time.
   let eaten = 0;
-  let k = 0;
+  let k = Math.floor(s.tick / BALANCE.food.periodTicks);
   const types = new Set<ResourceId>();
   while (eaten < units) {
     const left = available.filter((r) => stockOf(r) > 0);
@@ -34,7 +34,8 @@ export function updateFood(sim: Simulation): void {
   const shortage = eaten < units;
   if (shortage) s.food.debt = 0;
   s.food.shortage = shortage && s.rations > 0;
-  s.food.eatenTypes = s.rations > 0 ? (types.size > 0 ? [...types] : available) : [];
+  // Variety counts every food type on the table this period (in stock before eating).
+  s.food.eatenTypes = s.rations > 0 ? [...new Set([...available, ...types])] : [];
 
   if (!s.food.shortage) {
     s.food.effectiveRations = s.rations;

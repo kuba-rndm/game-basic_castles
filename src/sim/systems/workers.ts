@@ -146,7 +146,10 @@ export function updatePeasant(sim: Simulation, p: Peasant): void {
     case 'toResource':
       if (step(sim, p)) {
         const tile = p.target ?? -1;
-        if (tile >= 0 && s.map.logs[tile] > 0) {
+        const home0 = jobOf(sim, p);
+        const gj = home0 ? BUILDINGS[home0.type].job : undefined;
+        const ok = gj?.kind === 'gather' && (!gj.depletes || s.map.logs[tile] > 0);
+        if (tile >= 0 && ok) {
           const home = jobOf(sim, p);
           setTask(p, 'harvest');
           p.timer = home ? (jobBalance(home).chopTicks ?? 1) : 1;
@@ -193,7 +196,7 @@ function decide(sim: Simulation, p: Peasant): void {
   const job = BUILDINGS[b.type].job!;
   const bal = jobBalance(b);
   if (job.kind === 'gather') {
-    const tree = findTree(sim, b, bal.radius ?? 8);
+    const tree = findTree(sim, b, bal.radius ?? 8, job.terrain, job.depletes);
     if (tree < 0 || !walkTo(sim, p, tree, 'toResource', tree)) wait(p);
     return;
   }
@@ -289,23 +292,26 @@ function finishHarvest(sim: Simulation, p: Peasant): void {
   const s = sim.state;
   const tile = p.target ?? -1;
   const b = jobOf(sim, p);
-  if (tile >= 0 && s.map.logs[tile] > 0 && b) {
-    s.map.logs[tile]--;
-    if (s.map.logs[tile] === 0) {
-      s.map.terrain[tile] = T.grass;
-      sim.dirtyTiles.push(tile);
+  const job = b ? BUILDINGS[b.type].job : undefined;
+  if (tile >= 0 && b && job?.kind === 'gather' && (!job.depletes || s.map.logs[tile] > 0)) {
+    if (job.depletes) {
+      s.map.logs[tile]--;
+      if (s.map.logs[tile] === 0) {
+        s.map.terrain[tile] = T.grass;
+        sim.dirtyTiles.push(tile);
+      }
     }
-    p.carry = { res: 'wood', qty: 1, raw: true };
+    p.carry = { res: job.output, qty: 1, raw: true };
     if (walkTo(sim, p, buildingDoorIndex(s, b), 'toJob', b.id)) return;
   }
   decide(sim, p);
 }
 
-/** Nearest forest tile with logs within radius of the hut, -1 if none. */
-function findTree(sim: Simulation, b: Building, radius: number): number {
+/** Nearest tile of `terrain` (with logs left, if gathering depletes it) within radius of the hut, -1 if none. */
+function findTree(sim: Simulation, b: Building, radius: number, terrain: string, depletes: boolean): number {
   const s = sim.state;
   const w = s.map.w;
-  const forest = TERRAIN_IDS.indexOf('forest');
+  const want = TERRAIN_IDS.indexOf(terrain as (typeof TERRAIN_IDS)[number]);
   const def = BUILDINGS[b.type];
   const cx = b.x + def.w / 2;
   const cy = b.y + def.h / 2;
@@ -314,7 +320,7 @@ function findTree(sim: Simulation, b: Building, radius: number): number {
   for (let y = Math.max(0, Math.floor(cy - radius)); y <= Math.min(s.map.h - 1, cy + radius); y++)
     for (let x = Math.max(0, Math.floor(cx - radius)); x <= Math.min(w - 1, cx + radius); x++) {
       const i = y * w + x;
-      if (s.map.terrain[i] !== forest || s.map.logs[i] <= 0 || sim.grid.blocked[i]) continue;
+      if (s.map.terrain[i] !== want || (depletes && s.map.logs[i] <= 0) || sim.grid.blocked[i]) continue;
       const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
       if (d <= radius && d < bestD) {
         bestD = d;

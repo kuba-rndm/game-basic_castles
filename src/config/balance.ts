@@ -37,6 +37,7 @@ export const BALANCE = {
     granary: { wood: 15 },
     woodcutter: { wood: 3 },
     quarry: { wood: 20 },
+    hunter_lodge: { wood: 5 },
     orchard: { wood: 5 },
     wheat_farm: { wood: 15 },
     mill: { wood: 20, gold: 20 },
@@ -60,6 +61,8 @@ export const BALANCE = {
   jobs: {
     woodcutter: { radius: 9, chopTicks: 40, processTicks: 30, output: 4 },
     quarry: { workTicks: 120, output: 3 },
+    /** Hunting does not use up the forest; game is dressed at the lodge. */
+    hunter_lodge: { radius: 10, chopTicks: 70, processTicks: 40, output: 3 },
     orchard: { workTicks: 220, output: 4 },
     wheat_farm: { workTicks: 300, output: 6 },
     mill: { workTicks: 60, input: 3, output: 3 },

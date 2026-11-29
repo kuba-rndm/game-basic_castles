@@ -49,6 +49,14 @@ describe('food and rations', () => {
     expect(g.store.bread).toBeLessThan(30);
     expect(computeFactors(sim).variety).toBe(BALANCE.food.varietyPerExtraType);
   });
+
+  it('three kinds of food give a bigger variety bonus', () => {
+    const sim = flatSim();
+    granary(sim).store = { apple: 30, bread: 30, meat: 30 };
+    sim.run(FOOD * 3);
+    expect(sim.state.food.eatenTypes.length).toBe(3);
+    expect(computeFactors(sim).variety).toBe(2 * BALANCE.food.varietyPerExtraType);
+  });
 });
 
 describe('taxes and popularity', () => {

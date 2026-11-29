@@ -10,6 +10,7 @@ export const BUILDING_IDS = [
   'campfire',
   'woodcutter',
   'quarry',
+  'hunter_lodge',
   'orchard',
   'wheat_farm',
   'mill',
@@ -20,7 +21,7 @@ export type BuildingId = (typeof BUILDING_IDS)[number];
 
 export type JobDef =
   /** Walks to a terrain tile, harvests, returns home, processes, delivers. */
-  | { kind: 'gather'; terrain: TerrainId; output: ResourceId }
+  | { kind: 'gather'; terrain: TerrainId; output: ResourceId; depletes: boolean }
   /** Works on site; optional input from its buffer (delivered or fetched). */
   | { kind: 'produce'; input?: ResourceId; output: ResourceId };
 
@@ -57,12 +58,17 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   woodcutter: {
     id: 'woodcutter', w: 1, h: 1, buildable: true, category: 'industry',
     placement: { allowed: LAND, near: { terrain: 'forest', radius: 8 } },
-    job: { kind: 'gather', terrain: 'forest', output: 'wood' }, color: '#7a4f2a',
+    job: { kind: 'gather', terrain: 'forest', output: 'wood', depletes: true }, color: '#7a4f2a',
   },
   quarry: {
     id: 'quarry', w: 2, h: 2, buildable: true, category: 'industry',
     placement: { allowed: ['grass', 'fertile', 'rock'], requireTiles: { terrain: 'rock', count: 2 } },
     job: { kind: 'produce', output: 'stone' }, color: '#6f7377',
+  },
+  hunter_lodge: {
+    id: 'hunter_lodge', w: 1, h: 1, buildable: true, category: 'food',
+    placement: { allowed: LAND, near: { terrain: 'forest', radius: 10 } },
+    job: { kind: 'gather', terrain: 'forest', output: 'meat', depletes: false }, color: '#5f6b3a',
   },
   orchard: {
     id: 'orchard', w: 3, h: 3, buildable: true, category: 'food',

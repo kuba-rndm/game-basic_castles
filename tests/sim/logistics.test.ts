@@ -42,6 +42,20 @@ describe('production and carrying', () => {
     expect(sim.dirtyTiles).toContain((C.y - 1) * 64 + C.x - 12);
   });
 
+  it('a hunter brings meat to the granary without using up the forest', () => {
+    const sim = flatSim();
+    rich(sim);
+    paint(sim, T.forest, C.x - 14, C.y + 3, 3, 3);
+    const logsBefore = sim.state.map.logs.reduce((a, b) => a + b, 0);
+    build(sim, 'hunter_lodge', C.x - 9, C.y + 4);
+    const before = stock(sim, 'granary').meat ?? 0;
+    sim.run(3000);
+    expect(stock(sim, 'granary').meat ?? 0).toBeGreaterThan(before);
+    expect(sim.state.map.logs.reduce((a, b) => a + b, 0)).toBe(logsBefore);
+    const hunter = Object.values(sim.state.peasants).find((p) => p.jobId !== null && sim.state.buildings[p.jobId].type === 'hunter_lodge');
+    expect(hunter).toBeDefined();
+  });
+
   it('a quarry delivers stone', () => {
     const sim = flatSim();
     rich(sim);

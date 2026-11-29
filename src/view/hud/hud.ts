@@ -30,7 +30,7 @@ function costHtml(cost: ResourceBag): string {
   return parts.length ? parts.join('') : `<span class="cost">${S.ui.free}</span>`;
 }
 
-const TOP_RES: ResourceId[] = ['wood', 'stone', 'apple', 'bread', 'wheat', 'flour'];
+const TOP_RES: ResourceId[] = ['wood', 'stone', 'apple', 'meat', 'bread', 'wheat', 'flour'];
 
 export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): void {
   root.innerHTML = `
@@ -152,7 +152,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     const rows: string[] = [];
     if (def.job) {
       const w = b.workerId !== null ? sim.state.peasants[b.workerId] : undefined;
-      rows.push(`<div class="row"><span>${S.ui.worker}</span><b>${w ? S.task[w.task] : S.ui.noWorker}</b></div>`);
+      rows.push(`<div class="row"><span>${S.ui.worker}</span><b>${w ? (S.taskAt[b.type]?.[w.task] ?? S.task[w.task]) : S.ui.noWorker}</b></div>`);
       const jb = (BALANCE.jobs as Record<string, { workTicks?: number; processTicks?: number }>)[b.type];
       const total = jb.workTicks ?? jb.processTicks ?? 1;
       const pct = w?.task === 'work' ? Math.min(100, (b.progress / total) * 100) : 0;

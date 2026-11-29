@@ -162,6 +162,19 @@ function drawBuilding(ctx: CanvasRenderingContext2D, id: BuildingId, w: number, 
       ctx.fillStyle = shade(col, 0.4);
       ctx.fillRect(w / 2 - 7, wallBottom - 20, 14, 20);
       break;
+    case 'hunter_lodge':
+      walls();
+      roof(top - 30, '#4a5a2c');
+      // Antlers over the door: the lodge's silhouette mark.
+      ctx.strokeStyle = '#e8dcc0';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, wallTop + 8); ctx.lineTo(w / 2 - 12, wallTop - 6); ctx.moveTo(w / 2 - 6, wallTop + 1); ctx.lineTo(w / 2 - 14, wallTop + 2);
+      ctx.moveTo(w / 2, wallTop + 8); ctx.lineTo(w / 2 + 12, wallTop - 6); ctx.moveTo(w / 2 + 6, wallTop + 1); ctx.lineTo(w / 2 + 14, wallTop + 2);
+      ctx.stroke();
+      ctx.fillStyle = shade(col, 0.4);
+      ctx.fillRect(w / 2 - 7, wallBottom - 20, 14, 20);
+      break;
     case 'quarry':
       ctx.fillStyle = '#5c5a54';
       ctx.fillRect(bx, top + 30, bw, fh - 36);
@@ -221,7 +234,7 @@ function drawBuilding(ctx: CanvasRenderingContext2D, id: BuildingId, w: number, 
   label(ctx, id, w / 2, h - 12, 12);
 }
 
-function drawPeasantSheet(ctx: CanvasRenderingContext2D, fw: number, fh: number, rows: string[]): void {
+function drawPeasantSheet(ctx: CanvasRenderingContext2D, fw: number, fh: number, rows: string[], tunic = '#7d5f3d', hood?: string): void {
   rows.forEach((dir, r) => {
     for (let f = 0; f < 4; f++) {
       const ox = f * fw;
@@ -230,8 +243,14 @@ function drawPeasantSheet(ctx: CanvasRenderingContext2D, fw: number, fh: number,
       ctx.fillStyle = '#4a3a2a';
       ctx.fillRect(ox + fw / 2 - 5 + swing, oy + fh - 9, 4, 8);
       ctx.fillRect(ox + fw / 2 + 1 - swing, oy + fh - 9, 4, 8);
-      ctx.fillStyle = '#7d5f3d';
+      ctx.fillStyle = tunic;
       ctx.fillRect(ox + fw / 2 - 7, oy + 12, 14, 13);
+      if (hood) {
+        // Bow on the back: a thin arc, the hunter's tell at any zoom.
+        ctx.strokeStyle = '#3a2614';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ox + fw / 2 + (dir === 'e' ? -6 : 6), oy + 18, 9, -1.2, 1.2); ctx.stroke();
+      }
       ctx.fillStyle = '#e2b98f';
       ctx.beginPath(); ctx.arc(ox + fw / 2, oy + 8, 6, 0, Math.PI * 2); ctx.fill();
       // Facing marker: a darker dot on the side the peasant looks at.
@@ -239,7 +258,8 @@ function drawPeasantSheet(ctx: CanvasRenderingContext2D, fw: number, fh: number,
       const mx = dir === 'w' ? -4 : dir === 'e' ? 4 : 0;
       const my = dir === 'n' ? -3 : 1;
       if (dir !== 'n') { ctx.beginPath(); ctx.arc(ox + fw / 2 + mx, oy + 8 + my, 1.6, 0, Math.PI * 2); ctx.fill(); }
-      else { ctx.fillStyle = '#6b4a2a'; ctx.beginPath(); ctx.arc(ox + fw / 2, oy + 7, 5, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillStyle = hood ?? '#6b4a2a'; ctx.beginPath(); ctx.arc(ox + fw / 2, oy + 7, 5, 0, Math.PI * 2); ctx.fill(); }
+      if (hood && dir !== 'n') { ctx.fillStyle = hood; ctx.fillRect(ox + fw / 2 - 6, oy + 1, 12, 4); }
     }
   });
 }
@@ -263,7 +283,11 @@ export function drawPlaceholder(id: string, e: SpriteEntry): HTMLCanvasElement {
   const ctx = c.getContext('2d')!;
   if (e.kind === 'terrain') drawTerrain(ctx, id as TerrainId);
   else if (e.kind === 'building') drawBuilding(ctx, id as BuildingId, e.w, e.h);
-  else if (e.kind === 'unit') drawPeasantSheet(ctx, e.w, e.h, e.sheet?.rowOrder ?? ['s', 'w', 'e', 'n']);
+  else if (e.kind === 'unit') {
+    const rows = e.sheet?.rowOrder ?? ['s', 'w', 'e', 'n'];
+    if (id === 'hunter') drawPeasantSheet(ctx, e.w, e.h, rows, '#4f6b2f', '#3d5222');
+    else drawPeasantSheet(ctx, e.w, e.h, rows);
+  }
   else drawIcon(ctx, id as ResourceId);
   return c;
 }
