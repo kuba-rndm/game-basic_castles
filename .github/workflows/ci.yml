@@ -1,0 +1,21 @@
+name: Test and build
+
+# GitHub Pages is not available for this private repo on the current plan; the playable build is published
+# as a Claude artifact instead (see README). This workflow keeps tests and the build green on every push.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run
+      - run: npm run build
