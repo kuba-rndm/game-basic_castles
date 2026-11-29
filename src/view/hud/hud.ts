@@ -31,7 +31,7 @@ function setHTML(node: Element, html: string): void {
 }
 
 const img = (id: string, cls = 'ico') => `<img class="${cls}" src="${icon(id)}" alt="">`;
-const fmt = (n: number) => String(Math.floor(n));
+const fmt = (n: number) => Math.floor(n).toLocaleString('cs-CZ');
 const num = (n: number) => n.toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
 const signed = (n: number) => (n > 0 ? `+${num(n)}` : num(n));
 
@@ -80,10 +80,16 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     const b = (e.target as HTMLElement).closest('button');
     if (b) ctrl.setSpeed(Number(b.dataset.speed));
   });
+  let lastSpeed = 1;
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && !(e.target instanceof HTMLInputElement)) {
       e.preventDefault();
-      ctrl.setSpeed(ctrl.speed === 0 ? 1 : 0);
+      // Space pauses and resumes at the previous speed (1x or 3x).
+      if (ctrl.speed === 0) ctrl.setSpeed(lastSpeed);
+      else {
+        lastSpeed = ctrl.speed;
+        ctrl.setSpeed(0);
+      }
     }
   });
 

@@ -19,7 +19,9 @@ interface PeasantView {
 /** Renders the map, buildings and peasants from simulation state and turns input into commands. */
 export class WorldScene extends Phaser.Scene {
   private ctrl!: Controller;
-  private tiles: Phaser.GameObjects.Image[] = [];
+  private terrainLayer!: Phaser.Tilemaps.TilemapLayer;
+  /** Texture key -> tile index in the runtime terrain atlas. */
+  private terrainIndex = new Map<string, number>();
   private buildings = new Map<number, Phaser.GameObjects.Image>();
   private peasants = new Map<number, PeasantView>();
   private ghost!: Phaser.GameObjects.Image;
@@ -36,11 +38,7 @@ export class WorldScene extends Phaser.Scene {
     this.ctrl = this.registry.get('ctrl') as Controller;
     const { map } = this.ctrl.sim.state;
 
-    for (let i = 0; i < map.w * map.h; i++) {
-      const img = this.add.image((i % map.w) * TILE, Math.floor(i / map.w) * TILE, this.terrainKey(i));
-      img.setOrigin(0, 0).setDepth(-1);
-      this.tiles.push(img);
-    }
+    this.buildTerrainLayer();
 
     this.overlay = this.add.graphics().setDepth(1e6);
     this.ghost = this.add.image(0, 0, 'hovel').setAlpha(0.65).setVisible(false).setDepth(1e6 + 1);
@@ -57,17 +55,17 @@ export class WorldScene extends Phaser.Scene {
 
   private setupInput(): void {
     this.input.mouse?.disableContextMenu();
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,ESC') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,ESC', false) as Record<string, Phaser.Input.Keyboard.Key>;
     this.keys.ESC.on('down', () => this.cancel());
 
     this.input.on('wheel', (pointer: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
       const cam = this.cameras.main;
-      const before = cam.getWorldPoint(pointer.x, pointer.y);
-      const z = Phaser.Math.Clamp(cam.zoom * (dy > 0 ? 0.9 : 1.1), ZOOM_MIN, ZOOM_MAX);
-      cam.setZoom(z);
-      const after = cam.getWorldPoint(pointer.x, pointer.y);
-      cam.scrollX += before.x - after.x;
-      cam.scrollY += before.y - after.y;
+      const z0 = cam.zoom;
+      const z1 = Phaser.Math.Clamp(z0 * (dy > 0 ? 0.9 : 1.1), ZOOM_MIN, ZOOM_MAX);
+      cam.setZoom(z1);
+      // Keep the world point under the cursor fixed (zoom pivots on the camera centre).
+      cam.scrollX += (pointer.x - cam.width / 2) * (1 / z0 - 1 / z1);
+      cam.scrollY += (pointer.y - cam.height / 2) * (1 / z0 - 1 / z1);
     });
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
@@ -96,6 +94,7 @@ export class WorldScene extends Phaser.Scene {
       const wasDrag = this.drag?.moved;
       this.drag = null;
       if (wasDrag || p.rightButtonReleased()) return;
+      this.updateHover();
       this.click();
     });
   }
@@ -134,11 +133,19 @@ export class WorldScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     this.panWithKeys(delta);
+    this.updateHover();
     this.ctrl.advance(delta);
     this.syncTerrain();
     this.syncBuildings();
     this.syncPeasants();
     this.drawOverlay();
+  }
+
+  /** Tile under the pointer, recomputed each frame so keyboard panning never leaves it stale. */
+  private updateHover(): void {
+    const p = this.input.activePointer;
+    const wp = this.cameras.main.getWorldPoint(p.x, p.y);
+    this.hoverTile = { x: Math.floor(wp.x / TILE), y: Math.floor(wp.y / TILE) };
   }
 
   private panWithKeys(delta: number): void {
@@ -149,6 +156,34 @@ export class WorldScene extends Phaser.Scene {
     if (k.D.isDown || k.RIGHT.isDown) cam.scrollX += v;
     if (k.W.isDown || k.UP.isDown) cam.scrollY -= v;
     if (k.S.isDown || k.DOWN.isDown) cam.scrollY += v;
+  }
+
+  /**
+   * Terrain as one tilemap layer over a runtime atlas of all terrain textures (base + variants):
+   * one texture, culled to the camera, instead of 4096 separate images.
+   */
+  private buildTerrainLayer(): void {
+    const { map } = this.ctrl.sim.state;
+    const keys = TERRAIN_IDS.flatMap((t) => terrainVariants(t));
+    const atlas = document.createElement('canvas');
+    atlas.width = TILE * keys.length;
+    atlas.height = TILE;
+    const ctx = atlas.getContext('2d')!;
+    keys.forEach((k, n) => {
+      ctx.drawImage(this.textures.get(k).getSourceImage() as CanvasImageSource, n * TILE, 0, TILE, TILE);
+      this.terrainIndex.set(k, n);
+    });
+    if (this.textures.exists('terrain_atlas')) this.textures.remove('terrain_atlas');
+    this.textures.addCanvas('terrain_atlas', atlas);
+    const data: number[][] = [];
+    for (let y = 0; y < map.h; y++) {
+      const row: number[] = [];
+      for (let x = 0; x < map.w; x++) row.push(this.terrainIndex.get(this.terrainKey(y * map.w + x))!);
+      data.push(row);
+    }
+    const tm = this.make.tilemap({ data, tileWidth: TILE, tileHeight: TILE });
+    const tileset = tm.addTilesetImage('terrain_atlas', 'terrain_atlas', TILE, TILE, 0, 0)!;
+    this.terrainLayer = (tm.createLayer(0, tileset, 0, 0) as Phaser.Tilemaps.TilemapLayer).setDepth(-1);
   }
 
   /** Variant texture for a tile, stable per position (integer hash), so the 64 px grid does not repeat visibly. */
@@ -163,7 +198,8 @@ export class WorldScene extends Phaser.Scene {
 
   private syncTerrain(): void {
     const sim = this.ctrl.sim;
-    for (const i of sim.dirtyTiles) this.tiles[i].setTexture(this.terrainKey(i));
+    const w = sim.state.map.w;
+    for (const i of sim.dirtyTiles) this.terrainLayer.putTileAt(this.terrainIndex.get(this.terrainKey(i))!, i % w, Math.floor(i / w));
     sim.dirtyTiles.length = 0;
   }
 
@@ -208,7 +244,7 @@ export class WorldScene extends Phaser.Scene {
       const prev = this.ctrl.prev.get(p.id) ?? p;
       const x = (prev.x + (p.x - prev.x) * a) * TILE;
       const y = (prev.y + (p.y - prev.y) * a) * TILE;
-      const moving = prev.x !== p.x || prev.y !== p.y;
+      const moving = this.ctrl.speed > 0 && (prev.x !== p.x || prev.y !== p.y);
       const tex = this.unitTexture(p.jobId);
       if (v.body.texture.key !== tex) v.body.setTexture(tex, 's0');
       v.body.setPosition(x, y).setDepth(y).setFrame(`${DIRS[p.dir]}${moving ? frame : 0}`);
