@@ -72,6 +72,7 @@ export function updateTithe(sim: Simulation): void {
     }
   }
   s.dues.church = D.tithePaid;
+  s.dues.lastTitheTick = s.tick;
 }
 
 /** Winter heating: called every food period. Burns wood from storage; no wood = people are cold. */

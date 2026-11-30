@@ -1,5 +1,5 @@
-// Missions as data, played in order. Objectives are checked by src/sim/systems/missions.ts; titles and
-// intros live in strings.cs.ts under the same id.
+// Campaign missions as data, played in order and grouped into chapters. Objectives are checked by
+// src/sim/systems/missions.ts; titles, intros and facts live in strings.cs.ts under the same id.
 
 import type { BuildingId } from './buildings';
 import type { ResourceBag, ResourceId } from './resources';
@@ -15,40 +15,52 @@ export type Objective =
   | { kind: 'gold'; qty: number }
   | { kind: 'soldiers'; count: number }
   /** In storage right now. */
-  | { kind: 'stock'; res: ResourceId; qty: number };
+  | { kind: 'stock'; res: ResourceId; qty: number }
+  /** All food together in storage right now. */
+  | { kind: 'foodStock'; qty: number }
+  /** The calendar has reached this season of this year (0 spring … 3 winter). */
+  | { kind: 'reachSeason'; season: number; year: number }
+  /** Number of wheat fields lying fallow right now. */
+  | { kind: 'fallowFields'; count: number }
+  /** The tithe was paid at the end of an autumn after the mission started. */
+  | { kind: 'tithePaid' }
+  /** This event was decided after the mission started. */
+  | { kind: 'eventDone'; id: string };
 
 export interface MissionDef {
   id: string;
+  chapter: number;
   objectives: Objective[];
   reward: ResourceBag;
+  /** Event the mission brings about as soon as it can happen (its season and conditions). */
+  forceEvent?: string;
 }
 
 const b = (building: BuildingId, count = 1): Objective => ({ kind: 'build', building, count });
 const produce = (res: ResourceId, qty: number): Objective => ({ kind: 'produce', res, qty });
-const stock = (res: ResourceId, qty: number): Objective => ({ kind: 'stock', res, qty });
-const people = (count: number): Objective => ({ kind: 'population', count });
 
 export const MISSIONS: MissionDef[] = [
-  { id: 'wood', objectives: [b('woodcutter'), produce('wood', 20)], reward: { stone: 20 } },
-  { id: 'food', objectives: [b('hunter_lodge'), { kind: 'foodTypes', count: 2 }, b('hovel'), people(12)], reward: { gold: 100 } },
-  { id: 'stone', objectives: [b('quarry'), produce('stone', 15)], reward: { wood: 30 } },
-  { id: 'orchard', objectives: [b('orchard'), produce('apple', 12)], reward: { gold: 50 } },
-  { id: 'roofs', objectives: [b('hovel', 3), people(20)], reward: { wood: 40 } },
-  { id: 'treasury', objectives: [{ kind: 'gold', qty: 600 }], reward: { stone: 20 } },
-  { id: 'grain', objectives: [b('wheat_farm'), b('mill'), produce('flour', 9)], reward: { gold: 60 } },
-  { id: 'bread', objectives: [b('bakery'), produce('bread', 15)], reward: { gold: 80 } },
-  { id: 'feast', objectives: [{ kind: 'foodTypes', count: 3 }], reward: { gold: 100 } },
-  { id: 'content', objectives: [{ kind: 'popularity', value: 70 }], reward: { wood: 50 } },
-  { id: 'store2', objectives: [b('stockpile', 2), stock('wood', 150)], reward: { stone: 30 } },
-  { id: 'village', objectives: [people(30)], reward: { gold: 100 } },
-  { id: 'forestry', objectives: [b('woodcutter', 3), produce('wood', 100)], reward: { gold: 80 } },
-  { id: 'guard', objectives: [b('barracks'), { kind: 'soldiers', count: 2 }], reward: { gold: 100 } },
-  { id: 'hunt', objectives: [b('hunter_lodge', 2), produce('meat', 40)], reward: { wood: 40 } },
-  { id: 'winter', objectives: [b('granary', 2), stock('bread', 50)], reward: { gold: 120 } },
-  { id: 'garrison', objectives: [{ kind: 'soldiers', count: 6 }, { kind: 'popularity', value: 60 }], reward: { stone: 40 } },
-  { id: 'chest', objectives: [{ kind: 'gold', qty: 1500 }], reward: { wood: 80 } },
-  { id: 'quarries', objectives: [b('quarry', 2), stock('stone', 120)], reward: { gold: 150 } },
-  { id: 'mills', objectives: [b('mill', 2), b('bakery', 2), produce('bread', 100)], reward: { gold: 150 } },
-  { id: 'town', objectives: [people(60)], reward: { gold: 200 } },
-  { id: 'lord', objectives: [{ kind: 'popularity', value: 80 }, { kind: 'soldiers', count: 8 }, { kind: 'foodTypes', count: 3 }], reward: { gold: 300 } },
+  // Chapter 1: Osada (survive the first year)
+  { id: 'c1_shelter', chapter: 1, objectives: [b('hovel', 2), { kind: 'population', count: 12 }], reward: { wood: 20 } },
+  { id: 'c1_forest', chapter: 1, objectives: [b('woodcutter'), produce('wood', 30)], reward: { stone: 20 } },
+  { id: 'c1_game', chapter: 1, objectives: [b('hunter_lodge'), produce('meat', 12)], reward: { gold: 40 } },
+  { id: 'c1_apples', chapter: 1, objectives: [b('orchard'), { kind: 'foodTypes', count: 2 }, { kind: 'foodStock', qty: 50 }], reward: { wood: 30 } },
+  {
+    id: 'c1_winter',
+    chapter: 1,
+    objectives: [{ kind: 'reachSeason', season: 0, year: 2 }, { kind: 'population', count: 10 }],
+    reward: { gold: 80 },
+  },
+  // Chapter 2: Pole (bread, and who takes a share of it)
+  { id: 'c2_fields', chapter: 2, objectives: [b('wheat_farm', 2), { kind: 'fallowFields', count: 1 }, produce('wheat', 20)], reward: { wood: 30 } },
+  { id: 'c2_mill', chapter: 2, objectives: [b('mill'), produce('flour', 15)], reward: { gold: 50 } },
+  { id: 'c2_bread', chapter: 2, objectives: [b('bakery'), produce('bread', 20), { kind: 'eventDone', id: 'baker_small' }], reward: { gold: 60 }, forceEvent: 'baker_small' },
+  { id: 'c2_tithe', chapter: 2, objectives: [{ kind: 'tithePaid' }, { kind: 'popularity', value: 55 }], reward: { stone: 30 } },
+  {
+    id: 'c2_rain',
+    chapter: 2,
+    objectives: [{ kind: 'eventDone', id: 'rainy_summer' }, { kind: 'foodStock', qty: 80 }],
+    reward: { gold: 120 },
+    forceEvent: 'rainy_summer',
+  },
 ];

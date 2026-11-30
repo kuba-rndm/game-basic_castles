@@ -14,10 +14,12 @@ export function eventById(id: string): EventDef | undefined {
   return EVENTS.find((e) => e.id === id);
 }
 
-function eligible(sim: Simulation, e: EventDef): boolean {
+/** Can this event happen now? `forced` skips the no-repeat and once rules (a mission asked for it). */
+export function eventEligible(sim: Simulation, e: EventDef, forced = false): boolean {
   const s = sim.state;
   if (e.seasons && !e.seasons.includes(calendar(s.tick).season)) return false;
   if (e.requires && !Object.values(s.buildings).some((b) => b.type === e.requires)) return false;
+  if (forced) return true;
   if (e.once && s.events.history.some((h) => h.id === e.id)) return false;
   // No repeat of the last event, so the chronicle does not stutter.
   if (s.events.history.at(-1)?.id === e.id) return false;
@@ -55,7 +57,7 @@ export function updateEvents(sim: Simulation): void {
   if (s.tick < s.events.next) return;
   s.events.next = s.tick + BALANCE.events.checkTicks;
   if (nextFloat(s.rng) > BALANCE.events.chance) return;
-  const pool = EVENTS.filter((e) => !e.scheduled && eligible(sim, e));
+  const pool = EVENTS.filter((e) => !e.scheduled && eventEligible(sim, e));
   const total = pool.reduce((n, e) => n + e.weight, 0);
   if (total <= 0) return;
   let r = nextFloat(s.rng) * total;

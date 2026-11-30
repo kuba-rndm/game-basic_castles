@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { BALANCE } from '../../src/config/balance';
 import { MISSIONS } from '../../src/config/missions';
+import { S } from '../../src/config/strings.cs';
 import { T } from '../../src/config/terrain';
 import { totals } from '../../src/sim/logistics';
 import { startCenter } from '../../src/sim/mapgen';
@@ -7,36 +9,33 @@ import { currentMission, objectiveProgress } from '../../src/sim/systems/mission
 import { build, flatSim, paint, rich } from './helpers';
 
 const C = startCenter(64);
+const SEASON = BALANCE.seasons.lengthTicks;
+const idx = (id: string) => MISSIONS.findIndex((m) => m.id === id);
 
-describe('intro missions', () => {
-  it('mission 1 completes after a woodcutter brings 20 wood and pays its reward', () => {
-    const sim = flatSim();
-    rich(sim);
-    expect(currentMission(sim)?.id).toBe('wood');
-    paint(sim, T.forest, C.x - 13, C.y - 2, 2, 5);
-    build(sim, 'woodcutter', C.x - 10, C.y - 1);
-    const stone = totals(sim.state).stone!;
-    sim.run(200);
-    expect(sim.state.missions.index).toBe(0);
-    sim.run(3000);
-    expect(sim.state.missions.completed).toEqual(['wood']);
-    expect(totals(sim.state).stone).toBe(stone + MISSIONS[0].reward.stone!);
-    expect(currentMission(sim)?.id).toBe('food');
+describe('campaign missions', () => {
+  it('chapters 1 and 2 have 10 missions with titles and intros', () => {
+    expect(MISSIONS.length).toBe(10);
+    expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(10);
+    for (const m of MISSIONS) {
+      expect(S.mission[m.id]?.title).toBeTruthy();
+      expect(S.chapter[m.chapter]).toBeTruthy();
+    }
   });
 
-  it('mission 2 counts food kinds, housing and people, then mission 3 starts', () => {
+  it('mission 1 completes with two hovels and 12 people and pays its reward', () => {
     const sim = flatSim();
     rich(sim);
-    sim.state.missions.index = 1;
-    const m = currentMission(sim)!;
-    expect(objectiveProgress(sim, m.objectives[1])).toEqual({ have: 1, need: 2 });
-    paint(sim, T.forest, C.x - 14, C.y + 3, 3, 3);
-    build(sim, 'hunter_lodge', C.x - 9, C.y + 4);
-    build(sim, 'hovel', C.x + 8, C.y + 2);
-    sim.state.popularity.value = 90;
-    sim.run(4000);
-    expect(sim.state.missions.completed).toEqual(['food']);
-    expect(currentMission(sim)?.id).toBe('stone');
+    sim.state.events.next = 1e9;
+    expect(currentMission(sim)?.id).toBe('c1_shelter');
+    build(sim, 'hovel', 20, 20);
+    build(sim, 'hovel', 22, 20);
+    const fire = sim.campfire()!;
+    for (let i = 0; i < 4; i++) sim.addPeasant(fire.x, fire.y + 1);
+    const wood = totals(sim.state).wood!;
+    sim.run(10);
+    expect(sim.state.missions.completed).toEqual(['c1_shelter']);
+    expect(totals(sim.state).wood).toBe(wood + MISSIONS[0].reward.wood!);
+    expect(currentMission(sim)?.id).toBe('c1_forest');
   });
 
   it('production counts only from the start of the mission', () => {
@@ -45,26 +44,55 @@ describe('intro missions', () => {
     sim.state.missions.baseline = { wood: 50 };
     expect(objectiveProgress(sim, { kind: 'produce', res: 'wood', qty: 20 })).toEqual({ have: 0, need: 20 });
   });
-});
 
-describe('mission list', () => {
-  it('has 22 missions with unique ids, titles and Czech labels for every objective', async () => {
-    const { S } = await import('../../src/config/strings.cs');
-    expect(MISSIONS.length).toBe(22);
-    expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(22);
-    for (const m of MISSIONS) expect(S.mission[m.id]?.title).toBeTruthy();
+  it('the first winter mission waits for spring of year 2', () => {
+    const sim = flatSim();
+    expect(objectiveProgress(sim, { kind: 'reachSeason', season: 0, year: 2 }).have).toBeLessThan(4);
+    sim.state.tick = SEASON * 4;
+    expect(objectiveProgress(sim, { kind: 'reachSeason', season: 0, year: 2 })).toEqual({ have: 4, need: 4 });
   });
 
-  it('reports progress for every objective kind', () => {
+  it('fallow fields and the tithe count as objectives', () => {
     const sim = flatSim();
     rich(sim);
-    sim.state.gold = 700;
-    for (const m of MISSIONS) for (const o of m.objectives) {
-      const p = objectiveProgress(sim, o);
-      expect(Number.isFinite(p.have)).toBe(true);
-      expect(p.need).toBeGreaterThan(0);
-    }
-    expect(objectiveProgress(sim, { kind: 'gold', qty: 600 }).have).toBe(700);
-    expect(objectiveProgress(sim, { kind: 'stock', res: 'wood', qty: 1 }).have).toBe(150);
+    paint(sim, T.fertile, C.x + 6, C.y + 5, 3, 3);
+    const f = build(sim, 'wheat_farm', C.x + 6, C.y + 5);
+    expect(objectiveProgress(sim, { kind: 'fallowFields', count: 1 }).have).toBe(0);
+    sim.dispatch({ type: 'setFallow', id: f, fallow: true });
+    expect(objectiveProgress(sim, { kind: 'fallowFields', count: 1 }).have).toBe(1);
+    expect(objectiveProgress(sim, { kind: 'tithePaid' }).have).toBe(0);
+    sim.state.missions.startTick = 100;
+    sim.state.dues.lastTitheTick = 50;
+    expect(objectiveProgress(sim, { kind: 'tithePaid' }).have).toBe(0);
+    sim.state.dues.lastTitheTick = 200;
+    expect(objectiveProgress(sim, { kind: 'tithePaid' }).have).toBe(1);
+  });
+
+  it('the bread mission brings the small-loaves event about and counts its decision', () => {
+    const sim = flatSim();
+    rich(sim);
+    sim.state.events.next = 1e9;
+    build(sim, 'bakery', C.x - 3, C.y + 6);
+    sim.state.missions.index = idx('c2_bread');
+    sim.state.missions.startTick = undefined;
+    sim.run(10);
+    expect(sim.state.events.active).toBe('baker_small');
+    sim.dispatch({ type: 'chooseEvent', choice: 'weigh' });
+    expect(objectiveProgress(sim, { kind: 'eventDone', id: 'baker_small' }).have).toBe(1);
+  });
+
+  it('the rainy-year mission forces the rainy summer once it is summer', () => {
+    const sim = flatSim();
+    rich(sim);
+    sim.state.events.next = 1e9;
+    paint(sim, T.fertile, C.x + 6, C.y + 5, 3, 3);
+    build(sim, 'wheat_farm', C.x + 6, C.y + 5);
+    sim.state.missions.index = idx('c2_rain');
+    sim.state.tick = SEASON * 8 - 50; // just before summer of year 3? (spring of year 3 ends at 9 seasons)
+    sim.run(10);
+    expect(sim.state.events.active).not.toBe('rainy_summer');
+    sim.state.tick = SEASON * 9 + 1; // summer of year 3
+    sim.run(10);
+    expect(sim.state.events.active).toBe('rainy_summer');
   });
 });

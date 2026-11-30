@@ -121,6 +121,16 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
+    id: 'baker_small',
+    requires: 'bakery',
+    weight: 2,
+    choices: [
+      { id: 'dunk', effects: [{ kind: 'pop', amount: 3, periods: 5 }, { kind: 'yield', res: 'bread', mult: 0.8 }] },
+      { id: 'weigh', effects: [{ kind: 'res', bag: { gold: -15 } }, { kind: 'pop', amount: 1, periods: 5 }] },
+      { id: 'ignore', effects: [{ kind: 'res', bag: { gold: 10 } }, { kind: 'pop', amount: -2, periods: 5 }] },
+    ],
+  },
+  {
     id: 'wolves',
     seasons: [3],
     requires: 'woodcutter',

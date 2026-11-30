@@ -4,7 +4,7 @@ import { BALANCE } from '../../config/balance';
 import { BUILDING_IDS, BUILDINGS, type BuildingId } from '../../config/buildings';
 import { FOOD_IDS, type ResourceBag, type ResourceId } from '../../config/resources';
 import { S } from '../../config/strings.cs';
-import { MISSIONS } from '../../config/missions';
+import { MISSIONS, type Objective } from '../../config/missions';
 import { objectiveProgress } from '../../sim/systems/missions';
 import { canChoose, eventById } from '../../sim/systems/events';
 import { calendar } from '../../sim/systems/seasons';
@@ -40,6 +40,31 @@ const signed = (n: number) => (n > 0 ? `+${num(n)}` : num(n));
 function costHtml(cost: ResourceBag): string {
   const parts = Object.entries(cost).map(([r, v]) => `<span class="cost">${img(r, 'ico sm')}${v}</span>`);
   return parts.length ? parts.join('') : `<span class="cost">${S.ui.free}</span>`;
+}
+
+function objectiveLabel(o: Objective): string {
+  switch (o.kind) {
+    case 'build': return S.objective.build(S.building[o.building], o.count);
+    case 'produce': return S.objective.produce(S.resourceGen[o.res], o.qty);
+    case 'population': return S.objective.population(o.count);
+    case 'popularity': return S.objective.popularity(o.value);
+    case 'gold': return S.objective.gold(o.qty);
+    case 'soldiers': return S.objective.soldiers(o.count);
+    case 'stock': return S.objective.stock(S.resourceGen[o.res], o.qty);
+    case 'foodStock': return S.objective.foodStock(o.qty);
+    case 'reachSeason': return S.objective.reachSeason(S.season[o.season], o.year);
+    case 'fallowFields': return S.objective.fallowFields(o.count);
+    case 'tithePaid': return S.objective.tithePaid;
+    case 'eventDone': return S.objective.eventDone(S.event[o.id]?.title ?? o.id);
+    case 'foodTypes': return S.objective.foodTypes(o.count);
+  }
+}
+
+/** "2/5" within the current chapter. */
+function chapterPos(index: number): string {
+  const ch = MISSIONS[index].chapter;
+  const inCh = MISSIONS.filter((m) => m.chapter === ch);
+  return `${inCh.indexOf(MISSIONS[index]) + 1}/${inCh.length}`;
 }
 
 function rewardText(bag: ResourceBag): string {
@@ -266,7 +291,8 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     if (ms.completed.length > missionsSeen) {
       const id = ms.completed[ms.completed.length - 1];
       const done = MISSIONS.find((x) => x.id === id)!;
-      showToast(`${S.missionDone}: ${S.mission[id].title}. ${rewardText(done.reward)}`, true);
+      const fact = S.mission[id].fact;
+      showToast(`${S.missionDone}: ${S.mission[id].title}. ${rewardText(done.reward)}${fact ? ` Věděl jsi? ${fact}` : ''}`, true);
       missionsSeen = ms.completed.length;
     }
     const m = MISSIONS[ms.index];
@@ -279,20 +305,12 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     const rows = m.objectives.map((o) => {
       const p = objectiveProgress(ctrl.sim, o);
       const ok = p.have >= p.need;
-      const label =
-        o.kind === 'build' ? S.objective.build(S.building[o.building], o.count)
-        : o.kind === 'produce' ? S.objective.produce(S.resourceGen[o.res], o.qty)
-        : o.kind === 'population' ? S.objective.population(o.count)
-        : o.kind === 'popularity' ? S.objective.popularity(o.value)
-        : o.kind === 'gold' ? S.objective.gold(o.qty)
-        : o.kind === 'soldiers' ? S.objective.soldiers(o.count)
-        : o.kind === 'stock' ? S.objective.stock(S.resourceGen[o.res], o.qty)
-        : S.objective.foodTypes(o.count);
-      const count = p.need > 1 ? `<em>${Math.min(p.have, p.need)}/${p.need}</em>` : '';
+      const label = objectiveLabel(o);
+      const count = p.need > 1 && o.kind !== 'reachSeason' ? `<em>${Math.min(p.have, p.need)}/${p.need}</em>` : '';
       return `<li class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : ''}</i><span>${label}</span>${count}</li>`;
     });
     setHTML(el.mission, `
-      <div class="mlabel">${S.missionLabel} ${ms.index + 1}/${MISSIONS.length}</div>
+      <div class="mlabel">${S.chapter[m.chapter] ?? ''} · ${S.missionLabel} ${chapterPos(ms.index)}</div>
       <div class="mtitle">${t.title}</div>
       <p>${t.intro}</p>
       <ul>${rows.join('')}</ul>

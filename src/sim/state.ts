@@ -93,6 +93,8 @@ export interface MissionState {
   completed: string[];
   /** Rewards waiting for free storage. */
   pending: ResourceBag;
+  /** Tick when the current mission started. */
+  startTick?: number;
 }
 
 /** Temporary effects from event choices. `until` is a tick. */
@@ -131,7 +133,7 @@ export interface GameState {
   /** True while people had no firewood in the last winter food period. */
   cold: boolean;
   /** Dues: whether the tithe is paid, and the church's mood from the last tithe (popularity factor). */
-  dues: { tithe: boolean; church: number };
+  dues: { tithe: boolean; church: number; lastTitheTick?: number };
   nextId: number;
   /** Counters for tests and the HUD. */
   stats: { produced: ResourceBag; arrived: number; left: number };

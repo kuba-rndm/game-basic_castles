@@ -67,9 +67,10 @@ describe('audit fixes', () => {
     const sim = flatSim();
     const sp = Object.values(sim.state.buildings).find((b) => b.type === 'stockpile')!;
     sp.store = { wood: BALANCE.storage.stockpileCapacity };
-    sim.state.missions.index = 0;
-    sim.state.buildings[sim.addBuilding('woodcutter', 5, 5).id];
-    sim.state.stats.produced.wood = 20;
+    sim.state.missions.index = 1; // c1_forest: woodcutter + 30 wood, reward 20 stone
+    sim.state.events.next = 1e9;
+    sim.addBuilding('woodcutter', 5, 5);
+    sim.state.stats.produced.wood = 30;
     sim.run(5);
     expect(sim.state.missions.pending.stone).toBe(20);
     sp.store.wood = 0;
