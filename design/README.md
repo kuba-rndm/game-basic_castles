@@ -56,3 +56,7 @@ Generátory: `explorace/tools/gen_axo.py`, `explorace/tools/gen_papir.py` (zapis
 
 - **F Papír: Dvě rodiny + akcenty** (`papir_akcenty.dc.html`): A + okr #d8a23e, B + modrozelená #3f8a9a, C obojí; vermilion #e0562b jen pro pána nebo rozhraní. Střechy o stupeň tmavší, zdi světlejší. Generátor `explorace/tools/gen_papir_akcenty.py`.
 - **G4: Pixel art snový** (`pixel_dream.dc.html`): rampy 5 až 7 odstínů posunuté v tónu, světelné pruhy, stíny mraků, mlha, záře, denní doba (ráno, poledne, noc). Obrázky z `explorace/tools/gen_pixel_dream.py`, artboard z `gen_pixel_dream_board.py`. Přidán sloupec do Srovnání.
+
+## G5 živá mapa (30. 11. 2026)
+
+- **G5: Procedurální pixel art, živá mapa** (`pixel_live.dc.html`): stromy rostlé algoritmem podle ročního období, dlouhé stíny promítnuté ze siluet, cestičky z provozu (vznikají a zarůstají), stopy ve sněhu, částice počasí, rampy v OKLCH; 4 roční období + zimní noc. Obrázky z `explorace/tools/gen_pixel_live.py`, artboard z `gen_pixel_live_board.py`. Přidán sloupec do Srovnání.
