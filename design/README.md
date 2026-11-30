@@ -51,3 +51,8 @@ Generátory: `explorace/tools/gen_axo.py`, `explorace/tools/gen_papir.py` (zapis
 
 - **F Papír: palety** (`papir_palety.dc.html`): stejná mapa F ve 4 paletách (současná, Ranní pastel, Večerní inkoust, Dvě rodiny), zrno a stíny beze změny, kontrast HUD spočítaný. Generátor `explorace/tools/gen_papir_palety.py`.
 - **G3: Pixel art atmosférický** (`pixel_atmo.dc.html`): jemný generativní pixel (32 px na dlaždici ×2), dithering, květinový šum na loukách, stíny mraků. Obrázky z `explorace/tools/gen_pixel_atmo.py` (PNG jako assety artefaktu), artboard z `gen_pixel_atmo_board.py`. Přidán sloupec do Srovnání.
+
+## Dvě rodiny + akcenty a G4 (30. 11. 2026)
+
+- **F Papír: Dvě rodiny + akcenty** (`papir_akcenty.dc.html`): A + okr #d8a23e, B + modrozelená #3f8a9a, C obojí; vermilion #e0562b jen pro pána nebo rozhraní. Střechy o stupeň tmavší, zdi světlejší. Generátor `explorace/tools/gen_papir_akcenty.py`.
+- **G4: Pixel art snový** (`pixel_dream.dc.html`): rampy 5 až 7 odstínů posunuté v tónu, světelné pruhy, stíny mraků, mlha, záře, denní doba (ráno, poledne, noc). Obrázky z `explorace/tools/gen_pixel_dream.py`, artboard z `gen_pixel_dream_board.py`. Přidán sloupec do Srovnání.
