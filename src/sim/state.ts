@@ -27,6 +27,8 @@ export interface Building {
   /** Fields only: soil fertility 0..1 (three-field rotation) and whether the field lies fallow. */
   fertility?: number;
   fallow?: boolean;
+  /** Burning: heat 0..100 (100 = burns down). */
+  fire?: number;
 }
 
 export type Task =
@@ -41,7 +43,9 @@ export type Task =
   | 'toFetch' // walking to storage to pick up input
   | 'wait' // blocked, retries after a timer
   | 'patrol' // soldier walking or standing guard
-  | 'robota'; // labour duty for the lord at the keep
+  | 'robota' // labour duty for the lord at the keep
+  | 'sick' // resting until healthy
+  | 'firefight'; // carrying water to a burning building
 
 export interface Peasant {
   id: number;
@@ -62,11 +66,15 @@ export interface Peasant {
   dir: number;
   /** On robota (labour for the lord) until this tick: walks to the keep and does no own work. */
   awayUntil?: number;
+  /** Sick until this tick: rests at the campfire, does no work. */
+  sickUntil?: number;
+  /** Fighting the fire of this building. */
+  fireAt?: number;
   /** Soldier: no job, patrols around the keep, costs upkeep, adds safety. */
   soldier?: boolean;
 }
 
-export type FactorId = 'food' | 'rations' | 'variety' | 'tax' | 'overcrowding' | 'safety' | 'cold' | 'events' | 'church';
+export type FactorId = 'food' | 'rations' | 'variety' | 'tax' | 'overcrowding' | 'safety' | 'cold' | 'events' | 'church' | 'health';
 
 export interface PopularityState {
   value: number;
@@ -112,6 +120,13 @@ export interface EventState {
   mods: Modifier[];
 }
 
+/** Things the player should hear about (fire, robbery, sickness); the HUD shows new ones as toasts. */
+export interface Notice {
+  kind: 'fire' | 'burned' | 'sick' | 'theft' | 'fireOut';
+  tick: number;
+  building?: string;
+}
+
 export interface GameState {
   version: 1;
   seed: number;
@@ -134,6 +149,11 @@ export interface GameState {
   cold: boolean;
   /** Dues: whether the tithe is paid, and the church's mood from the last tithe (popularity factor). */
   dues: { tithe: boolean; church: number; lastTitheTick?: number };
+  notices: Notice[];
+  /** Random hazards (sickness, fire, bandits) on/off; off only in sandbox tests. */
+  hazards: boolean;
+  /** Share of houses with a well nearby (0..1), updated every popularity period. */
+  water: number;
   nextId: number;
   /** Counters for tests and the HUD. */
   stats: { produced: ResourceBag; arrived: number; left: number };

@@ -3,7 +3,7 @@
 import { BALANCE } from '../../config/balance';
 import { BUILDING_IDS, BUILDINGS, type BuildingId } from '../../config/buildings';
 import { FOOD_IDS, type ResourceBag, type ResourceId } from '../../config/resources';
-import { S } from '../../config/strings.cs';
+import { eventText, S } from '../../config/strings.cs';
 import { MISSIONS, type Objective } from '../../config/missions';
 import { objectiveProgress } from '../../sim/systems/missions';
 import { canChoose, eventById } from '../../sim/systems/events';
@@ -241,6 +241,9 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       }
       if (w?.carry) rows.push(`<div class="row"><span>${S.task.toDeliver}</span><b>${img(w.carry.res, 'ico sm')}${w.carry.qty}</b></div>`);
     }
+    if (b.fire !== undefined) {
+      rows.push(`<div class="row"><span class="neg">${S.health.burning}</span><div class="bar fire"><i style="width:${Math.round(b.fire)}%"></i></div></div>`);
+    }
     if (b.type === 'wheat_farm') {
       const f = Math.round((b.fertility ?? 1) * 100);
       rows.push(`<div class="row"><span>${S.fields.fertility}</span><div class="bar"><i style="width:${f}%"></i></div><b>${f} %</b></div>`);
@@ -281,6 +284,8 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       rows.push(`<div class="row"><span>${S.ui.housing}</span><b>${sim.population()} / ${sim.housing()}</b></div>`);
       rows.push(`<div class="row"><span>${S.ui.foodLeft}</span><b>${foodSecs}</b></div>`);
       rows.push(`<p class="note">${S.ui.arrive}</p>`);
+      const sick = Object.values(s.peasants).filter((p) => p.sickUntil !== undefined).length;
+      rows.push(`<h3>${S.health.title}</h3><div class="row"><span>${S.health.water}</span><b>${Math.round(s.water * 100)} %</b></div><div class="row"><span>${S.health.sick}</span><b>${sick}</b></div>`);
       rows.push(`<h3>${S.dues.title}</h3><div class="row"><span>${S.dues.tithe}</span><div class="rations"><button data-tithe="1" class="${s.dues.tithe ? 'on' : ''}">${S.dues.pay}</button><button data-tithe="0" class="${s.dues.tithe ? '' : 'on'}">${S.dues.refuse}</button></div></div><p class="note">${S.dues.titheNote}</p>`);
     }
     setHTML(live, rows.join(''));
@@ -319,6 +324,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
 
   // Events: the card pauses the game until the player chooses; the speed before it comes back afterwards.
   let shownEvent: string | null = null;
+  let shownCount = 0;
   let speedBeforeEvent = 1;
   el.event.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button') as HTMLElement | null;
@@ -326,7 +332,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     const id = shownEvent;
     const r = ctrl.dispatch({ type: 'chooseEvent', choice: b.dataset.choice });
     if (!r.ok) return;
-    const t = S.event[id];
+    const t = eventText(id, shownCount);
     const line = t?.result[b.dataset.choice] ?? '';
     showToast(t?.fact ? `${line} Věděl jsi? ${t.fact}` : line, true);
     shownEvent = null;
@@ -338,7 +344,8 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     const active = ctrl.sim.state.events.active;
     if (!active || active === shownEvent) return;
     const def = eventById(active);
-    const t = S.event[active];
+    shownCount = ctrl.sim.state.events.history.filter((h) => h.id === active).length;
+    const t = eventText(active, shownCount);
     if (!def || !t) return;
     shownEvent = active;
     speedBeforeEvent = ctrl.speed;
@@ -354,6 +361,18 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     el.event.hidden = false;
   }
 
+  // Notices from the simulation (fire, robbery, sickness) as toasts, newest first.
+  let noticesSeen = ctrl.sim.state.notices.length ? ctrl.sim.state.notices[ctrl.sim.state.notices.length - 1].tick : -1;
+  function renderNotices(): void {
+    const fresh = ctrl.sim.state.notices.filter((n) => n.tick > noticesSeen);
+    if (!fresh.length) return;
+    noticesSeen = fresh[fresh.length - 1].tick;
+    const n = fresh[fresh.length - 1];
+    const name = n.building ? S.building[n.building as BuildingId] ?? n.building : '';
+    const text = n.kind === 'fire' ? S.notice.fire(name) : n.kind === 'fireOut' ? S.notice.fireOut(name) : n.kind === 'burned' ? S.notice.burned(name) : S.notice[n.kind];
+    showToast(text, n.kind === 'fireOut');
+  }
+
   function renderSeason(): void {
     const c = calendar(ctrl.sim.state.tick);
     setText(el.season.querySelector('b'), `${S.season[c.season]} · ${S.year} ${c.year}`);
@@ -367,6 +386,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     renderMission();
     renderSeason();
     renderEvent();
+    renderNotices();
     const t = totals(s);
     setText(el.gold.querySelector('b'), fmt(s.gold));
     setText(el.pop.querySelector('b'), `${sim.population()} / ${sim.housing()}`);

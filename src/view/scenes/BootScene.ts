@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { drawPlaceholder, fileUrl, MANIFEST, STYLE } from '../assets';
-import { procCanvases } from '../procgen/runtime';
+import { procCanvases, warmPixels } from '../procgen/runtime';
 
 /** Loads sprites listed in the manifest and generates placeholders for the rest. */
 export class BootScene extends Phaser.Scene {
@@ -36,6 +36,7 @@ export class BootScene extends Phaser.Scene {
         tex.context.drawImage(src, 0, 0);
         tex.refresh();
       }
+      warmPixels();
     }
     for (const [id, e] of Object.entries(MANIFEST.sprites)) {
       if (!this.textures.exists(id)) this.textures.addCanvas(id, drawPlaceholder(id, e));

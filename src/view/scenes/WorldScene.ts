@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { BUILDINGS } from '../../config/buildings';
 import { TERRAIN_IDS } from '../../config/terrain';
 import { MANIFEST, STYLE, terrainVariants, TILE } from '../assets';
-import { applySeason } from '../procgen/runtime';
+import { applyBlend, applySeason } from '../procgen/runtime';
 import type { Controller } from '../controller';
 import { Decor } from '../render/Decor';
 import { Ambient } from '../render/Ambient';
@@ -162,11 +162,19 @@ export class WorldScene extends Phaser.Scene {
     if (this.ctrl.speed > 0) this.ambient?.update(delta * this.ctrl.speed);
   }
 
-  /** Procedural style: on a season change redraw seasonal textures and both atlases (a few ms every 3 minutes). */
+  /**
+   * Procedural style: the season changes in 3 dithered steps over the last 15 % of a season, then fully at its start.
+   * Each step redraws the seasonal textures and the atlases (a few ms, a handful of times per 3 minutes).
+   */
   private updateSeasonArt(season: number): void {
-    if (STYLE !== 'pixel' || season === this.shownSeason) return;
-    this.shownSeason = season;
-    applySeason(this.textures, season);
+    if (STYLE !== 'pixel') return;
+    const progress = calendar(this.ctrl.sim.state.tick).progress;
+    const step = progress >= 0.95 ? 3 : progress >= 0.9 ? 2 : progress >= 0.85 ? 1 : 0;
+    const stage = season * 4 + step;
+    if (stage === this.shownSeason) return;
+    this.shownSeason = stage;
+    if (step === 0) applySeason(this.textures, season);
+    else applyBlend(this.textures, season, (season + 1) % 4, step * 0.25);
     if (this.terrainAtlas) {
       const ctx = this.terrainAtlas.context;
       ctx.imageSmoothingEnabled = false;
@@ -177,7 +185,8 @@ export class WorldScene extends Phaser.Scene {
       this.terrainAtlas.refresh();
     }
     this.decor.redrawAtlas();
-    this.ambient?.setSeason(season);
+    if (step === 0 || !this.ambient) this.ambient?.setSeason(season);
+    else this.ambient.redrawPaths();
   }
 
   private updateSeasonTint(delta: number): void {
@@ -267,6 +276,15 @@ export class WorldScene extends Phaser.Scene {
       if (!state.buildings[id]) {
         img.destroy();
         this.buildings.delete(id);
+      }
+    }
+    // Burning buildings flicker red.
+    const flick = Math.floor(this.time.now / 160) % 2 === 0;
+    for (const b of Object.values(state.buildings)) {
+      const shown = this.buildings.get(b.id);
+      if (shown) {
+        if (b.fire !== undefined) shown.setTint(flick ? 0xff7a50 : 0xffb070);
+        else if (shown.isTinted) shown.clearTint();
       }
     }
     for (const b of Object.values(state.buildings)) {

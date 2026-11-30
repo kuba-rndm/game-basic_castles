@@ -8,6 +8,7 @@ import { buildingDoorIndex } from '../grid';
 import { deposit, findDeliveryTarget, findFetchSource, inputBatch, refund, take } from '../logistics';
 import { nextInt } from '../rng';
 import { buildingMultiplier, tireField } from './seasons';
+import { updateFirefighter, updateSick } from './hazards';
 import type { Simulation } from '../sim';
 import type { Building, Peasant, Task } from '../state';
 
@@ -132,6 +133,8 @@ export function wait(p: Peasant): void {
 export function updatePeasant(sim: Simulation, p: Peasant): void {
   const s = sim.state;
   if (p.soldier && p.task !== 'leaving') return updateSoldier(sim, p);
+  if (p.task !== 'leaving' && updateSick(sim, p)) return;
+  if (p.task !== 'leaving' && updateFirefighter(sim, p, (q) => step(sim, q))) return;
   if (p.awayUntil !== undefined && p.task !== 'leaving') return updateRobota(sim, p);
   switch (p.task) {
     case 'idle':
@@ -277,8 +280,8 @@ function decide(sim: Simulation, p: Peasant): void {
   }
   const job = BUILDINGS[b.type].job!;
   const bal = jobBalance(b);
-  // Out of season (fields and orchards in winter): nothing to do, check again later.
-  if (buildingMultiplier(sim, b) <= 0) {
+  // Out of season (fields and orchards in winter) or burning: nothing to do, check again later.
+  if (buildingMultiplier(sim, b) <= 0 || b.fire !== undefined) {
     wait(p);
     return;
   }

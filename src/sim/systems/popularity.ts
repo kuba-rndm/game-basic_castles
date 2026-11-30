@@ -5,6 +5,7 @@ import { BUILDINGS } from '../../config/buildings';
 import { nextInt } from '../rng';
 import type { Simulation } from '../sim';
 import type { FactorId, Peasant } from '../state';
+import { healthFactor } from './hazards';
 import { dismissSoldier, dropCarry, walkTo, sendToCampfire } from './workers';
 
 export function computeFactors(sim: Simulation, taxLevel = effectiveTax(sim)): Record<FactorId, number> {
@@ -21,6 +22,7 @@ export function computeFactors(sim: Simulation, taxLevel = effectiveTax(sim)): R
     overcrowding: -Math.floor(Math.max(0, pop - sim.housing()) * BALANCE.popularity.overcrowdingPerPerson),
     cold: s.cold ? BALANCE.seasons.coldEffect : 0,
     church: s.dues.church,
+    health: healthFactor(sim),
     events: s.events.mods.reduce((n, m) => n + (m.kind === 'pop' && m.until > s.tick ? m.amount : 0), 0),
     safety: Math.min(BALANCE.military.safetyMax, Math.floor(sim.soldiers().length / BALANCE.military.soldiersPerSafety)),
   };

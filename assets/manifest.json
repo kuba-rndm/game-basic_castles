@@ -332,6 +332,26 @@
         1
       ]
     },
+    "well": {
+      "kind": "building",
+      "file": null,
+      "w": 64,
+      "h": 128,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "bathhouse": {
+      "kind": "building",
+      "file": null,
+      "w": 128,
+      "h": 192,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
     "peasant": {
       "kind": "unit",
       "file": "design/kronika2/sprites/peasant.svg",

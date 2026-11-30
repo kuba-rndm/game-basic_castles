@@ -21,8 +21,10 @@ export function eventEligible(sim: Simulation, e: EventDef, forced = false): boo
   if (e.requires && !Object.values(s.buildings).some((b) => b.type === e.requires)) return false;
   if (forced) return true;
   if (e.once && s.events.history.some((h) => h.id === e.id)) return false;
-  // No repeat of the last event, so the chronicle does not stutter.
+  // No repeat of the last event and a cooldown per event, so the chronicle does not stutter.
   if (s.events.history.at(-1)?.id === e.id) return false;
+  const last = s.events.history.findLast((h) => h.id === e.id);
+  if (last && s.tick - last.tick < BALANCE.events.cooldownTicks) return false;
   return true;
 }
 

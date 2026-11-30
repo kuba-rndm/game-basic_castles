@@ -44,6 +44,8 @@ export const BALANCE = {
     bakery: { wood: 10, stone: 5, gold: 10 },
     hovel: { wood: 8 },
     barracks: { wood: 30, stone: 20 },
+    well: { wood: 5, stone: 10 },
+    bathhouse: { wood: 20, stone: 20, gold: 20 },
   } satisfies Record<BuildingId, ResourceBag> as Record<BuildingId, ResourceBag>,
 
   /** Fraction of the cost returned on demolition. */
@@ -145,12 +147,57 @@ export const BALANCE = {
     robotaTicks: 900,
   },
 
+  health: {
+    /** A house has good water with a well within this many tiles. */
+    wellRadius: 10,
+    /** Chance per popularity period that sickness breaks out: base + bad-water share * badWater + per overcrowded person. */
+    base: 0.015,
+    badWater: 0.09,
+    overcrowding: 0.01,
+    /** Each bathhouse lowers that chance by this share (at most 70 %). */
+    bathhouseCut: 0.35,
+    /** People who fall ill at once, and for how long (halved with a bathhouse). */
+    sickAtOnce: [1, 3],
+    sickTicks: 1500,
+    /** Popularity: -1 per this many sick; +1 when at least 80 % of houses have good water. */
+    sickPerPoint: 2,
+    sickMax: -5,
+  },
+
+  fire: {
+    /** Chance per popularity period that a wooden building catches fire (bakery x3, summer x2, winter x0.5). */
+    chance: 0.0025,
+    /** Heat grows by this every 10 ticks; at 100 the building burns down. */
+    heatPerStep: 2,
+    /** Each firefighter at the door lowers the heat by this every 10 ticks, if a well is near. */
+    douse: 3,
+    wellRadius: 12,
+    firefighters: 4,
+    /** Above this heat, every 10 ticks the fire may jump to a wooden building within spreadTiles. */
+    spreadHeat: 50,
+    spreadChance: 0.02,
+    spreadTiles: 2,
+  },
+
+  bandits: {
+    /** Carriers farther than this from the keep, with no soldier within guardTiles, may be robbed. */
+    safeTiles: 14,
+    guardTiles: 9,
+    /** Chance per popularity period for each such carrier. */
+    chance: 0.05,
+    /** Popularity after a robbery, for a few periods. */
+    effect: -1,
+    periods: 3,
+  },
+
   events: {
     /** First event no earlier than this tick, then a roll every checkTicks. */
     firstAfterTicks: 900,
     checkTicks: 600,
     /** Chance per roll that an event fires (when none is open). */
     chance: 0.45,
+    /** The same random event does not come back sooner than this (one year). */
+    cooldownTicks: 7200,
   },
 
   popularity: {

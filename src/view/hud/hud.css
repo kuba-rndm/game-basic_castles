@@ -94,3 +94,4 @@ button.on { background: #6b4a22; border-color: var(--gold); color: #fff3d6; }
 .event .echoices button:disabled { opacity: 0.45; cursor: not-allowed; }
 .event .enote { margin-top: 10px; color: var(--ink2); font-size: 12px; }
 .toast { max-width: min(560px, calc(100% - 32px)); text-align: center; }
+.bar.fire i { background: #ff6a3d; }

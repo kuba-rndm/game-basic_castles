@@ -10,6 +10,8 @@ export function flatSim(seed = 1): Simulation {
   m.terrain.fill(T.grass);
   m.logs.fill(0);
   sim.mapChanged();
+  // Sandbox: no random sickness, fire or bandits, so economy tests stay deterministic in what they measure.
+  sim.state.hazards = false;
   return sim;
 }
 

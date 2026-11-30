@@ -12,6 +12,12 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-11-30, fáze 2 a ladění po první hře
+- **Kuba:** fázi 1 dohrál, „docela dobré“; vadí opakování událostí (pekař a mlynář pořád šidí, pán chce stejné věci) a skok mezi obdobími.
+- **Uděláno:** události mají varianty textů (pán chce sokola, portrét, med; robota na most, rybník, cestu; berně na svatbu, válku, díru v kase…) a stejná náhodná událost se vrátí nejdřív za rok. Přechod období ve 3 ditherovaných krocích v posledních 15 % období (asi 6 ms na krok, pixely se načtou na pozadí po startu).
+- **Fáze 2:** studna (voda pro chatrče do 10 dlaždic, hašení) a lázně (méně nemocí, rychlejší uzdravení); nemoc podle vody, přelidnění a lázní, nemocní leží u ohniště; požáry dřevěných budov (pekárna častěji, v létě víc), šíří se na sousedy, s blízkou studnou hasí volní lidé, jinak budova lehne popelem; lapkové okrádají nosiče daleko od tvrze bez vojáků. Vliv Zdraví a voda, oznámení v HUD. Testy 71/71, skriptem dohráno i s nebezpečími.
+- **Další krok:** úkoly kapitoly 3 (Tvrz) postavené na fázi 2.
+
 ### 2026-11-30, grafika G5 ve hře
 - **Kuba:** „G5, klidně si zjednoduš ty období… nemusíme na tom pálit moc výkonu, je to nice to have“.
 - **Uděláno:** procedurální pixel art v TypeScriptu podle designérových pravidel (OKLCH rampy, Bayer dithering, rekurzivní stromy, stavebnice budov, zapečené dlouhé stíny). Období zjednodušená: vše se vygeneruje jednou při startu (62 ms) a při změně období se jen přepíšou textury (2 ms). Cestičky z provozu a částice počasí jako levné vrstvy. Výchozí styl, Kronika 2 přes `?style=kronika2`.

@@ -351,6 +351,30 @@ function quarry(s: number): Px {
   return finish(g, s, 92);
 }
 
+function well(s: number): Px {
+  const g = new Px(32, 64);
+  for (let a = 0; a < 24; a++) {
+    const ang = (a / 24) * Math.PI * 2;
+    for (let rr = 6; rr <= 8; rr++) g.set(16 + Math.round(Math.cos(ang) * rr), 54 + Math.round(Math.sin(ang) * rr * 0.5), pick(R.stone, 0.4 + 0.4 * Math.cos(ang - 2.3), a, rr));
+  }
+  for (let x = 11; x <= 21; x++) for (let y = 52; y <= 56; y++) if (((x - 16) / 5) ** 2 + ((y - 54) / 2.5) ** 2 <= 1) g.set(x, y, s === 3 ? R.ice[2] : R.water[1]);
+  g.line(9, 54, 9, 38, () => R.wood[1], 2);
+  g.line(23, 54, 23, 38, () => R.wood[1], 2);
+  roof(g, 8, 38, 16, 7, s === 3 ? R.slate : R.red);
+  g.line(16, 38, 16, 47, () => R.wood[0]);
+  g.set(16, 48, R.stone[3]);
+  if (s === 3) snowCap(g, 1);
+  return finish(g, s, 58);
+}
+
+function bathhouse(s: number): Px {
+  const r = rng('bath');
+  return finish(withSeason(() => simple('bath', 2, 34, 18, R.wall, R.slate, (g, x, yb) => {
+    for (let k = 0; k < 2; k++) smoke(g, x + 8 + k * 16, yb - 18 - 12, r);
+    for (let xx = x + 2; xx < x + 32; xx += 3) g.set(xx, yb - 1, R.water[3]);
+  }))(s), s, 92);
+}
+
 function campfire(s: number): Px {
   const g = new Px(32, 64);
   for (let a = 0; a < 10; a++) {
@@ -527,7 +551,10 @@ function specs(): Record<string, Spec> {
     woodcutter: B(1, woodcutter),
     hunter_lodge: B(1, hunterLodge),
     campfire: B(1, campfire),
+    well: B(1, well),
+    bathhouse: B(2, bathhouse),
   };
+  out.well.entry.anchor = [0.5, 58 / 64];
   out.keep.entry.anchor = [0.5, 124 / 128];
   out.stockpile.entry.anchor = [0.5, 122 / 128];
   out.hovel.entry.anchor = [0.5, 60 / 64];

@@ -15,6 +15,7 @@ import { MISSION_CHECK_TICKS, updateMissions } from './systems/missions';
 import { updatePopularity } from './systems/popularity';
 import { chooseEvent, updateEvents } from './systems/events';
 import { updateFields, updateHeating, updateTithe } from './systems/seasons';
+import { updateBandits, updateFireIgnition, updateFires, updateHealth } from './systems/hazards';
 import { assignJobs, dismissSoldier, releaseWorker, sendToCampfire, updatePeasant, wait, walkTo } from './systems/workers';
 import { edgeTile } from './systems/popularity';
 
@@ -50,7 +51,7 @@ export class Simulation {
       rations: 2,
       popularity: {
         value: BALANCE.start.popularity,
-        factors: { food: 0, rations: 0, variety: 0, tax: 0, overcrowding: 0, safety: 0, cold: 0, events: 0, church: 0 },
+        factors: { food: 0, rations: 0, variety: 0, tax: 0, overcrowding: 0, safety: 0, cold: 0, events: 0, church: 0, health: 0 },
         trend: 0,
       },
       food: { debt: 0, eatenTypes: [], effectiveRations: 2, shortage: false },
@@ -58,6 +59,9 @@ export class Simulation {
       events: { active: null, next: BALANCE.events.firstAfterTicks, history: [], mods: [] },
       cold: false,
       dues: { tithe: true, church: 0 },
+      notices: [],
+      hazards: true,
+      water: 0,
       nextId: 1,
       stats: { produced: {}, arrived: 0, left: 0 },
     };
@@ -100,7 +104,15 @@ export class Simulation {
     }
     updateTithe(this);
     updateEvents(this);
-    if (s.tick % BALANCE.popularity.periodTicks === 0) updatePopularity(this);
+    if (s.tick % BALANCE.popularity.periodTicks === 0) {
+      if (s.hazards) {
+        updateHealth(this);
+        updateFireIgnition(this);
+        updateBandits(this);
+      }
+      updatePopularity(this);
+    }
+    if (s.tick % 10 === 0) updateFires(this);
     if (s.tick % MISSION_CHECK_TICKS === 0) updateMissions(this);
   }
 
