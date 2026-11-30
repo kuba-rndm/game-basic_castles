@@ -30,3 +30,12 @@ Kuba vybral **D: Kronika** (29. 11. 2026).
 - Pravidla: `STYLE_GUIDE.md` (paleta, tvary, světlo, písmo Fraunces + Source Sans 3, rozměry, prompt pro generátor).
 - Sprity: `kronika/sprites/<id>.svg` (5 terénů, 12 budov, sheety peasant, hunter, soldier, 8 ikon).
 - Kontrola: `kronika/preview.html` (otevřít přes Vite server, např. `http://localhost:5181/design/kronika/preview.html`).
+
+## Explorace E a F (30. 11. 2026)
+
+Kuba po hraní: Kronika 2 je slabá, chce posunout dál. Dva nové artboardy ve stejném artefaktu:
+
+- **E: Axonometrie** (`axonometrie.dc.html`): skutečná izometrie 2:1, dlaždice 128×64, budovy se dvěma stěnami. Nejvíc wow, ale chce nový renderer.
+- **F: Papírový řez** (`papir.dc.html`): vrstvy papíru se stínem, pohled 3/4 a mřížka 64 px jako teď. Doporučeno: velký skok za malou cenu, jde rovnou do enginu.
+
+Generátory: `explorace/tools/gen_axo.py`, `explorace/tools/gen_papir.py` (zapisují rovnou do `canvas/project/`).
