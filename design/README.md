@@ -46,3 +46,8 @@ Generátory: `explorace/tools/gen_axo.py`, `explorace/tools/gen_papir.py` (zapis
 - **G: Generativní pixel art** (`pixel.dc.html`): sprity skládané v kódu z pixelové stavebnice a seedů, 16 px na dlaždici ×4, pohled 3/4. Generátor `explorace/tools/gen_pixel.py`.
 - **G2: Pixel art axonometrický** (`pixel_iso.dc.html`): stavebnice E2 převedená na izometrické pixely 32×16 ×4. Generátor `explorace/tools/gen_pixel_iso.py`.
 - **Srovnání** (`srovnani.dc.html`): tabulka zásahu do enginu, výroby, odhadu práce, výkonu a rizik pro G, E, E2, F a G2 (odhad).
+
+## F palety a G3 (30. 11. 2026)
+
+- **F Papír: palety** (`papir_palety.dc.html`): stejná mapa F ve 4 paletách (současná, Ranní pastel, Večerní inkoust, Dvě rodiny), zrno a stíny beze změny, kontrast HUD spočítaný. Generátor `explorace/tools/gen_papir_palety.py`.
+- **G3: Pixel art atmosférický** (`pixel_atmo.dc.html`): jemný generativní pixel (32 px na dlaždici ×2), dithering, květinový šum na loukách, stíny mraků. Obrázky z `explorace/tools/gen_pixel_atmo.py` (PNG jako assety artefaktu), artboard z `gen_pixel_atmo_board.py`. Přidán sloupec do Srovnání.

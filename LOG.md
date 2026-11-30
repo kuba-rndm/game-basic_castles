@@ -12,6 +12,12 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-11-30, příběh a úkoly
+- **Kuba:** „nechci jen kopírovat stronghold, bavilo by mě, aby to bylo i trochu vzdělávací a trochu vtipné… skrz úkoly ukazovat situace a problémy, kterým středověká tvrz/městečko čelilo, a uzpůsobit tomu mechaniky, budovy i postavy“.
+- **Uděláno:** Claude Doc https://claude.ai/artifact/VA53U4Me8X1vd29HTWvCjW: 5 kapitol (Osada, Pole, Tvrz, Městečko, Mor), 26 úkolů, postavy, 12 změn mechanik s prioritou a odhadem, 9 budov, 5 rolí, fakta k ověření.
+- **Čeká na Kubu:** pustit do hry sezóny, události, obchod a pivo (v MVP byly mimo); schválit tón.
+- **Grafika:** Kubovi se nejvíc líbí papír v paletě Dvě rodiny, chce k ní 1 až 2 akcenty; pixel art ještě jednou, snovější (G4). Kreslí designér.
+
 ### 2026-11-30, nové grafické explorace
 - **Kuba:** po chvíli hraní je Kronika 2 „lame“; chce posunout design, „nějakou axonometrii možná, nebo něco z té knihovny stylů“, 2 rozdílné explorace do Claude Design. Kamarád navrhoval generativní pixel art.
 - **Rozhodnuto:** E Axonometrie (`smery/izometrie-pribehova.md`, izometrický renderer by byl větší zásah) a F Papírový řez (`smery/papirovy-rez.md`, jde do současného enginu). Generativní pixel art zůstává jako možný třetí směr.
