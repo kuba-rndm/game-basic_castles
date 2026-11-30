@@ -1,4 +1,4 @@
-# Log
+# Log: Hradní hra
 
 Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projects`. Interní, nesdílet. Bez cen, hesel a osobních údajů.
 
