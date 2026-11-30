@@ -57,6 +57,7 @@ function objectiveLabel(o: Objective): string {
     case 'tithePaid': return S.objective.tithePaid;
     case 'eventDone': return S.objective.eventDone(S.event[o.id]?.title ?? o.id);
     case 'foodTypes': return S.objective.foodTypes(o.count);
+    case 'firesOut': return S.objective.firesOut(o.count);
   }
 }
 

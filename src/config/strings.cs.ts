@@ -56,7 +56,7 @@ export const S = {
     mill: 'Z obilí mele mouku.',
     bakery: 'Z mouky peče chléb.',
     hovel: 'Bydlení pro 6 lidí.',
-    barracks: 'Verbuje vojáky z volných lidí. Vojáci hlídkují a zvedají pocit bezpečí, chtějí žold.',
+    barracks: 'Verbuje vojáky z volných lidí. Vojáci hlídkují kolem kasáren, chrání nosiče a snižují riziko požáru. Chtějí žold.',
     well: 'Čistá voda pro chatrče v okolí a voda na hašení požárů.',
     bathhouse: 'Lazebník a bylinkářka: méně nemocí a rychlejší uzdravení.',
   } satisfies Record<BuildingId, string>,
@@ -106,7 +106,7 @@ export const S = {
   taskAt: {
     hunter_lodge: { toResource: 'jde na lov', harvest: 'loví', work: 'porcuje úlovek' },
   } as Partial<Record<BuildingId, Partial<Record<Task, string>>>>,
-  chapter: { 1: 'Kapitola 1: Osada', 2: 'Kapitola 2: Pole' } as Record<number, string>,
+  chapter: { 1: 'Kapitola 1: Osada', 2: 'Kapitola 2: Pole', 3: 'Kapitola 3: Tvrz' } as Record<number, string>,
   mission: {
     c1_shelter: {
       title: 'Kde přespíme?',
@@ -157,6 +157,31 @@ export const S = {
       intro: 'Prší celé léto. Přežij s tím, co máš v sýpce, lovem a sadem, a dočkej podzimu.',
       fact: 'Velký hladomor 1315 až 1317 způsobily extrémně deštivé roky.',
     },
+    c3_watch: {
+      title: 'Ponocný',
+      intro: 'V noci se krade a hrozí oheň. Postav kasárna, najmi prvního strážného a dvě studny na vodu. Ponocný hlásí hodiny tak nahlas, že vstávají všichni.',
+      fact: 'Ponocní hlídali vesnice a města v noci, ohlašovali hodiny a varovali před ohněm.',
+    },
+    c3_fire: {
+      title: 'Hoří!',
+      intro: 'Dřevěné domy stojí těsně u sebe. Až někde vypukne požár, musí být poblíž studna a volné ruce. Jediný, kdo neuteče, je koza.',
+      fact: 'Požáry ničily celá dřevěná města; proto pozdější nařízení o komínech a zděných domech.',
+    },
+    c3_wolves: {
+      title: 'Vlci u lesa',
+      intro: 'Dřevorubci se bojí chodit do lesa. Vyřeš vlky a naplň sýpku zvěřinou. Dřevorubec od teď chodí do lesa jen s bubnem.',
+      fact: 'Vlci byli ve středověkých Čechách běžní a obce platily za jejich odstřel.',
+    },
+    c3_bandits: {
+      title: 'Lapkové na cestě',
+      intro: 'Nosičům daleko od tvrze mizí zboží. Lapka nechal vzkaz: „Díky za chleba, byl malý.“ Postav kasárna u cesty ke kamenolomu, vojáci hlídkují kolem nich.',
+      fact: 'Lapkové a loupežní rytíři přepadali cesty hlavně ve 14. a 15. století.',
+    },
+    c3_locusts: {
+      title: 'Kobylky',
+      intro: 'Z jihu přilétá roj. Za pár dní sežere pole. Rozhodni, jak se bránit, a měj v sýpce dost jídla, až bude po všem.',
+      fact: 'V roce 1338 zasáhl střední Evropu obrovský roj kobylek; Karel IV. ho popsal ve svém životopisu.',
+    },
   } as Record<string, { title: string; intro: string; fact?: string }>,
   objective: {
     build: (name: string, n: number) => (n > 1 ? `Postav: ${name} (${n}×)` : `Postav: ${name}`),
@@ -173,11 +198,12 @@ export const S = {
     fallowFields: (n: number) => (n === 1 ? 'Nech jedno pole ladem' : `Nech ${n} pole ladem`),
     tithePaid: 'Zaplať desátek na konci podzimu',
     eventDone: (title: string) => `Vyřeš: ${title}`,
+    firesOut: (n: number) => (n === 1 ? 'Uhas požár' : `Uhas ${n} požáry`),
   },
   rewardLabel: 'Odměna',
   missionLabel: 'Úkol',
   missionDone: 'Úkol splněn',
-  missionsAllDone: 'Kapitoly 1 a 2 máš za sebou. Kronikář si brousí brk na další.',
+  missionsAllDone: 'Kapitoly 1 až 3 máš za sebou. Kronikář si brousí brk na další.',
   season: ['Jaro', 'Léto', 'Podzim', 'Zima'],
   year: 'rok',
   eventLabel: 'Kronika',
@@ -272,6 +298,14 @@ export const S = {
         { title: 'Spálené bochníky', body: 'Pekař peče černé bochníky a tvrdí, že je to nová móda z města.', result: { dunk: 'Pekař se ve vodě ochladil i s módou.', weigh: 'Váhy ukázaly, že spálený chleba váží míň. Pekař peče znovu.', ignore: 'Celá ves jí uhlí s kůrkou.' } },
         { title: 'Pekař si zvedl ceny', body: 'Bochník stojí najednou o groš víc. Pekař říká, že kvůli drahé mouce. Mlynář říká, že kvůli pekaři.', result: { dunk: 'Pekař a mlynář se teď hádají oba mokří.', weigh: 'Cena chleba visí na tabulce u váhy. Lidi se uklidnili.', ignore: 'Chleba je drahý a pekař spokojený.' } },
       ],
+    },
+    locusts: {
+      title: 'Roj kobylek',
+      who: 'Kronikář',
+      body: 'Obloha zčernala. Roj kobylek je tak hustý, že zakrývá slunce, a sedá na pole.',
+      choices: { drive: 'Všichni na pole, plašit je klapačkami', smoke: 'Zapálit kouřové ohně kolem polí (30 dřeva)', pray: 'Zaplatit faráři procesí (20 zlata)' },
+      result: { drive: 'Lidé běhají po polích s hrnci a klapačkami. Kus úrody zachránili, zábavy bylo dost.', smoke: 'Kouř roj odehnal z většiny polí.', pray: 'Farář kobylky káravě exkomunikoval. Nefungovalo to.' },
+      fact: 'V roce 1338 zasáhl střední Evropu obrovský roj kobylek; Karel IV. ho popsal ve svém životopisu.',
     },
     wolves: {
       title: 'Vlci u lesa',

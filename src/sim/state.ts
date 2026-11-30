@@ -103,6 +103,10 @@ export interface MissionState {
   pending: ResourceBag;
   /** Tick when the current mission started. */
   startTick?: number;
+  /** stats counters when the current mission started. */
+  counters?: { firesOut: number; thefts: number };
+  /** The current mission already set its fire. */
+  fireForced?: boolean;
 }
 
 /** Temporary effects from event choices. `until` is a tick. */
@@ -156,5 +160,5 @@ export interface GameState {
   water: number;
   nextId: number;
   /** Counters for tests and the HUD. */
-  stats: { produced: ResourceBag; arrived: number; left: number };
+  stats: { produced: ResourceBag; arrived: number; left: number; firesOut?: number; thefts?: number; burned?: number };
 }

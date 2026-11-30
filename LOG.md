@@ -12,6 +12,11 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-11-30, kapitola 3: Tvrz
+- **Uděláno:** 5 úkolů: Ponocný (kasárna, strážný, 2 studny), Hoří! (cvičný požár u budovy nejblíž studně, úkol = uhasit), Vlci u lesa (vynucená událost v zimě, 20 zvěřiny), Lapkové na cestě (3 vojáci, kamenolom, 20 kamene), Kobylky (nová událost 1338 s volbou plašit, kouřit, procesí; 100 jídla v sýpce). Vojáci teď hlídkují kolem svých kasáren a každý snižuje riziko požáru o 10 % (max 50 %). Požáry zhruba o polovinu vzácnější.
+- **Ověřeno:** testy 74/74; skript dohrál kampaň 1 až 3 na mapě 1234 za zhruba 51 min. Na mapě 77 skript uvízl, protože nestavěl znovu vyhořelé budovy (chyba skriptu, ne hry).
+- **Další krok:** fáze 3 (zákony, trh, pivo, kamenné budovy) a kapitola 4.
+
 ### 2026-11-30, fáze 2 a ladění po první hře
 - **Kuba:** fázi 1 dohrál, „docela dobré“; vadí opakování událostí (pekař a mlynář pořád šidí, pán chce stejné věci) a skok mezi obdobími.
 - **Uděláno:** události mají varianty textů (pán chce sokola, portrét, med; robota na most, rybník, cestu; berně na svatbu, válku, díru v kase…) a stejná náhodná událost se vrátí nejdřív za rok. Přechod období ve 3 ditherovaných krocích v posledních 15 % období (asi 6 ms na krok, pixely se načtou na pozadí po startu).

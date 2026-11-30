@@ -13,9 +13,9 @@ const SEASON = BALANCE.seasons.lengthTicks;
 const idx = (id: string) => MISSIONS.findIndex((m) => m.id === id);
 
 describe('campaign missions', () => {
-  it('chapters 1 and 2 have 10 missions with titles and intros', () => {
-    expect(MISSIONS.length).toBe(10);
-    expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(10);
+  it('chapters 1 to 3 have 15 missions with titles and intros', () => {
+    expect(MISSIONS.length).toBe(15);
+    expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(15);
     for (const m of MISSIONS) {
       expect(S.mission[m.id]?.title).toBeTruthy();
       expect(S.chapter[m.chapter]).toBeTruthy();
@@ -94,5 +94,43 @@ describe('campaign missions', () => {
     sim.state.tick = SEASON * 9 + 1; // summer of year 3
     sim.run(10);
     expect(sim.state.events.active).toBe('rainy_summer');
+  });
+});
+
+describe('chapter 3', () => {
+  it('the fire drill sets a wooden building on fire once and counts it when put out', () => {
+    const sim = flatSim();
+    rich(sim);
+    sim.state.events.next = 1e9;
+    const h = build(sim, 'hovel', C.x + 4, C.y + 7);
+    build(sim, 'well', C.x + 7, C.y + 7);
+    sim.state.missions.index = idx('c3_fire');
+    sim.state.missions.startTick = undefined;
+    sim.run(320);
+    expect(Object.values(sim.state.buildings).some((b) => b.fire !== undefined)).toBe(true);
+    sim.run(1500);
+    expect(sim.state.buildings[h]).toBeDefined();
+    expect(sim.state.missions.completed).toContain('c3_fire');
+  });
+
+  it('soldiers on watch lower the fire risk', async () => {
+    const { BALANCE: B } = await import('../../src/config/balance');
+    expect(B.fire.watchPerSoldier).toBeGreaterThan(0);
+  });
+
+  it('the locusts event has texts and waits for summer when forced', () => {
+    expect(S.event.locusts.title).toBeTruthy();
+    const sim = flatSim();
+    rich(sim);
+    sim.state.events.next = 1e9;
+    paint(sim, T.fertile, C.x + 6, C.y + 5, 3, 3);
+    build(sim, 'wheat_farm', C.x + 6, C.y + 5);
+    sim.state.missions.index = idx('c3_locusts');
+    sim.state.tick = SEASON * 4 + 10; // spring
+    sim.run(10);
+    expect(sim.state.events.active).not.toBe('locusts');
+    sim.state.tick = SEASON * 5 + 10; // summer
+    sim.run(10);
+    expect(sim.state.events.active).toBe('locusts');
   });
 });

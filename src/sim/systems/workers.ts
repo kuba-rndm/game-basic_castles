@@ -233,10 +233,11 @@ function updateSoldier(sim: Simulation, p: Peasant): void {
   }
   if (--p.timer > 0) return;
   const s = sim.state;
-  const keep = Object.values(s.buildings).find((b) => b.type === 'keep');
+  // Soldiers patrol around their own barracks, so where you build it decides which roads are safe.
+  const home = (p.jobId !== null ? s.buildings[p.jobId] : undefined) ?? Object.values(s.buildings).find((b) => b.type === 'keep');
   const r = BALANCE.military.patrolRadius;
-  const cx = keep ? keep.x + 1 : Math.floor(p.x);
-  const cy = keep ? keep.y + 4 : Math.floor(p.y);
+  const cx = home ? home.x + 1 : Math.floor(p.x);
+  const cy = home ? home.y + 3 : Math.floor(p.y);
   for (let attempt = 0; attempt < 8; attempt++) {
     const tx = cx + nextInt(s.rng, -r, r);
     const ty = cy + nextInt(s.rng, -r, r);

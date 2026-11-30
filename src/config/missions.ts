@@ -25,7 +25,9 @@ export type Objective =
   /** The tithe was paid at the end of an autumn after the mission started. */
   | { kind: 'tithePaid' }
   /** This event was decided after the mission started. */
-  | { kind: 'eventDone'; id: string };
+  | { kind: 'eventDone'; id: string }
+  /** Fires put out since the mission started. */
+  | { kind: 'firesOut'; count: number };
 
 export interface MissionDef {
   id: string;
@@ -34,6 +36,8 @@ export interface MissionDef {
   reward: ResourceBag;
   /** Event the mission brings about as soon as it can happen (its season and conditions). */
   forceEvent?: string;
+  /** The mission sets a wooden building on fire once (a drill the player must handle). */
+  forceFire?: boolean;
 }
 
 const b = (building: BuildingId, count = 1): Objective => ({ kind: 'build', building, count });
@@ -63,4 +67,10 @@ export const MISSIONS: MissionDef[] = [
     reward: { gold: 120 },
     forceEvent: 'rainy_summer',
   },
+  // Chapter 3: Tvrz (safety and disasters)
+  { id: 'c3_watch', chapter: 3, objectives: [b('barracks'), { kind: 'soldiers', count: 1 }, b('well', 2)], reward: { stone: 30 } },
+  { id: 'c3_fire', chapter: 3, objectives: [{ kind: 'firesOut', count: 1 }], reward: { wood: 40 }, forceFire: true },
+  { id: 'c3_wolves', chapter: 3, objectives: [{ kind: 'eventDone', id: 'wolves' }, produce('meat', 20)], reward: { gold: 60 }, forceEvent: 'wolves' },
+  { id: 'c3_bandits', chapter: 3, objectives: [{ kind: 'soldiers', count: 3 }, b('quarry'), produce('stone', 20)], reward: { gold: 80 } },
+  { id: 'c3_locusts', chapter: 3, objectives: [{ kind: 'eventDone', id: 'locusts' }, { kind: 'foodStock', qty: 100 }], reward: { gold: 150 }, forceEvent: 'locusts' },
 ];

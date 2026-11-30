@@ -166,13 +166,16 @@ export const BALANCE = {
 
   fire: {
     /** Chance per popularity period that a wooden building catches fire (bakery x3, summer x2, winter x0.5). */
-    chance: 0.0025,
+    chance: 0.0012,
     /** Heat grows by this every 10 ticks; at 100 the building burns down. */
     heatPerStep: 2,
     /** Each firefighter at the door lowers the heat by this every 10 ticks, if a well is near. */
     douse: 3,
     wellRadius: 12,
     firefighters: 4,
+    /** Each soldier on watch (the night watchman's job) lowers the ignition chance by this share, at most watchMax. */
+    watchPerSoldier: 0.1,
+    watchMax: 0.5,
     /** Above this heat, every 10 ticks the fire may jump to a wooden building within spreadTiles. */
     spreadHeat: 50,
     spreadChance: 0.02,

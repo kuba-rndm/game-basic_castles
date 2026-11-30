@@ -7,6 +7,9 @@ import { refund, totals } from '../logistics';
 import type { Simulation } from '../sim';
 import { eventById, eventEligible } from './events';
 import { calendar } from './seasons';
+import { ignite } from './hazards';
+import { buildingCenter } from '../grid';
+import type { Building } from '../state';
 
 export const MISSION_CHECK_TICKS = 5;
 
@@ -43,6 +46,8 @@ export function objectiveProgress(sim: Simulation, o: Objective): { have: number
     }
     case 'fallowFields':
       return { have: Object.values(s.buildings).filter((b) => b.type === 'wheat_farm' && b.fallow).length, need: o.count };
+    case 'firesOut':
+      return { have: Math.max(0, (s.stats.firesOut ?? 0) - (s.missions.counters?.firesOut ?? 0)), need: o.count };
     case 'tithePaid':
       return { have: (s.dues.lastTitheTick ?? -1) >= (s.missions.startTick ?? 0) ? 1 : 0, need: 1 };
     case 'eventDone': {
@@ -63,10 +68,28 @@ export function updateMissions(sim: Simulation): void {
   if (s.missions.pending && Object.keys(s.missions.pending).length > 0) s.missions.pending = refund(s, s.missions.pending);
   const m = currentMission(sim);
   if (!m) return;
-  s.missions.startTick ??= s.tick;
+  if (s.missions.startTick === undefined) {
+    s.missions.startTick = s.tick;
+    s.missions.counters = { firesOut: s.stats.firesOut ?? 0, thefts: s.stats.thefts ?? 0 };
+    s.missions.fireForced = false;
+  }
+  // A fire drill: once, a while after the mission starts, a wooden building catches fire.
+  const start = s.missions.startTick ?? s.tick;
+  if (m.forceFire && !s.missions.fireForced && s.tick - start > 300) {
+    // The drill picks the wooden building closest to a well, so a prepared player can actually put it out.
+    const wells = Object.values(s.buildings).filter((b) => b.type === 'well').map(buildingCenter);
+    const near = (b: Building) => Math.min(Infinity, ...wells.map((w) => Math.hypot(buildingCenter(b).x - w.x, buildingCenter(b).y - w.y)));
+    const target = Object.values(s.buildings)
+      .filter((b) => BUILDINGS[b.type].wooden && b.fire === undefined)
+      .sort((a, b) => near(a) - near(b) || a.id - b.id)[0];
+    if (target) {
+      ignite(sim, target);
+      s.missions.fireForced = true;
+    }
+  }
   // A mission may bring its event about (e.g. the rainy summer) once the season allows it.
   if (m.forceEvent && !s.events.active) {
-    const since = s.missions.startTick;
+    const since = start;
     const happened = s.events.history.some((h) => h.id === m.forceEvent && h.tick >= since);
     const e = eventById(m.forceEvent);
     if (!happened && e && eventEligible(sim, e, true)) s.events.active = e.id;
@@ -81,5 +104,5 @@ export function updateMissions(sim: Simulation): void {
   s.missions.completed.push(m.id);
   s.missions.index++;
   s.missions.baseline = { ...s.stats.produced };
-  s.missions.startTick = s.tick;
+  s.missions.startTick = undefined; // the next mission initialises its start, counters and drills
 }

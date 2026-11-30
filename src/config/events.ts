@@ -131,6 +131,18 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
+    id: 'locusts',
+    seasons: [1],
+    requires: 'wheat_farm',
+    once: true,
+    weight: 1,
+    choices: [
+      { id: 'drive', effects: [{ kind: 'yield', res: 'wheat', mult: 0.6 }, { kind: 'pop', amount: 2, periods: 5 }] },
+      { id: 'smoke', effects: [{ kind: 'res', bag: { wood: -30 } }, { kind: 'yield', res: 'wheat', mult: 0.75 }] },
+      { id: 'pray', effects: [{ kind: 'res', bag: { gold: -20 } }, { kind: 'yield', res: 'wheat', mult: 0.4 }] },
+    ],
+  },
+  {
     id: 'wolves',
     seasons: [3],
     requires: 'woodcutter',

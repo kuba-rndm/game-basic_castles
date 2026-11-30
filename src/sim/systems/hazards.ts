@@ -90,9 +90,10 @@ export function updateFireIgnition(sim: Simulation): void {
   const F = BALANCE.fire;
   const season = calendar(s.tick).season;
   const seasonMult = season === 1 ? 2 : season === 3 ? 0.5 : 1;
+  const watch = 1 - Math.min(F.watchMax, sim.soldiers().length * F.watchPerSoldier);
   for (const b of Object.values(s.buildings)) {
     if (!BUILDINGS[b.type].wooden || b.fire !== undefined) continue;
-    const chance = F.chance * seasonMult * (b.type === 'bakery' ? 3 : 1);
+    const chance = F.chance * seasonMult * watch * (b.type === 'bakery' ? 3 : 1);
     if (nextFloat(s.rng) < chance) ignite(sim, b);
   }
 }
@@ -119,11 +120,13 @@ export function updateFires(sim: Simulation): void {
     if (b.fire <= 0) {
       b.fire = undefined;
       releaseFirefighters(sim, b.id);
+      s.stats.firesOut = (s.stats.firesOut ?? 0) + 1;
       notify(sim, { kind: 'fireOut', building: b.type });
       continue;
     }
     if (b.fire >= 100) {
       releaseFirefighters(sim, b.id);
+      s.stats.burned = (s.stats.burned ?? 0) + 1;
       notify(sim, { kind: 'burned', building: b.type });
       sim.removeBuilding(b);
       continue;
@@ -204,6 +207,7 @@ export function updateBandits(sim: Simulation): void {
     if (nextFloat(s.rng) >= B.chance) continue;
     p.carry = null;
     s.events.mods.push({ kind: 'pop', amount: B.effect, until: s.tick + B.periods * BALANCE.popularity.periodTicks });
+    s.stats.thefts = (s.stats.thefts ?? 0) + 1;
     notify(sim, { kind: 'theft' });
     if (p.jobId !== null) wait(p);
   }
