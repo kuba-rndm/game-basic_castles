@@ -12,6 +12,11 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-11-30, nové grafické explorace
+- **Kuba:** po chvíli hraní je Kronika 2 „lame“; chce posunout design, „nějakou axonometrii možná, nebo něco z té knihovny stylů“, 2 rozdílné explorace do Claude Design. Kamarád navrhoval generativní pixel art.
+- **Rozhodnuto:** E Axonometrie (`smery/izometrie-pribehova.md`, izometrický renderer by byl větší zásah) a F Papírový řez (`smery/papirovy-rez.md`, jde do současného enginu). Generativní pixel art zůstává jako možný třetí směr.
+- **Stav:** kreslí designér do Design artefaktu, nové artboardy.
+
 ### 2026-11-29 23:45, veřejné repo a Pages
 - **Kuba:** „tak já to repo dám veřejný klidně“.
 - **Uděláno:** historie prověřená (žádné klíče ani osobní údaje, commity s noreply e-mailem), repo veřejné, GitHub Pages přes Actions: https://kuba-rndm.github.io/game-basic_castles/. Artefakt s buildem zůstává jako záloha.
