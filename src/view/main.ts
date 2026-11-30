@@ -3,6 +3,7 @@ import '@fontsource-variable/source-sans-3';
 import * as Phaser from 'phaser';
 import { Simulation } from '../sim/sim';
 import { Controller } from './controller';
+import { STYLE } from './assets';
 import { mountHud } from './hud/hud';
 import { BootScene } from './scenes/BootScene';
 import { WorldScene } from './scenes/WorldScene';
@@ -17,6 +18,8 @@ const game = new Phaser.Game({
   parent: 'game',
   backgroundColor: '#1d2a1a',
   scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
+  // Crisp pixels for the procedural style (nearest-neighbour sampling, whole-pixel positions).
+  pixelArt: STYLE === 'pixel',
   scene: [BootScene, WorldScene],
 });
 game.registry.set('ctrl', ctrl);

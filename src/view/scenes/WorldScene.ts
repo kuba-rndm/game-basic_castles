@@ -1,9 +1,11 @@
 import * as Phaser from 'phaser';
 import { BUILDINGS } from '../../config/buildings';
 import { TERRAIN_IDS } from '../../config/terrain';
-import { MANIFEST, terrainVariants, TILE } from '../assets';
+import { MANIFEST, STYLE, terrainVariants, TILE } from '../assets';
+import { applySeason } from '../procgen/runtime';
 import type { Controller } from '../controller';
 import { Decor } from '../render/Decor';
+import { Ambient } from '../render/Ambient';
 import { calendar } from '../../sim/systems/seasons';
 
 const DIRS = ['s', 'w', 'e', 'n'];
@@ -25,11 +27,15 @@ export class WorldScene extends Phaser.Scene {
   private ctrl!: Controller;
   private terrainLayer!: Phaser.Tilemaps.TilemapLayer;
   private decor!: Decor;
+  private ambient: Ambient | null = null;
   private builtVersion = -1;
   private seasonTint!: Phaser.GameObjects.Rectangle;
   private tintAlpha = 0;
   /** Texture key -> tile index in the runtime terrain atlas. */
   private terrainIndex = new Map<string, number>();
+  private terrainAtlas: Phaser.Textures.CanvasTexture | null = null;
+  private terrainKeys: string[] = [];
+  private shownSeason = -1;
   private buildings = new Map<number, Phaser.GameObjects.Image>();
   private peasants = new Map<number, PeasantView>();
   private ghost!: Phaser.GameObjects.Image;
@@ -48,6 +54,7 @@ export class WorldScene extends Phaser.Scene {
 
     this.buildTerrainLayer();
     this.decor = new Decor(this, this.ctrl.sim);
+    if (STYLE === 'pixel') this.ambient = new Ambient(this, this.ctrl.sim);
 
     this.overlay = this.add.graphics().setDepth(1e6);
     // Screen-wide colour grade per season (winter cold and pale, autumn warm), above the map, below the UI overlay.
@@ -152,11 +159,33 @@ export class WorldScene extends Phaser.Scene {
     this.syncPeasants();
     this.drawOverlay();
     this.updateSeasonTint(delta);
+    if (this.ctrl.speed > 0) this.ambient?.update(delta * this.ctrl.speed);
+  }
+
+  /** Procedural style: on a season change redraw seasonal textures and both atlases (a few ms every 3 minutes). */
+  private updateSeasonArt(season: number): void {
+    if (STYLE !== 'pixel' || season === this.shownSeason) return;
+    this.shownSeason = season;
+    applySeason(this.textures, season);
+    if (this.terrainAtlas) {
+      const ctx = this.terrainAtlas.context;
+      ctx.imageSmoothingEnabled = false;
+      this.terrainKeys.forEach((k, n) => {
+        ctx.clearRect(n * TILE, 0, TILE, TILE);
+        ctx.drawImage(this.textures.get(k).getSourceImage() as CanvasImageSource, n * TILE, 0, TILE, TILE);
+      });
+      this.terrainAtlas.refresh();
+    }
+    this.decor.redrawAtlas();
+    this.ambient?.setSeason(season);
   }
 
   private updateSeasonTint(delta: number): void {
     const season = calendar(this.ctrl.sim.state.tick).season;
-    const [color, alpha] = SEASON_TINT[season];
+    this.updateSeasonArt(season);
+    const [color, tintAlpha] = SEASON_TINT[season];
+    // The procedural art already shows the season; keep only a faint grade there.
+    const alpha = STYLE === 'pixel' ? tintAlpha * 0.25 : tintAlpha;
     // Ease toward the target so season changes fade in over a few seconds.
     this.tintAlpha += (alpha - this.tintAlpha) * Math.min(1, delta / 1500);
     this.seasonTint.setFillStyle(color, this.tintAlpha);
@@ -195,7 +224,8 @@ export class WorldScene extends Phaser.Scene {
       this.terrainIndex.set(k, n);
     });
     if (this.textures.exists('terrain_atlas')) this.textures.remove('terrain_atlas');
-    this.textures.addCanvas('terrain_atlas', atlas);
+    this.terrainAtlas = this.textures.addCanvas('terrain_atlas', atlas);
+    this.terrainKeys = keys;
     const data: number[][] = [];
     for (let y = 0; y < map.h; y++) {
       const row: number[] = [];

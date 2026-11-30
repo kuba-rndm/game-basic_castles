@@ -27,6 +27,9 @@ https://kuba-rndm.github.io/game-basic_castles/ (GitHub Pages, nasazuje se sama 
 
 Výrobní budova typu `produce` s `input` si vstup nechá přivézt od výrobce, nebo si pro něj dojde do skladu. Typ `gather` chodí sbírat do terénu (dřevorubec).
 
+## Grafika
+Výchozí je procedurální pixel art (směr G5 Živá mapa): všechny textury generuje kód v `src/view/procgen/` při načtení, pro všechna 4 období (asi 60 ms), a při změně období je jen přepíše (asi 2 ms). Cestičky z provozu a částice počasí jsou v `src/view/render/Ambient.ts`. Starší SVG styl Kronika 2: přidej do adresy `?style=kronika2`.
+
 ## Jak vyměnit sprite
 Celý grafický směr najednou: `node scripts/use-sprites.mjs kronika` (vezme `design/kronika/sprites/<id>.svg`, zkontroluje rozměry, chybějící nechá jako placeholder; `none` vrátí placeholdery). Aktuálně je zapojená Kronika 2 (`kronika2`), pravidla stylu v [design/STYLE_GUIDE.md](design/STYLE_GUIDE.md), písmo Fraunces a Source Sans 3 (balíčky `@fontsource-variable/*`).
 

@@ -5,6 +5,8 @@ import manifestJson from '../../assets/manifest.json';
 import { BUILDINGS, type BuildingId } from '../config/buildings';
 import { RESOURCES, type ResourceId } from '../config/resources';
 import { TERRAIN, type TerrainId } from '../config/terrain';
+import { procCanvas } from './procgen/runtime';
+import { pixelEntries } from './procgen/sprites';
 
 export interface SpriteEntry {
   kind: 'terrain' | 'building' | 'unit' | 'icon' | 'decal';
@@ -15,7 +17,13 @@ export interface SpriteEntry {
   sheet?: { cols: number; rows: number; rowOrder: string[] };
 }
 
+/** Visual style: 'pixel' (procedural, default) or 'kronika2' (SVG sprites from the manifest). URL: ?style=kronika2 */
+export const STYLE: 'pixel' | 'kronika2' =
+  typeof location !== 'undefined' && new URLSearchParams(location.search).get('style') === 'kronika2' ? 'kronika2' : 'pixel';
+
 export const MANIFEST = manifestJson as unknown as { tileSize: number; sprites: Record<string, SpriteEntry> };
+// The procedural style generates its own textures: its sizes and anchors replace the manifest entries.
+if (STYLE === 'pixel') Object.assign(MANIFEST.sprites, pixelEntries());
 export const TILE = MANIFEST.tileSize;
 
 // Every svg/png under design/ and assets/ is bundled; the manifest picks by path.
@@ -292,6 +300,10 @@ function drawIcon(ctx: CanvasRenderingContext2D, id: ResourceId): void {
 
 /** Draws a placeholder for one manifest id into a fresh canvas. */
 export function drawPlaceholder(id: string, e: SpriteEntry): HTMLCanvasElement {
+  if (STYLE === 'pixel') {
+    const c = procCanvas(id);
+    if (c) return c;
+  }
   const cols = e.sheet?.cols ?? 1;
   const rows = e.sheet?.rows ?? 1;
   const c = document.createElement('canvas');

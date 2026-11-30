@@ -45,6 +45,18 @@ export class Decor {
     this.syncBuildings();
   }
 
+  private atlasFrames: [string, number, number, number][] = [];
+  private atlasTex: Phaser.Textures.CanvasTexture | null = null;
+
+  /** Redraws the flat-decal atlas from the current textures (after a season change). */
+  redrawAtlas(): void {
+    if (!this.atlasTex) return;
+    const ctx = this.atlasTex.context;
+    ctx.clearRect(0, 0, this.atlasTex.width, this.atlasTex.height);
+    for (const [k, fx, fw, fh] of this.atlasFrames) ctx.drawImage(this.scene.textures.get(k).getSourceImage() as CanvasImageSource, fx, 0, fw, fh);
+    this.atlasTex.refresh();
+  }
+
   /** Flat decals share one runtime atlas so a single Blitter draws them all. */
   private buildAtlas(): void {
     const flat = ids('decal_').filter((k) => !this.trees.includes(k) && !this.boulders.includes(k) && !this.bushes.includes(k));
@@ -63,6 +75,8 @@ export class Decor {
     if (this.scene.textures.exists('decal_atlas')) this.scene.textures.remove('decal_atlas');
     const tex = this.scene.textures.addCanvas('decal_atlas', canvas)!;
     for (const [k, fx, fw, fh] of frames) tex.add(k, 0, fx, 0, fw, fh);
+    this.atlasFrames = frames;
+    this.atlasTex = tex;
     this.blitter = this.scene.add.blitter(0, 0, 'decal_atlas').setDepth(-0.5);
   }
 

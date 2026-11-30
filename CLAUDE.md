@@ -13,6 +13,7 @@ General method and tone come from `kuba-claude`. This file only adds what is spe
 - All balancing numbers in `src/config/balance.ts`, all in-game text in `src/config/strings.cs.ts` (Czech). Code and comments in English.
 - Tests (`npm test`) cover the simulation, not rendering. Run them before every commit.
 - Sprites only through `assets/manifest.json`; missing files fall back to generated placeholders.
+- Visual style: default is the procedural pixel style (G5) generated in code, `src/view/procgen/` (palette, pixel toolkit, sprite generators, season swap); `?style=kronika2` switches to the SVG sprites. Living-map layers (desire paths, weather particles) in `src/view/render/Ambient.ts`.
 - `design/` holds the art: `STYLE_GUIDE.md` is binding for new assets (active direction Kronika 2, section "Kronika 2" in the guide), sprites in `design/kronika2/sprites/`, generators in `design/kronika2/tools/`. Wire changes with `node scripts/use-sprites.mjs kronika2`.
 
 ## Start and end of a session

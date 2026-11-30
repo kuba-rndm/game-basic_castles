@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
-import { drawPlaceholder, fileUrl, MANIFEST } from '../assets';
+import { drawPlaceholder, fileUrl, MANIFEST, STYLE } from '../assets';
+import { procCanvases } from '../procgen/runtime';
 
 /** Loads sprites listed in the manifest and generates placeholders for the rest. */
 export class BootScene extends Phaser.Scene {
@@ -8,6 +9,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
+    if (STYLE === 'pixel') return; // everything is generated in create()
     for (const [id, e] of Object.entries(MANIFEST.sprites)) {
       if (!e.file) continue;
       const url = fileUrl(e.file);
@@ -24,6 +26,17 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    if (STYLE === 'pixel') {
+      // Own canvas per texture (a copy of the current season), so seasons can be redrawn in place later.
+      const season = this.registry.get('season') as number | undefined ?? 0;
+      for (const [id, list] of procCanvases()) {
+        const src = list[season];
+        const tex = this.textures.createCanvas(id, src.width, src.height)!;
+        tex.context.imageSmoothingEnabled = false;
+        tex.context.drawImage(src, 0, 0);
+        tex.refresh();
+      }
+    }
     for (const [id, e] of Object.entries(MANIFEST.sprites)) {
       if (!this.textures.exists(id)) this.textures.addCanvas(id, drawPlaceholder(id, e));
       if (e.sheet) {

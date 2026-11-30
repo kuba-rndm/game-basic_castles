@@ -12,6 +12,11 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-11-30, grafika G5 ve hře
+- **Kuba:** „G5, klidně si zjednoduš ty období… nemusíme na tom pálit moc výkonu, je to nice to have“.
+- **Uděláno:** procedurální pixel art v TypeScriptu podle designérových pravidel (OKLCH rampy, Bayer dithering, rekurzivní stromy, stavebnice budov, zapečené dlouhé stíny). Období zjednodušená: vše se vygeneruje jednou při startu (62 ms) a při změně období se jen přepíšou textury (2 ms). Cestičky z provozu a částice počasí jako levné vrstvy. Výchozí styl, Kronika 2 přes `?style=kronika2`.
+- **Plyne z toho:** v zimě splývá pole, kámen a louka pod sněhem; doladit, pokud bude vadit.
+
 ### 2026-11-30, fáze 1: roční období a události
 - **Uděláno:** rok = 4 období po 3 min; pole a sad v zimě nepracují, na podzim dávají víc; v zimě se topí dřevem (bez dřeva vliv Zima -4); tónování mapy podle období. 8 událostí s volbou (koza ve studni, deštivé léto, kramář s ostatky, dopis od pána, krutá zima, úroda jablek, mlynář šidí, vlci), karta pozastaví hru, výsledek s kartičkou Věděl jsi?. Testy 56/56, nasazeno na Pages.
 - **Grafika:** Kuba: papír s vyváženými akcenty (C) i procedurální pixel art jsou dobré; poslal referenci Peter Dedene (procedurální scéna shora, dlouhé stíny, stopy). Designér dělá G5 Živá mapa (stromy rostou algoritmem a mění se s obdobím, stíny od nízkého slunce, cestičky z provozu, částice počasí).
