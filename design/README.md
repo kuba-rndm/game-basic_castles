@@ -39,3 +39,10 @@ Kuba po hraní: Kronika 2 je slabá, chce posunout dál. Dva nové artboardy ve 
 - **F: Papírový řez** (`papir.dc.html`): vrstvy papíru se stínem, pohled 3/4 a mřížka 64 px jako teď. Doporučeno: velký skok za malou cenu, jde rovnou do enginu.
 
 Generátory: `explorace/tools/gen_axo.py`, `explorace/tools/gen_papir.py` (zapisují rovnou do `canvas/project/`).
+
+## E2, G, G2 a Srovnání (30. 11. 2026)
+
+- **E2: Axonometrie jednoduchá** (`axonometrie_jednoducha.dc.html`): klidná izometrie ze stavebnice 6 tvarů, 3 tóny na materiál, dveře na jihozápadní straně. Generátor `iso/tools/gen_iso.py` (stavebnice) a `iso/tools/gen_board.py` (artboard). Jen návrh, sprity se neexportují.
+- **G: Generativní pixel art** (`pixel.dc.html`): sprity skládané v kódu z pixelové stavebnice a seedů, 16 px na dlaždici ×4, pohled 3/4. Generátor `explorace/tools/gen_pixel.py`.
+- **G2: Pixel art axonometrický** (`pixel_iso.dc.html`): stavebnice E2 převedená na izometrické pixely 32×16 ×4. Generátor `explorace/tools/gen_pixel_iso.py`.
+- **Srovnání** (`srovnani.dc.html`): tabulka zásahu do enginu, výroby, odhadu práce, výkonu a rizik pro G, E, E2, F a G2 (odhad).
