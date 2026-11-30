@@ -3,12 +3,12 @@
 Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projects`. Interní, nesdílet. Bez cen, hesel a osobních údajů.
 
 ## Stav teď
-- Děláme: MVP + audit + voják + 22 misí hotové; grafika Kronika 2 se kreslí.
-- Poslední hotové (a kde): milníky a až e + lovecká chata, `main` na GitHubu `kuba-rndm/game-basic_castles`.
-- Rozpracované a necommitnuté: `design/` (explorace, píše subagent).
-- Čeká na: Kubův výběr grafického směru v Design artefaktu https://claude.ai/artifact/Xc2jgsRc5MJBkhb5KkbSY5
-- Další krok: po výběru STYLE_GUIDE.md, SVG sprity do `design/<směr>/sprites/`, zapojit přes `assets/manifest.json`.
-- Nedělat: boj, pivo, víra, obchod, sezóny, události, hradby, ukládání, izometrie, zvuky (mimo MVP).
+- Děláme: kampaň podle dokumentu Příběh a úkoly (5 kapitol); hotové fáze 1 a 2 a kapitoly 1 až 3 (30. 11.).
+- Poslední hotové (a kde): kapitola 3 Tvrz, testy 74/74, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages).
+- Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
+- Další krok: fáze 3 (zákony, trh, pivo, kamenné budovy) a kapitola 4.
+- Nedělat: boj, izometrický renderer, ukládání, zvuky (mimo současný rozsah).
+- (Stav teď obnovil večerní správce 30. 11. podle záznamů níže.)
 
 ## Záznamy
 
