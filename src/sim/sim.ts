@@ -14,7 +14,7 @@ import { updateFood } from './systems/food';
 import { MISSION_CHECK_TICKS, updateMissions } from './systems/missions';
 import { updatePopularity } from './systems/popularity';
 import { chooseEvent, updateEvents } from './systems/events';
-import { updateHeating } from './systems/seasons';
+import { updateFields, updateHeating, updateTithe } from './systems/seasons';
 import { assignJobs, dismissSoldier, releaseWorker, sendToCampfire, updatePeasant, wait, walkTo } from './systems/workers';
 import { edgeTile } from './systems/popularity';
 
@@ -50,13 +50,14 @@ export class Simulation {
       rations: 2,
       popularity: {
         value: BALANCE.start.popularity,
-        factors: { food: 0, rations: 0, variety: 0, tax: 0, overcrowding: 0, safety: 0, cold: 0, events: 0 },
+        factors: { food: 0, rations: 0, variety: 0, tax: 0, overcrowding: 0, safety: 0, cold: 0, events: 0, church: 0 },
         trend: 0,
       },
       food: { debt: 0, eatenTypes: [], effectiveRations: 2, shortage: false },
       missions: { index: 0, baseline: {}, completed: [], pending: {} },
       events: { active: null, next: BALANCE.events.firstAfterTicks, history: [], mods: [] },
       cold: false,
+      dues: { tithe: true, church: 0 },
       nextId: 1,
       stats: { produced: {}, arrived: 0, left: 0 },
     };
@@ -95,7 +96,9 @@ export class Simulation {
     if (s.tick % BALANCE.food.periodTicks === 0) {
       updateFood(this);
       updateHeating(this);
+      updateFields(this);
     }
+    updateTithe(this);
     updateEvents(this);
     if (s.tick % BALANCE.popularity.periodTicks === 0) updatePopularity(this);
     if (s.tick % MISSION_CHECK_TICKS === 0) updateMissions(this);
@@ -147,6 +150,16 @@ export class Simulation {
         free.timer = 1;
         return { ok: true, id: free.id };
       }
+      case 'setFallow': {
+        const b = s.buildings[cmd.id];
+        if (!b || b.type !== 'wheat_farm') return { ok: false, reason: 'missing' };
+        b.fallow = cmd.fallow;
+        b.progress = 0;
+        return { ok: true };
+      }
+      case 'setTithe':
+        s.dues.tithe = cmd.pay;
+        return { ok: true };
       case 'chooseEvent':
         return chooseEvent(this, cmd.choice) ? { ok: true } : { ok: false, reason: 'cost' };
       case 'setRations':
@@ -261,6 +274,7 @@ export class Simulation {
   addBuilding(type: BuildingId, x: number, y: number): Building {
     const s = this.state;
     const b: Building = { id: s.nextId++, type, x, y, workerId: null, store: {}, progress: 0 };
+    if (type === 'wheat_farm') b.fertility = BALANCE.fields.start;
     s.buildings[b.id] = b;
     // Nobody stays inside a new building: peasants on its footprint step out to its door.
     const def = BUILDINGS[type];

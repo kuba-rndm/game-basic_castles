@@ -20,6 +20,7 @@ export function computeFactors(sim: Simulation, taxLevel = effectiveTax(sim)): R
     tax: BALANCE.tax.effect[taxIdx],
     overcrowding: -Math.floor(Math.max(0, pop - sim.housing()) * BALANCE.popularity.overcrowdingPerPerson),
     cold: s.cold ? BALANCE.seasons.coldEffect : 0,
+    church: s.dues.church,
     events: s.events.mods.reduce((n, m) => n + (m.kind === 'pop' && m.until > s.tick ? m.amount : 0), 0),
     safety: Math.min(BALANCE.military.safetyMax, Math.floor(sim.soldiers().length / BALANCE.military.soldiersPerSafety)),
   };

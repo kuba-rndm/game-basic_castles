@@ -15,7 +15,8 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 ### 2026-11-30, fáze 1: roční období a události
 - **Uděláno:** rok = 4 období po 3 min; pole a sad v zimě nepracují, na podzim dávají víc; v zimě se topí dřevem (bez dřeva vliv Zima -4); tónování mapy podle období. 8 událostí s volbou (koza ve studni, deštivé léto, kramář s ostatky, dopis od pána, krutá zima, úroda jablek, mlynář šidí, vlci), karta pozastaví hru, výsledek s kartičkou Věděl jsi?. Testy 56/56, nasazeno na Pages.
 - **Grafika:** Kuba: papír s vyváženými akcenty (C) i procedurální pixel art jsou dobré; poslal referenci Peter Dedene (procedurální scéna shora, dlouhé stíny, stopy). Designér dělá G5 Živá mapa (stromy rostou algoritmem a mění se s obdobím, stíny od nízkého slunce, cestičky z provozu, částice počasí).
-- **Další krok:** trojpolí a dávky (zbytek fáze 1), pak úkoly kapitol 1 a 2.
+- **Doplněno (30. 11.):** trojpolí (úrodnost pole klesá sklizní, úhor ji vrací, tlačítko v panelu pole) a dávky: desátek na konci podzimu (platit/neplatit v pevnosti, vliv fary +2/−3), robota každé jaro od roku 2 a královská berně každé léto jako pevné události. Testy 62/62.
+- **Další krok:** úkoly kapitol 1 a 2 podle dokumentu (nahradí současných 22 misí).
 
 ### 2026-11-30, příběh a úkoly
 - **Kuba:** „nechci jen kopírovat stronghold, bavilo by mě, aby to bylo i trochu vzdělávací a trochu vtipné… skrz úkoly ukazovat situace a problémy, kterým středověká tvrz/městečko čelilo, a uzpůsobit tomu mechaniky, budovy i postavy“.

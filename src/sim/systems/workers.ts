@@ -7,7 +7,7 @@ import { T, TERRAIN_IDS } from '../../config/terrain';
 import { buildingDoorIndex } from '../grid';
 import { deposit, findDeliveryTarget, findFetchSource, inputBatch, refund, take } from '../logistics';
 import { nextInt } from '../rng';
-import { outputMultiplier } from './seasons';
+import { buildingMultiplier, tireField } from './seasons';
 import type { Simulation } from '../sim';
 import type { Building, Peasant, Task } from '../state';
 
@@ -132,6 +132,7 @@ export function wait(p: Peasant): void {
 export function updatePeasant(sim: Simulation, p: Peasant): void {
   const s = sim.state;
   if (p.soldier && p.task !== 'leaving') return updateSoldier(sim, p);
+  if (p.awayUntil !== undefined && p.task !== 'leaving') return updateRobota(sim, p);
   switch (p.task) {
     case 'idle':
       return;
@@ -175,6 +176,49 @@ export function updatePeasant(sim: Simulation, p: Peasant): void {
     case 'toFetch':
       if (step(sim, p)) arrivedFetch(sim, p);
       return;
+  }
+}
+
+/** Picks people for robota (idle first, then workers) and sends them to the keep for BALANCE.dues.robotaTicks. */
+export function sendToRobota(sim: Simulation): void {
+  const s = sim.state;
+  const pool = Object.values(s.peasants).filter((p) => !p.soldier && p.task !== 'leaving' && p.awayUntil === undefined);
+  pool.sort((a, b) => Number(a.jobId !== null) - Number(b.jobId !== null) || a.id - b.id);
+  for (const p of pool.slice(0, BALANCE.dues.robotaPeople)) {
+    dropCarry(sim, p);
+    p.awayUntil = s.tick + BALANCE.dues.robotaTicks;
+    p.task = 'robota';
+    p.path = [];
+    p.pathPos = 0;
+  }
+}
+
+/** On robota: walk to the keep and stay; afterwards back to own work (or the campfire). */
+function updateRobota(sim: Simulation, p: Peasant): void {
+  const s = sim.state;
+  if (s.tick >= (p.awayUntil ?? 0)) {
+    p.awayUntil = undefined;
+    if (p.jobId !== null) wait(p);
+    else sendToCampfire(sim, p);
+    return;
+  }
+  if (p.pathPos < p.path.length) {
+    step(sim, p);
+    return;
+  }
+  if (p.task !== 'robota' || p.path.length === 0) {
+    const keep = Object.values(s.buildings).find((b) => b.type === 'keep');
+    p.task = 'robota';
+    if (keep) {
+      const route = sim.pf.find(sim.tileOf(p), buildingDoorIndex(s, keep));
+      if (route && route.length > 0) {
+        p.path = route;
+        p.pathPos = 0;
+        return;
+      }
+    }
+    p.path = [sim.tileOf(p)];
+    p.pathPos = 1;
   }
 }
 
@@ -234,7 +278,7 @@ function decide(sim: Simulation, p: Peasant): void {
   const job = BUILDINGS[b.type].job!;
   const bal = jobBalance(b);
   // Out of season (fields and orchards in winter): nothing to do, check again later.
-  if (outputMultiplier(sim, b.type) <= 0) {
+  if (buildingMultiplier(sim, b) <= 0) {
     wait(p);
     return;
   }
@@ -291,7 +335,8 @@ function tickWork(sim: Simulation, p: Peasant): void {
   }
   b.progress = 0;
   // Season and event modifiers scale the batch (e.g. a rich autumn harvest, a rainy summer).
-  const qty = Math.max(1, Math.round(bal.output * outputMultiplier(sim, b.type)));
+  const qty = Math.max(1, Math.round(bal.output * buildingMultiplier(sim, b)));
+  tireField(b);
   p.carry = { res: job.output, qty };
   const st = sim.state.stats.produced;
   st[job.output] = (st[job.output] ?? 0) + qty;

@@ -128,6 +128,8 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
     if (!b) return;
     if (b.dataset.rations) ctrl.dispatch({ type: 'setRations', level: Number(b.dataset.rations) });
     if (b.dataset.demolish) ctrl.dispatch({ type: 'demolish', id: Number(b.dataset.demolish) });
+    if (b.dataset.fallow) ctrl.dispatch({ type: 'setFallow', id: Number(b.dataset.fallow), fallow: b.dataset.on === '1' });
+    if (b.dataset.tithe) ctrl.dispatch({ type: 'setTithe', pay: b.dataset.tithe === '1' });
     if (b.dataset.recruit) {
       const r = ctrl.dispatch({ type: 'recruit', barracksId: Number(b.dataset.recruit) });
       if (!r.ok) ctrl.flash(r.reason);
@@ -214,6 +216,13 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       }
       if (w?.carry) rows.push(`<div class="row"><span>${S.task.toDeliver}</span><b>${img(w.carry.res, 'ico sm')}${w.carry.qty}</b></div>`);
     }
+    if (b.type === 'wheat_farm') {
+      const f = Math.round((b.fertility ?? 1) * 100);
+      rows.push(`<div class="row"><span>${S.fields.fertility}</span><div class="bar"><i style="width:${f}%"></i></div><b>${f} %</b></div>`);
+      if (b.fallow) rows.push(`<p class="note">${S.fields.fallowNote}</p>`);
+      rows.push(`<button class="recruit" data-fallow="${b.id}" data-on="${b.fallow ? 0 : 1}">${b.fallow ? S.fields.sow : S.fields.fallow}</button>`);
+      rows.push(`<p class="note">${S.fields.hint}</p>`);
+    }
     if (b.type === 'barracks') {
       const mine = Object.values(sim.state.peasants).filter((p) => p.soldier && p.jobId === b.id).length;
       rows.push(`<div class="row"><span>${S.ui.soldiers}</span><b>${mine} / ${BALANCE.military.soldiersPerBarracks}</b></div>`);
@@ -247,6 +256,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       rows.push(`<div class="row"><span>${S.ui.housing}</span><b>${sim.population()} / ${sim.housing()}</b></div>`);
       rows.push(`<div class="row"><span>${S.ui.foodLeft}</span><b>${foodSecs}</b></div>`);
       rows.push(`<p class="note">${S.ui.arrive}</p>`);
+      rows.push(`<h3>${S.dues.title}</h3><div class="row"><span>${S.dues.tithe}</span><div class="rations"><button data-tithe="1" class="${s.dues.tithe ? 'on' : ''}">${S.dues.pay}</button><button data-tithe="0" class="${s.dues.tithe ? '' : 'on'}">${S.dues.refuse}</button></div></div><p class="note">${S.dues.titheNote}</p>`);
     }
     setHTML(live, rows.join(''));
   }

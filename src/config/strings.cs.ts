@@ -62,6 +62,7 @@ export const S = {
     toFetch: 'jde pro suroviny',
     wait: 'čeká, chybí suroviny nebo cesta',
     patrol: 'hlídkuje',
+    robota: 'na robotě u pána',
   } satisfies Record<Task, string>,
   factor: {
     food: 'Nedostatek jídla',
@@ -72,6 +73,7 @@ export const S = {
     safety: 'Bezpečí (vojáci)',
     cold: 'Zima bez dřeva',
     events: 'Události',
+    church: 'Desátek a fara',
   } satisfies Record<FactorId, string>,
   /** Task text overrides per workplace. */
   taskAt: {
@@ -181,7 +183,37 @@ export const S = {
       choices: { hunt: 'Poslat na ně lovce (+6 zvěřiny)', wait: 'Počkat, až odtáhnou' },
       result: { hunt: 'Vlci zahnáni, dřevorubci se vracejí, jen opatrně.', wait: 'V lese je ticho. Dřevorubci taky, sedí doma.' },
     },
+    robota: {
+      title: 'Robota',
+      who: 'Pán (dopisem)',
+      body: 'Stavím novou stáj a potřebuji ruce. Pošli mi tři chlapy na pár týdnů.',
+      choices: { send: 'Poslat tři lidi', buyout: 'Vykoupit je (40 zlata)', refuse: 'Odmítnout (pokuta 10 zlata)' },
+      result: { send: 'Tři lidé odešli na robotu. Jejich práce stojí.', buyout: 'Pán bere zlato místo lidí. Stáj postaví jiní.', refuse: 'Pán zuří a lidé se bojí, co bude dál.' },
+      fact: 'Robota byla povinná práce poddaných pro vrchnost; časem šla často vykoupit penězi.',
+    },
+    royal_tax: {
+      title: 'Královská berně',
+      who: 'Výběrčí',
+      body: 'Jménem krále: mimořádná berně na korunovační slavnosti. Šedesát zlatých, prosím.',
+      choices: { pay: 'Zaplatit (60 zlata)', grain: 'Zaplatit zčásti obilím (20 obilí a 20 zlata)', delay: 'Vymlouvat se a odkládat' },
+      result: { pay: 'Výběrčí odjíždí spokojený. Pokladna lehčí.', grain: 'Výběrčí brblá, ale bere.', delay: 'Výběrčí slibuje, že se vrátí. Lid je nervózní.' },
+      fact: 'Berně byla královská daň, často vybíraná mimořádně, například na korunovaci nebo válku.',
+    },
   } as Record<string, { title: string; who: string; body: string; choices: Record<string, string>; result: Record<string, string>; fact?: string }>,
+  fields: {
+    fertility: 'Úrodnost',
+    fallow: 'Nechat ladem',
+    sow: 'Znovu osévat',
+    fallowNote: 'Pole leží ladem a odpočívá.',
+    hint: 'Pole se každou sklizní vyčerpá. Úhor mu vrátí sílu (trojpolní hospodářství).',
+  },
+  dues: {
+    title: 'Dávky',
+    tithe: 'Desátek faře',
+    pay: 'Platit',
+    refuse: 'Neplatit',
+    titheNote: 'Konec podzimu: fara si vezme desetinu obilí, mouky a jídla ze skladu.',
+  },
   rations: ['Žádné', 'Poloviční', 'Normální', 'Dvojité'],
   /** Index = tax level - BALANCE.tax.min. */
   tax: ['Štědré úplatky', 'Úplatky', 'Drobné úplatky', 'Bez daní', 'Nízké daně', 'Mírné daně', 'Vyšší daně', 'Vysoké daně', 'Krutá daň'],

@@ -126,6 +126,25 @@ export const BALANCE = {
     coldEffect: -4,
   },
 
+  fields: {
+    /** Fertility lost per harvested batch, gained per food period while fallow; floor and start value. */
+    lossPerBatch: 0.06,
+    regainPerPeriod: 0.04,
+    min: 0.3,
+    start: 1,
+  },
+
+  dues: {
+    /** Share of food and grain in storage the church takes at the end of each autumn. */
+    titheShare: 0.1,
+    /** Popularity for a year after paying or refusing the tithe. */
+    tithePaid: 2,
+    titheRefused: -3,
+    /** Robota: how many people go to work for the lord and for how long. */
+    robotaPeople: 3,
+    robotaTicks: 900,
+  },
+
   events: {
     /** First event no earlier than this tick, then a roll every checkTicks. */
     firstAfterTicks: 900,

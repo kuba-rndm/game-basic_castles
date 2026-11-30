@@ -24,6 +24,9 @@ export interface Building {
   store: ResourceBag;
   /** Work progress in ticks for the current batch. */
   progress: number;
+  /** Fields only: soil fertility 0..1 (three-field rotation) and whether the field lies fallow. */
+  fertility?: number;
+  fallow?: boolean;
 }
 
 export type Task =
@@ -37,7 +40,8 @@ export type Task =
   | 'toDeliver' // carrying goods to a target building
   | 'toFetch' // walking to storage to pick up input
   | 'wait' // blocked, retries after a timer
-  | 'patrol'; // soldier walking or standing guard
+  | 'patrol' // soldier walking or standing guard
+  | 'robota'; // labour duty for the lord at the keep
 
 export interface Peasant {
   id: number;
@@ -56,11 +60,13 @@ export interface Peasant {
   target: number | null;
   /** Facing for the view: 0 s, 1 w, 2 e, 3 n. */
   dir: number;
+  /** On robota (labour for the lord) until this tick: walks to the keep and does no own work. */
+  awayUntil?: number;
   /** Soldier: no job, patrols around the keep, costs upkeep, adds safety. */
   soldier?: boolean;
 }
 
-export type FactorId = 'food' | 'rations' | 'variety' | 'tax' | 'overcrowding' | 'safety' | 'cold' | 'events';
+export type FactorId = 'food' | 'rations' | 'variety' | 'tax' | 'overcrowding' | 'safety' | 'cold' | 'events' | 'church';
 
 export interface PopularityState {
   value: number;
@@ -124,6 +130,8 @@ export interface GameState {
   events: EventState;
   /** True while people had no firewood in the last winter food period. */
   cold: boolean;
+  /** Dues: whether the tithe is paid, and the church's mood from the last tithe (popularity factor). */
+  dues: { tithe: boolean; church: number };
   nextId: number;
   /** Counters for tests and the HUD. */
   stats: { produced: ResourceBag; arrived: number; left: number };

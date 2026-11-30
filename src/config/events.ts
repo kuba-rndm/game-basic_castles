@@ -12,7 +12,9 @@ export type Effect =
   /** Output multiplier for buildings producing `res`, until the end of the season. */
   | { kind: 'yield'; res: ResourceId; mult: number }
   /** Winter firewood use multiplier until the end of the season. */
-  | { kind: 'wood'; mult: number };
+  | { kind: 'wood'; mult: number }
+  /** Send people to work for the lord (they leave their own work for a while). Counts from BALANCE.dues. */
+  | { kind: 'robota' };
 
 export interface EventChoice {
   id: string;
@@ -27,11 +29,33 @@ export interface EventDef {
   requires?: BuildingId;
   /** Happens at most once per game. */
   once?: boolean;
+  /** Fires once every year in this season (not random), from the given year. */
+  scheduled?: { season: number; fromYear: number };
   weight: number;
   choices: EventChoice[];
 }
 
 export const EVENTS: EventDef[] = [
+  {
+    id: 'robota',
+    scheduled: { season: 0, fromYear: 2 },
+    weight: 0,
+    choices: [
+      { id: 'send', effects: [{ kind: 'robota' }] },
+      { id: 'buyout', effects: [{ kind: 'res', bag: { gold: -40 } }] },
+      { id: 'refuse', effects: [{ kind: 'pop', amount: -3, periods: 8 }, { kind: 'res', bag: { gold: -10 } }] },
+    ],
+  },
+  {
+    id: 'royal_tax',
+    scheduled: { season: 1, fromYear: 1 },
+    weight: 0,
+    choices: [
+      { id: 'pay', effects: [{ kind: 'res', bag: { gold: -60 } }] },
+      { id: 'grain', effects: [{ kind: 'res', bag: { wheat: -20, gold: -20 } }] },
+      { id: 'delay', effects: [{ kind: 'pop', amount: -4, periods: 8 }] },
+    ],
+  },
   {
     id: 'goat_well',
     weight: 3,
