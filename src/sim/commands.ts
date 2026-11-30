@@ -7,6 +7,7 @@ export type Command =
   | { type: 'demolish'; id: number }
   | { type: 'setTax'; level: number }
   | { type: 'setRations'; level: number }
-  | { type: 'recruit'; barracksId: number };
+  | { type: 'recruit'; barracksId: number }
+  | { type: 'chooseEvent'; choice: string };
 
 export type CommandResult = { ok: true; id?: number } | { ok: false; reason: string };

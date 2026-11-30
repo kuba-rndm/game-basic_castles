@@ -7,6 +7,7 @@ import { T, TERRAIN_IDS } from '../../config/terrain';
 import { buildingDoorIndex } from '../grid';
 import { deposit, findDeliveryTarget, findFetchSource, inputBatch, refund, take } from '../logistics';
 import { nextInt } from '../rng';
+import { outputMultiplier } from './seasons';
 import type { Simulation } from '../sim';
 import type { Building, Peasant, Task } from '../state';
 
@@ -232,6 +233,11 @@ function decide(sim: Simulation, p: Peasant): void {
   }
   const job = BUILDINGS[b.type].job!;
   const bal = jobBalance(b);
+  // Out of season (fields and orchards in winter): nothing to do, check again later.
+  if (outputMultiplier(sim, b.type) <= 0) {
+    wait(p);
+    return;
+  }
   if (job.kind === 'gather') {
     const tree = findTree(sim, b, bal.radius ?? 8, job.terrain, job.depletes);
     if (tree < 0 || !walkTo(sim, p, tree, 'toResource', tree)) wait(p);
@@ -284,9 +290,11 @@ function tickWork(sim: Simulation, p: Peasant): void {
     if (take(b, job.input, inputBatch(b)) < inputBatch(b)) return decide(sim, p);
   }
   b.progress = 0;
-  p.carry = { res: job.output, qty: bal.output };
+  // Season and event modifiers scale the batch (e.g. a rich autumn harvest, a rainy summer).
+  const qty = Math.max(1, Math.round(bal.output * outputMultiplier(sim, b.type)));
+  p.carry = { res: job.output, qty };
   const st = sim.state.stats.produced;
-  st[job.output] = (st[job.output] ?? 0) + bal.output;
+  st[job.output] = (st[job.output] ?? 0) + qty;
   startDelivery(sim, p);
 }
 

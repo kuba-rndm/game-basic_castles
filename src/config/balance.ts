@@ -111,6 +111,29 @@ export const BALANCE = {
     standTicks: 40,
   },
 
+  seasons: {
+    /** One season lasts this many ticks (3 minutes); a year has 4 seasons: spring, summer, autumn, winter. */
+    lengthTicks: 1800,
+    /** Output multiplier per building and season [spring, summer, autumn, winter]; missing = 1. 0 = no work. */
+    output: {
+      wheat_farm: [0.6, 1, 1.4, 0],
+      orchard: [0.3, 1, 1.5, 0],
+      hunter_lodge: [1, 1, 1, 0.6],
+    } as Partial<Record<BuildingId, number[]>>,
+    /** Winter heating: wood per house (keep and each hovel) every food period. */
+    woodPerHouse: 1,
+    /** Popularity while people freeze (no wood in winter). */
+    coldEffect: -4,
+  },
+
+  events: {
+    /** First event no earlier than this tick, then a roll every checkTicks. */
+    firstAfterTicks: 900,
+    checkTicks: 600,
+    /** Chance per roll that an event fires (when none is open). */
+    chance: 0.45,
+  },
+
   popularity: {
     /** Popularity, taxes and migration are evaluated every this many ticks. */
     periodTicks: 100,

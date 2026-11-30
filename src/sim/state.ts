@@ -60,7 +60,7 @@ export interface Peasant {
   soldier?: boolean;
 }
 
-export type FactorId = 'food' | 'rations' | 'variety' | 'tax' | 'overcrowding' | 'safety';
+export type FactorId = 'food' | 'rations' | 'variety' | 'tax' | 'overcrowding' | 'safety' | 'cold' | 'events';
 
 export interface PopularityState {
   value: number;
@@ -89,6 +89,21 @@ export interface MissionState {
   pending: ResourceBag;
 }
 
+/** Temporary effects from event choices. `until` is a tick. */
+export type Modifier =
+  | { kind: 'pop'; amount: number; until: number }
+  | { kind: 'yield'; res: ResourceId; mult: number; until: number }
+  | { kind: 'wood'; mult: number; until: number };
+
+export interface EventState {
+  /** Id of the event waiting for the player's choice, or null. */
+  active: string | null;
+  /** Tick of the next roll. */
+  next: number;
+  history: { id: string; choice: string; tick: number }[];
+  mods: Modifier[];
+}
+
 export interface GameState {
   version: 1;
   seed: number;
@@ -106,6 +121,9 @@ export interface GameState {
   popularity: PopularityState;
   food: FoodState;
   missions: MissionState;
+  events: EventState;
+  /** True while people had no firewood in the last winter food period. */
+  cold: boolean;
   nextId: number;
   /** Counters for tests and the HUD. */
   stats: { produced: ResourceBag; arrived: number; left: number };

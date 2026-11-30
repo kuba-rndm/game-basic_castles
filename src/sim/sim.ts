@@ -13,6 +13,8 @@ import type { Building, GameState, Peasant } from './state';
 import { updateFood } from './systems/food';
 import { MISSION_CHECK_TICKS, updateMissions } from './systems/missions';
 import { updatePopularity } from './systems/popularity';
+import { chooseEvent, updateEvents } from './systems/events';
+import { updateHeating } from './systems/seasons';
 import { assignJobs, dismissSoldier, releaseWorker, sendToCampfire, updatePeasant, wait, walkTo } from './systems/workers';
 import { edgeTile } from './systems/popularity';
 
@@ -48,11 +50,13 @@ export class Simulation {
       rations: 2,
       popularity: {
         value: BALANCE.start.popularity,
-        factors: { food: 0, rations: 0, variety: 0, tax: 0, overcrowding: 0, safety: 0 },
+        factors: { food: 0, rations: 0, variety: 0, tax: 0, overcrowding: 0, safety: 0, cold: 0, events: 0 },
         trend: 0,
       },
       food: { debt: 0, eatenTypes: [], effectiveRations: 2, shortage: false },
       missions: { index: 0, baseline: {}, completed: [], pending: {} },
+      events: { active: null, next: BALANCE.events.firstAfterTicks, history: [], mods: [] },
+      cold: false,
       nextId: 1,
       stats: { produced: {}, arrived: 0, left: 0 },
     };
@@ -88,7 +92,11 @@ export class Simulation {
     s.tick++;
     assignJobs(this);
     for (const p of Object.values(s.peasants)) updatePeasant(this, p);
-    if (s.tick % BALANCE.food.periodTicks === 0) updateFood(this);
+    if (s.tick % BALANCE.food.periodTicks === 0) {
+      updateFood(this);
+      updateHeating(this);
+    }
+    updateEvents(this);
     if (s.tick % BALANCE.popularity.periodTicks === 0) updatePopularity(this);
     if (s.tick % MISSION_CHECK_TICKS === 0) updateMissions(this);
   }
@@ -139,6 +147,8 @@ export class Simulation {
         free.timer = 1;
         return { ok: true, id: free.id };
       }
+      case 'chooseEvent':
+        return chooseEvent(this, cmd.choice) ? { ok: true } : { ok: false, reason: 'cost' };
       case 'setRations':
         s.rations = Math.max(0, Math.min(3, Math.round(cmd.level)));
         return { ok: true };
