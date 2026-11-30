@@ -4,8 +4,11 @@ import { TERRAIN_IDS } from '../../config/terrain';
 import { MANIFEST, terrainVariants, TILE } from '../assets';
 import type { Controller } from '../controller';
 import { Decor } from '../render/Decor';
+import { calendar } from '../../sim/systems/seasons';
 
 const DIRS = ['s', 'w', 'e', 'n'];
+/** Colour grade per season: spring, summer, autumn, winter. */
+const SEASON_TINT: [number, number][] = [[0xffffff, 0], [0xfff1c0, 0.05], [0xff9a3c, 0.09], [0xdcebff, 0.24]];
 /** Unit sprite per workplace type. */
 const UNIT_FOR_JOB: Record<string, string> = { hunter_lodge: 'hunter', barracks: 'soldier' };
 const ZOOM_MIN = 0.3;
@@ -23,6 +26,8 @@ export class WorldScene extends Phaser.Scene {
   private terrainLayer!: Phaser.Tilemaps.TilemapLayer;
   private decor!: Decor;
   private builtVersion = -1;
+  private seasonTint!: Phaser.GameObjects.Rectangle;
+  private tintAlpha = 0;
   /** Texture key -> tile index in the runtime terrain atlas. */
   private terrainIndex = new Map<string, number>();
   private buildings = new Map<number, Phaser.GameObjects.Image>();
@@ -45,6 +50,9 @@ export class WorldScene extends Phaser.Scene {
     this.decor = new Decor(this, this.ctrl.sim);
 
     this.overlay = this.add.graphics().setDepth(1e6);
+    // Screen-wide colour grade per season (winter cold and pale, autumn warm), above the map, below the UI overlay.
+    this.seasonTint = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0xffffff, 0).setOrigin(0, 0).setScrollFactor(0).setDepth(9e5);
+    this.scale.on('resize', (size: Phaser.Structs.Size) => this.seasonTint.setSize(size.width, size.height));
     this.ghost = this.add.image(0, 0, 'hovel').setAlpha(0.65).setVisible(false).setDepth(1e6 + 1);
 
     const cam = this.cameras.main;
@@ -143,6 +151,15 @@ export class WorldScene extends Phaser.Scene {
     this.syncBuildings();
     this.syncPeasants();
     this.drawOverlay();
+    this.updateSeasonTint(delta);
+  }
+
+  private updateSeasonTint(delta: number): void {
+    const season = calendar(this.ctrl.sim.state.tick).season;
+    const [color, alpha] = SEASON_TINT[season];
+    // Ease toward the target so season changes fade in over a few seconds.
+    this.tintAlpha += (alpha - this.tintAlpha) * Math.min(1, delta / 1500);
+    this.seasonTint.setFillStyle(color, this.tintAlpha);
   }
 
   /** Tile under the pointer, recomputed each frame so keyboard panning never leaves it stale. */

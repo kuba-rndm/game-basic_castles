@@ -6,6 +6,8 @@ import { FOOD_IDS, type ResourceBag, type ResourceId } from '../../config/resour
 import { S } from '../../config/strings.cs';
 import { MISSIONS } from '../../config/missions';
 import { objectiveProgress } from '../../sim/systems/missions';
+import { canChoose, eventById } from '../../sim/systems/events';
+import { calendar } from '../../sim/systems/seasons';
 import { capacityOf, canAfford, inputBufferMax, storedTotal, totals } from '../../sim/logistics';
 import type { FactorId } from '../../sim/state';
 import { drawPlaceholder, fileUrl, MANIFEST } from '../assets';
@@ -53,11 +55,13 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       <div class="stat" data-k="pop"></div>
       <div class="stat pop" data-k="popularity"></div>
       <div class="res" data-k="res"></div>
+      <div class="season" data-k="season"><b></b><i><span></span></i></div>
       <div class="speed" data-k="speed"></div>
     </div>
     <div class="mission" data-k="mission"></div>
     <div class="panel" data-k="panel" hidden></div>
     <div class="toast" data-k="toast" hidden></div>
+    <div class="event" data-k="event" hidden></div>
     <div class="bottom">
       <div class="builds" data-k="builds"></div>
       <div class="hint">${S.ui.hint} · ${S.ui.seed} ${seed}</div>
@@ -66,6 +70,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
   const el = {
     gold: q('gold'), pop: q('pop'), popularity: q('popularity'), res: q('res'), speed: q('speed'),
     panel: q('panel'), toast: q('toast'), builds: q('builds'), mission: q('mission'),
+    season: q('season'), event: q('event'),
   };
 
   // Top bar: structure built once, render() only swaps text so icons never reload or flicker.
@@ -149,7 +154,7 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       el.toast.hidden = true;
       ctrl.lastMessage = '';
       lastMsg = '';
-    }, ok ? 3500 : 1800);
+    }, ok ? Math.max(3500, text.length * 55) : 1800);
   };
   ctrl.on(() => {
     if (ctrl.lastMessage && ctrl.lastMessage !== lastMsg) {
@@ -284,10 +289,56 @@ export function mountHud(root: HTMLElement, ctrl: Controller, seed: number): voi
       <div class="mreward">${rewardText(m.reward)}</div>`);
   }
 
+  // Events: the card pauses the game until the player chooses; the speed before it comes back afterwards.
+  let shownEvent: string | null = null;
+  let speedBeforeEvent = 1;
+  el.event.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button') as HTMLElement | null;
+    if (!b?.dataset.choice || !shownEvent) return;
+    const id = shownEvent;
+    const r = ctrl.dispatch({ type: 'chooseEvent', choice: b.dataset.choice });
+    if (!r.ok) return;
+    const t = S.event[id];
+    const line = t?.result[b.dataset.choice] ?? '';
+    showToast(t?.fact ? `${line} Věděl jsi? ${t.fact}` : line, true);
+    shownEvent = null;
+    el.event.hidden = true;
+    ctrl.setSpeed(speedBeforeEvent || 1);
+  });
+
+  function renderEvent(): void {
+    const active = ctrl.sim.state.events.active;
+    if (!active || active === shownEvent) return;
+    const def = eventById(active);
+    const t = S.event[active];
+    if (!def || !t) return;
+    shownEvent = active;
+    speedBeforeEvent = ctrl.speed;
+    ctrl.setSpeed(0);
+    el.event.innerHTML = `
+      <div class="elabel">${S.eventLabel} · ${t.who}</div>
+      <h2>${t.title}</h2>
+      <p>${t.body}</p>
+      <div class="echoices">${def.choices
+        .map((c) => `<button data-choice="${c.id}" ${canChoose(ctrl.sim, c) ? '' : 'disabled'}>${t.choices[c.id]}</button>`)
+        .join('')}</div>
+      <div class="enote">${S.eventPaused}</div>`;
+    el.event.hidden = false;
+  }
+
+  function renderSeason(): void {
+    const c = calendar(ctrl.sim.state.tick);
+    setText(el.season.querySelector('b'), `${S.season[c.season]} · ${S.year} ${c.year}`);
+    (el.season.querySelector('span') as HTMLElement).style.width = `${Math.round(c.progress * 100)}%`;
+    el.season.dataset.s = String(c.season);
+  }
+
   function render(): void {
     const sim = ctrl.sim;
     const s = sim.state;
     renderMission();
+    renderSeason();
+    renderEvent();
     const t = totals(s);
     setText(el.gold.querySelector('b'), fmt(s.gold));
     setText(el.pop.querySelector('b'), `${sim.population()} / ${sim.housing()}`);

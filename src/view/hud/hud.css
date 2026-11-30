@@ -79,3 +79,18 @@ button.on { background: #6b4a22; border-color: var(--gold); color: #fff3d6; }
 .mission .close { position: absolute; right: 8px; top: 8px; padding: 2px 8px; }
 .toast.ok { background: #2c4a1e; border-color: var(--pos); }
 .recruit { margin-top: 10px; width: 100%; display: flex; gap: 6px; justify-content: center; align-items: center; }
+
+.season { display: flex; flex-direction: column; gap: 3px; min-width: 110px; margin-left: 12px; white-space: nowrap; }
+.season b { font-family: var(--head); font-weight: 700; font-size: 15px; }
+.season i { display: block; height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
+.season i span { display: block; height: 100%; background: var(--gold); }
+.season[data-s="3"] i span { background: #b9d4e6; }
+.event { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100% - 32px)); background: var(--bg); border: 1px solid var(--accent); border-radius: 12px; padding: 18px 20px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); }
+.event .elabel { color: var(--ink2); font-size: 13px; }
+.event h2 { font-family: var(--head); margin: 4px 0 8px; font-size: 24px; }
+.event p { margin: 0 0 14px; line-height: 1.4; }
+.event .echoices { display: flex; flex-direction: column; gap: 8px; }
+.event .echoices button { text-align: left; padding: 8px 12px; }
+.event .echoices button:disabled { opacity: 0.45; cursor: not-allowed; }
+.event .enote { margin-top: 10px; color: var(--ink2); font-size: 12px; }
+.toast { max-width: min(560px, calc(100% - 32px)); text-align: center; }
