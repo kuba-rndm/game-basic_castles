@@ -279,6 +279,12 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
           for (let i = 1; i < steps; i++) ctx.fillRect(Math.round(px + ((goal.x * TS - px) * i) / steps), Math.round(py + ((goal.y * TS - py) * i) / steps), 1, 1);
         }
       }
+      if (x.aura) {
+        ctx.strokeStyle = `rgba(255, 211, 107, ${(0.25 + 0.15 * Math.sin(s.tick / 5)).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(px) + 0.5, Math.round(py) + 2.5, 4 * TS - 8, 2 * TS, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       drawSquad(ctx, x, px, py, x.side === sc.player, moving, s.tick);
       // Strength bar above the squad.
       const w = 14;

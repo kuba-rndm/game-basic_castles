@@ -51,6 +51,8 @@ export interface Squad {
   homeY: number;
   /** Extra missile range (tiles). */
   rangeAdd: number;
+  /** Leader whose presence steadies nearby squads. */
+  aura: boolean;
 }
 
 export interface Fx {
@@ -137,7 +139,7 @@ function addSquad(s: BattleState, q: SquadSpec): void {
     s.squads[id2] = {
       id: id2, side: q.side, kind: q.kind, name: q.name, x: q.x + 0.5, y: q.y + 0.5, hp: men * st.hp, maxHp: men * st.hp,
       morale: q.morale ?? 100, order: { t: 'hold' }, path: [], pathGoal: -1, pathVersion: -1, cd: 0, busy: 0, routed: false,
-      calm: 999, homeX: q.x + 0.5, homeY: q.y + 0.5, rangeAdd: q.range ?? 0,
+      calm: 999, homeX: q.x + 0.5, homeY: q.y + 0.5, rangeAdd: q.range ?? 0, aura: !!q.aura,
     };
   }
 }
@@ -295,6 +297,16 @@ function runEvents(s: BattleState, sc: BattleScenario): void {
     s.eventsDone.push(i);
     s.notes.push(i);
     if (e.kind === 'spawn') for (const q of e.squads) addSquad(s, q);
+    if (e.kind === 'morale')
+      for (const q of alive(s, e.side)) {
+        q.morale = Math.max(0, Math.min(130, q.morale + e.amount));
+        if (q.morale >= BATTLE.routAt + 10) q.routed = false;
+        else if (q.morale < BATTLE.routAt) q.routed = true;
+      }
+    if (e.kind === 'tiles') {
+      for (const [x, y, ch] of e.set) s.tiles[idx(s, x, y)] = CHAR[ch];
+      s.mapVersion++;
+    }
     if (e.kind === 'fire') {
       for (let k = 0; k < 9; k++) s.fires.push({ x: e.x - 2 + (k % 3) * 2, y: e.y - 2 + Math.floor(k / 3) * 2, until: s.tick + 900 });
       for (const q of alive(s, 'def'))
@@ -311,6 +323,10 @@ function actSquad(s: BattleState, q: Squad): void {
   q.calm++;
   if (q.cd > 0) q.cd--;
   if (q.calm > 30 && !q.routed) q.morale = Math.min(130, q.morale + BATTLE.moraleRegen);
+  if (!q.aura && s.tick % 5 === 0 && Object.values(s.squads).some((l) => l.aura && l.side === q.side && dist(l, q) < 4)) {
+    q.morale = Math.min(130, q.morale + BATTLE.auraRegen * 5);
+    if (q.routed && q.morale > BATTLE.routAt + 15) q.routed = false;
+  }
   if (q.routed) return flee(s, q);
   const st = U[q.kind];
   const o = q.order;
@@ -335,7 +351,7 @@ function actSquad(s: BattleState, q: Squad): void {
     if (o.t === 'move') return void moveTo(s, q, tileIndexAt(s, o.x, o.y));
     if (o.t !== 'siege' || s.tiles[o.tile] !== Tile.Gate) return;
     const c = tileCenter(s, o.tile);
-    if (dist(q, c) > 1.5) return void moveTo(s, q, o.tile, 1);
+    if (dist(q, c) > 1.65) return void moveTo(s, q, o.tile, 1);
     hitWall(s, o.tile, st.siege * men(q));
     if (s.tick % 8 === 0) s.fx.push({ k: 'hit', x0: c.x, y0: c.y, x1: c.x, y1: c.y, t: s.tick });
     q.calm = 0;
@@ -349,7 +365,7 @@ function actSquad(s: BattleState, q: Squad): void {
       return;
     }
     const c = tileCenter(s, o.tile);
-    if (dist(q, c) > 1.5) return void moveTo(s, q, o.tile, 1);
+    if (dist(q, c) > 1.65) return void moveTo(s, q, o.tile, 1);
     q.busy++;
     if (q.busy >= BATTLE.ladderTicks) {
       s.ladders.push(o.tile);
@@ -389,8 +405,22 @@ function actSquad(s: BattleState, q: Squad): void {
     const c = tileCenter(s, o.tile);
     const inside = insideMask(s);
     // Walk to the inner side of the gate, then lift the bar.
-    if (dist(q, c) > 1.5 || !inside[tileIndexAt(s, q.x, q.y)]) {
-      const spot = nearestInside(s, c, inside, 'atk');
+    if (dist(q, c) > 1.65 || !inside[tileIndexAt(s, q.x, q.y)]) {
+      // The gate's neighbour on our side: inside the walls and reachable (two-ring castles have two inner sides).
+      let spot = -1;
+      let best = Infinity;
+      const gx = o.tile % s.w;
+      const gy = Math.floor(o.tile / s.w);
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = gx + dx;
+          const ny = gy + dy;
+          if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= s.w || ny >= s.h) continue;
+          const ni = idx(s, nx, ny);
+          if (!inside[ni] || !passable(s, 'atk', ni)) continue;
+          const p = findPath(s, 'atk', tileIndexAt(s, q.x, q.y), ni);
+          if (p && p.length < best) { best = p.length; spot = ni; }
+        }
       if (spot < 0 || !moveTo(s, q, spot)) q.order = { t: 'hold' };
       return;
     }
@@ -574,7 +604,13 @@ function moveTo(s: BattleState, q: Squad, goal: number, within = 0): boolean {
     }
   }
   if (q.pathGoal !== target || q.pathVersion !== s.mapVersion) {
-    const p = findPath(s, q.side, tileIndexAt(s, q.x, q.y), target);
+    const from = tileIndexAt(s, q.x, q.y);
+    let p = findPath(s, q.side, from, target);
+    if (!p) {
+      // Unreachable for now (a gate in the way): get as close as the walls allow.
+      const near = closestReachable(s, q.side, from, gc);
+      if (near >= 0 && near !== from) p = findPath(s, q.side, from, near);
+    }
     q.pathGoal = target;
     q.pathVersion = s.mapVersion;
     q.path = p ?? [];
@@ -598,6 +634,32 @@ function moveTo(s: BattleState, q: Squad, goal: number, within = 0): boolean {
     q.y += ((next.y - q.y) / d) * sp;
   }
   return true;
+}
+
+/** Reachable tile (flood fill over passable tiles) closest to point p. */
+function closestReachable(s: BattleState, side: Side, from: number, p: { x: number; y: number }): number {
+  const seen = new Uint8Array(s.w * s.h);
+  const queue = [from];
+  seen[from] = 1;
+  let best = from;
+  let bd = dist(tileCenter(s, from), p);
+  while (queue.length) {
+    const i = queue.shift()!;
+    const d = dist(tileCenter(s, i), p);
+    if (d < bd - 1e-6) { bd = d; best = i; }
+    const x = i % s.w;
+    const y = Math.floor(i / s.w);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= s.w || ny >= s.h) continue;
+      const ni = ny * s.w + nx;
+      if (seen[ni] || !passable(s, side, ni)) continue;
+      seen[ni] = 1;
+      queue.push(ni);
+    }
+  }
+  return best;
 }
 
 function flee(s: BattleState, q: Squad): void {
@@ -740,8 +802,8 @@ function attackAi(s: BattleState, sc: BattleScenario, mine: Squad[]): void {
     if (!storm) continue;
     const near = nearestEnemy(s, q, BATTLE.engageRadius + 1, true);
     if (near) q.order = { t: 'attack', id: near.id };
-    else if (o.t === 'move' && o.x === s.flag.x && o.y === s.flag.y && q.pathGoal >= 0 && q.path.length) continue;
-    else if (findPath(s, 'atk', tileIndexAt(s, q.x, q.y), flagTile)) q.order = { t: 'move', x: s.flag.x, y: s.flag.y };
+    else if (o.t === 'move' && o.x === s.flag.x && o.y === s.flag.y && q.path.length) continue;
+    else if (breached(s) || findPath(s, 'atk', tileIndexAt(s, q.x, q.y), flagTile)) q.order = { t: 'move', x: s.flag.x, y: s.flag.y };
     else q.order = { t: 'hold' };
   }
 }

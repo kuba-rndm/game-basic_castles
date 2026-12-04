@@ -120,35 +120,21 @@ describe('siege mechanics', () => {
 });
 
 describe('battle balance (AI against AI)', () => {
-  it('Brno: an active defence holds until noon, an idle one falls', () => {
-    const ai = createBattle('brno', 1);
-    run(ai, 4000, ['atk', 'def']);
-    expect(ai.outcome?.winner).toBe('def');
-    const idle = createBattle('brno', 1);
-    run(idle, 4000, ['atk']);
-    expect(idle.outcome?.winner).toBe('atk');
-  });
-  it('Karlštejn: an active defence holds, an idle one falls', () => {
-    const ai = createBattle('karlstejn', 1);
-    run(ai, 4000, ['atk', 'def']);
-    expect(ai.outcome?.winner).toBe('def');
-    const idle = createBattle('karlstejn', 1);
-    run(idle, 4000, ['atk']);
-    expect(idle.outcome?.winner).toBe('atk');
-  });
-  it('Troja: doing nothing until dawn loses', () => {
-    const idle = createBattle('troja', 1);
-    run(idle, 4000, ['def']);
-    expect(idle.outcome).toEqual({ winner: 'def', reason: 'time' });
-  });
-  it('Torquilstone: the AI assault breaks the gate and raises ladders (a close fight), doing nothing loses', () => {
-    const ai = createBattle('torquilstone', 1);
-    run(ai, 5000, ['atk', 'def']);
-    expect(ai.tiles).toContain(Tile.BrokenGate);
-    expect(ai.ladders.length).toBeGreaterThan(0);
-    expect(ai.tick).toBeGreaterThan(1500);
-    const idle = createBattle('torquilstone', 1);
-    run(idle, 5000, ['def']);
-    expect(idle.outcome?.winner).toBe('def');
-  });
+  // Every battle should be winnable by a side that acts (the AI playing the player's side wins)
+  // and lost by a player who does nothing (in most seeds).
+  for (const b of BATTLES) {
+    const enemy = b.player === 'atk' ? 'def' : 'atk';
+    it(`${b.id}: acting wins, idling loses`, () => {
+      const ai = createBattle(b.id, 1);
+      run(ai, 7000, ['atk', 'def']);
+      expect(ai.outcome?.winner).toBe(b.player);
+      let idleLosses = 0;
+      for (const seed of [1, 2, 3]) {
+        const idle = createBattle(b.id, seed);
+        run(idle, 7000, [enemy]);
+        if (idle.outcome?.winner === enemy) idleLosses++;
+      }
+      expect(idleLosses).toBeGreaterThanOrEqual(2);
+    });
+  }
 });

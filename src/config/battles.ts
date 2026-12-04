@@ -20,6 +20,8 @@ export interface SquadSpec {
   range?: number;
   /** Attackers who start inside the walls (they do not count when telling inside from outside). */
   inside?: boolean;
+  /** Leader: friendly squads within 4 tiles keep their nerve (regain morale even in combat). */
+  aura?: boolean;
 }
 
 export type BattleEvent =
@@ -28,7 +30,11 @@ export type BattleEvent =
   /** Message only (shown as a toast). */
   | { kind: 'note'; tick: number }
   /** Reinforcements arrive. */
-  | { kind: 'spawn'; tick: number; squads: SquadSpec[] };
+  | { kind: 'spawn'; tick: number; squads: SquadSpec[] }
+  /** Morale of a whole side jumps (news, a leader falls or returns). */
+  | { kind: 'morale'; tick: number; side: Side; amount: number }
+  /** Map pieces change (a beam laid over a broken bridge): [x, y, map char]. */
+  | { kind: 'tiles'; tick: number; set: [number, number, string][] };
 
 export interface BattleScenario {
   id: string;
@@ -86,11 +92,11 @@ export const BATTLES: BattleScenario[] = [
       { side: 'def', kind: 'infantry', name: 'garrison2', x: 14, y: 13, men: 24 },
       { side: 'def', kind: 'militia', name: 'burghers', x: 12, y: 9 },
       { side: 'def', kind: 'militia', name: 'students', x: 22, y: 9, men: 24 },
+      { side: 'def', kind: 'infantry', name: 'souches', x: 17, y: 12, men: 12, morale: 130, aura: true },
       { side: 'atk', kind: 'cannon', name: 'guns', x: 9, y: 0 },
       { side: 'atk', kind: 'cannon', name: 'guns2', x: 25, y: 0 },
       { side: 'atk', kind: 'gunners', name: 'swedeShot', x: 18, y: 2 },
       { side: 'atk', kind: 'infantry', name: 'swedeFoot', x: 13, y: 1, men: 40 },
-      { side: 'atk', kind: 'infantry', name: 'swedeFoot3', x: 8, y: 3, men: 36 },
       { side: 'atk', kind: 'infantry', name: 'swedeFoot2', x: 21, y: 1, men: 40 },
       { side: 'atk', kind: 'ladders', name: 'swedeLadders', x: 5, y: 2 },
       { side: 'atk', kind: 'ladders', name: 'swedeLadders2', x: 29, y: 2 },
@@ -286,6 +292,61 @@ export const BATTLES: BattleScenario[] = [
       { side: 'def', kind: 'militia', name: 'citizens', x: 24, y: 10, men: 24 },
     ],
     events: [{ kind: 'note', tick: 1 }],
+  },
+  {
+    id: 'orleans',
+    player: 'atk',
+    timeLimit: 4200,
+    stormAfter: 0,
+    map: [
+      '~~~~~~~~~~~~~~~~~===~~~~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~~~~~===~~~~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~~~~~===~~~~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~~~~~===~~~~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~~~~~===~~~~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~O####G####O~~~~~~~~~~~~',
+      ',,,,,,,,,,,,,#+HH++++++#,,,,,,,,,,,,',
+      '..T..........#++++F++++#........T...',
+      '...T.........#+++++++++#.......T....',
+      '.............O####G####O............',
+      '............#+++++++++++#...........',
+      '............#+++++++++++#...........',
+      '............#+++++++++++#...........',
+      '............O#####G#####O...........',
+      '..........,,......=......,..........',
+      '....HHHH..........=.......,.HHHH....',
+      '....HHHH......,...=.........HHHH....',
+      '....HHHH..........=..,..............',
+      '.........T........=.................',
+      '.T................=.......T.......T.',
+      '..................=.................',
+    ],
+    squads: [
+      { side: 'atk', kind: 'knights', name: 'joan', x: 18, y: 19, men: 8, morale: 130, aura: true },
+      { side: 'atk', kind: 'infantry', name: 'lahire', x: 14, y: 18, men: 36 },
+      { side: 'atk', kind: 'infantry', name: 'dunois', x: 22, y: 18, men: 36 },
+      { side: 'atk', kind: 'archers', name: 'crossbows', x: 10, y: 17 },
+      { side: 'atk', kind: 'ladders', name: 'ladders', x: 9, y: 15 },
+      { side: 'atk', kind: 'ladders', name: 'ladders2', x: 27, y: 15 },
+      { side: 'atk', kind: 'cannon', name: 'cannon', x: 18, y: 21 },
+      { side: 'def', kind: 'archers', name: 'longbows', x: 15, y: 14, range: 1 },
+      { side: 'def', kind: 'archers', name: 'longbows2', x: 21, y: 14, range: 1 },
+      { side: 'def', kind: 'infantry', name: 'glasdale', x: 18, y: 12 },
+      { side: 'def', kind: 'gunners', name: 'gunners', x: 13, y: 10, men: 16 },
+      { side: 'def', kind: 'infantry', name: 'garrison', x: 20, y: 8, men: 24 },
+      { side: 'def', kind: 'archers', name: 'longbows3', x: 16, y: 6, men: 16, range: 1 },
+    ],
+    events: [
+      { kind: 'morale', tick: 900, side: 'atk', amount: -20 },
+      { kind: 'morale', tick: 1300, side: 'atk', amount: 45 },
+      { kind: 'tiles', tick: 1500, set: [[17, 2, '='], [18, 2, '='], [19, 2, '=']] },
+      { kind: 'spawn', tick: 1500, squads: [
+        { side: 'atk', kind: 'militia', name: 'citizens', x: 18, y: 0, men: 30, inside: true },
+        { side: 'atk', kind: 'infantry', name: 'cityKnights', x: 17, y: 1, men: 20, inside: true },
+      ] },
+      { kind: 'fire', tick: 2200, x: 18, y: 7, radius: 3, morale: 30, damage: 0.2 },
+    ],
   },
 ];
 

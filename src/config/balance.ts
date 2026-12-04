@@ -264,8 +264,10 @@ export const BATTLE = {
   /** Defenders on a wall hit squads at its foot (stones, boiling water) with this share of their melee. */
   wallDrop: 0.6,
   /** Morale lost per 1 % of the squad's max strength lost; regained per tick out of combat. */
-  moralePerPercent: 1.1,
+  moralePerPercent: 0.8,
   moraleRegen: 0.04,
+  /** Extra morale per tick near a leader (aura), even in combat; enough to rally a fleeing squad. */
+  auraRegen: 0.12,
   /** Morale at which a squad breaks and runs. */
   routAt: 22,
   /** Routed squads take this much more damage. */
