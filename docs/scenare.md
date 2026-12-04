@@ -33,7 +33,7 @@ Zadání Kuba 4. 12. 2026: vedle kampaně rychlé samostatné módy, každý s j
 - **Hradby:** obránci chodí po ochozu a dostávají menší zásahy; útočník projde jen bránou (rozbitou beranidlem), průlomem (prak, dělo) nebo po žebřících. Lučištníci na věži dostřelí dál.
 - **Ovládání:** ťuknout na oddíl (nebo jeho kartu dole), pak na zem (jdi) nebo na nepřítele (útoč). Druhou stranu řídí jednoduché AI podle scénáře (beranidlo k bráně, žebříky k hradbě, střelci do dostřelu).
 - **Reálný čas, nebo tahy:** stejná simulace. V tahovém režimu běží každé kolo 4 sekundy a pak se hra zastaví na rozkazy (tzv. we-go). Přepínač nahoře; na mobilu výchozí tahy.
-- **Zvláštnosti:** tajná cesta na hradbě (jen útočníci), otevření brány zevnitř (oddíl uvnitř hradeb, ťuknout na bránu), noční útok (obránci spí do poplachu), posily a požár jako události.
+- **Zvláštnosti:** tajná cesta na hradbě (jen útočníci), otevření brány zevnitř (oddíl uvnitř hradeb, ťuknout na bránu), noční útok (obránci spí do poplachu), posily, požár, skok morálky a změna mapy jako události; vůdce s aurou (Johanka, de Souches) drží blízké oddíly v boji.
 - **Vítězství:** útočník obsadí nádvoří (vlajku) nebo rozpráší obránce; obránce vydrží do konce limitu nebo rozpráší útočníky. Některé scénáře mají zvláštnost (tajná cesta, požár).
 - **Simulace:** `src/sim/battle/`, 10 Hz, seedovaná, stav JSON, bez Phaseru, testy. Vykreslení canvasem v G5 pixel stylu (procedurální, žádné soubory).
 
@@ -45,7 +45,7 @@ Fakta a zdroje: [scenare-fakta.md](scenare-fakta.md). Počty jsou v rozsazích, 
 | `karlstejn` | Karlštejn 1422 | brání | historická | husité ostřelují hrad praky a děly; házení mrtvol jen jako pověst | hra |
 | `brno` | Brno 1645 | brání | historická | Švédové proti malé posádce a měšťanům, děla, zkrácený limit | hra |
 | `gaillard` | Château Gaillard 1204 | útočí | historická | podle tradice latrínovým žlabem, podle jiného podání oknem kaple; zevnitř otevřou bránu (tmavý otvor na vnitřní hradbě) | hra |
-| `orleans` | Orléans 1429, Les Tourelles | útočí | historická | dobytí předmostní pevnosti | plán |
+| `orleans` | Orléans 1429, Les Tourelles | útočí | historická | bulvár a pevnost na mostě; Johanka jako vůdkyně (aura morálky), zranění a návrat, posily přes most, hořící člun | hra |
 | `torquilstone` | Torquilstone | útočí | kniha (Ivanhoe, W. Scott 1819, volné dílo) | lapkové a Černý rytíř proti hradu, uvnitř požár | hra |
 | `troja` | Trója | útočí | mýtus (Odyssea, Aeneis) | noc, Trójané spí; Odysseus z koně otevře bránu zevnitř | hra |
 
