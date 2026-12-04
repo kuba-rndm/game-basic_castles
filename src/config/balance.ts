@@ -214,3 +214,77 @@ export const BALANCE = {
     overcrowdingPerPerson: 0.5,
   },
 } as const;
+
+/** Crisis scenarios (decrees only, one turn = one week). Scenario-specific numbers live in config/crisis.ts. */
+export const CRISIS = {
+  /** Most decrees in force at once (the council cannot enforce more). */
+  slots: 3,
+  /** Weekly tax and trade income per 1000 inhabitants (gold). */
+  incomePer1000: 4.5,
+  /** Grain carts eaten per 1000 inhabitants per week at full rations. */
+  eatPer1000: 1,
+  /** Share of the shortfall that dies of hunger in a week with no food at all. */
+  starveDeathRate: 0.03,
+  /** Order lost in a week with no food at all (scaled by the shortfall). */
+  starveOrder: 14,
+  /** Order lost per 1 % of the population that died this week (fear). */
+  fearPerPercentDead: 3.5,
+  /** Order lost per week when the treasury cannot pay the decrees' upkeep. */
+  unpaidOrder: 6,
+  /** Order drifts toward this value by `orderDrift` of the gap each week. */
+  orderRest: 50,
+  orderDrift: 0.08,
+  /** Plague: weekly infections per sick person in a fully susceptible town, then deaths and recoveries per sick. */
+  plague: { beta: 1.7, death: 0.3, recover: 0.22, fleeAtSickShare: 0.01, fleeRate: 0.012 },
+  /** Frost: fuel (cords) per 1000 people per week per degree below +5 °C; cold deaths when short. */
+  frost: { fuelPerDegree: 0.09, coldDeathRate: 0.006, coldSickOrder: 4, freezeBelow: -8, frozenMillShare: 0.55 },
+  /** Survivor share (of the starting population) for 3, 2 and 1 star. */
+  stars: [0.9, 0.8, 0.65],
+} as const;
+
+/** Battle mode (squads, 10 Hz). Per-kind stats; damage is per man per tick. */
+export const BATTLE = {
+  /** Ticks per turn in turn-based mode (4 s). */
+  turnTicks: 40,
+  /** Seconds of uncontested presence near the flag needed to take it (in ticks). */
+  captureTicks: 100,
+  /** A defender closer than this to the flag (tiles) blocks the capture. */
+  captureRadius: 3,
+  /** Melee reach between squad centres (tiles). */
+  meleeRange: 1.4,
+  /** Idle melee squads charge enemies this close (tiles). */
+  engageRadius: 3,
+  /** Range bonus on walls and towers (tiles). */
+  wallRange: 1,
+  towerRange: 2,
+  /** Damage taken by a squad on a wall or tower from missiles and from below. */
+  wallCover: 0.4,
+  /** Damage taken by a squad in trees from missiles. */
+  treeCover: 0.7,
+  /** Defenders on a wall hit squads at its foot (stones, boiling water) with this share of their melee. */
+  wallDrop: 0.6,
+  /** Morale lost per 1 % of the squad's max strength lost; regained per tick out of combat. */
+  moralePerPercent: 1.1,
+  moraleRegen: 0.04,
+  /** Morale at which a squad breaks and runs. */
+  routAt: 22,
+  /** Routed squads take this much more damage. */
+  routedTaken: 1.6,
+  /** Placing a ladder takes this many ticks. */
+  ladderTicks: 30,
+  /** Movement cost multipliers. */
+  speed: { rough: 0.6, road: 1.15, ladder: 0.35, rubble: 0.6, trees: 0.6 },
+  /** Hit points of wall pieces. */
+  hp: { wall: 420, tower: 650, gate: 520 },
+  units: {
+    infantry: { men: 30, hp: 10, melee: 0.05, ranged: 0, range: 0, speed: 0.085, siege: 0, reload: 1, missileTaken: 1 },
+    militia: { men: 30, hp: 7, melee: 0.032, ranged: 0, range: 0, speed: 0.08, siege: 0, reload: 1, missileTaken: 1 },
+    knights: { men: 12, hp: 24, melee: 0.11, ranged: 0, range: 0, speed: 0.13, siege: 0, reload: 1, missileTaken: 0.6 },
+    archers: { men: 24, hp: 7, melee: 0.02, ranged: 0.02, range: 7, speed: 0.09, siege: 0, reload: 1, missileTaken: 1 },
+    gunners: { men: 24, hp: 8, melee: 0.025, ranged: 0.075, range: 6, speed: 0.08, siege: 0, reload: 4, missileTaken: 1 },
+    ladders: { men: 24, hp: 9, melee: 0.045, ranged: 0, range: 0, speed: 0.075, siege: 0, reload: 1, missileTaken: 1 },
+    ram: { men: 12, hp: 14, melee: 0, ranged: 0, range: 0, speed: 0.045, siege: 0.16, reload: 1, missileTaken: 0.2 },
+    catapult: { men: 8, hp: 10, melee: 0, ranged: 0, range: 14, speed: 0.03, siege: 70, reload: 90, missileTaken: 1 },
+    cannon: { men: 8, hp: 10, melee: 0, ranged: 0, range: 16, speed: 0.03, siege: 90, reload: 110, missileTaken: 1 },
+  },
+} as const;

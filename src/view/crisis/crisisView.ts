@@ -1,0 +1,231 @@
+// Crisis mode screen (HTML): city panorama, the mayor's weekly letter, petitions and the decree board.
+// Reads CrisisState and sends commands through dispatchCrisis; no game logic here.
+
+import { CRISIS } from '../../config/balance';
+import { crisisById } from '../../config/crisis';
+import { SC } from '../../config/scenarios.cs';
+import { canEnact, choiceAllowed, createCrisis, dispatchCrisis, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
+import { drawPanorama } from '../procgen/panorama';
+
+const fmt = (n: number) => Math.round(n).toLocaleString('cs-CZ');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
+  const sc = crisisById(id)!;
+  const T = SC.crises[id];
+  const C = SC.crisis;
+  let s: CrisisState = createCrisis(id, seed);
+  let lastResult = '';
+  let flash = '';
+  (window as unknown as { crisis: unknown }).crisis = { get state() { return s; } };
+
+  document.body.classList.add('sc-page');
+  root.innerHTML = `
+    <div class="sc-crisis">
+      <header class="sc-top">
+        <a class="sc-btn" href="?">${SC.menu.menu}</a>
+        <div class="sc-ttl"><b>${T.name}</b><span>${T.place}</span></div>
+        <div class="sc-week" data-k="week"></div>
+      </header>
+      <div class="sc-cgrid">
+        <section class="sc-city">
+          <div class="sc-pano"><canvas data-k="pano"></canvas><canvas class="sc-snow" data-k="snow"></canvas></div>
+          <div class="sc-stats" data-k="stats"></div>
+          <div class="sc-chart" data-k="chart"></div>
+        </section>
+        <section class="sc-mid">
+          <div class="sc-petition" data-k="petition" hidden></div>
+          <article class="sc-letter" data-k="letter"></article>
+        </section>
+        <section class="sc-decrees">
+          <div class="sc-dhead"><h3>${C.decreesTitle}</h3><span data-k="slots"></span></div>
+          <div class="sc-dlist" data-k="decrees"></div>
+          <div class="sc-flash" data-k="flash"></div>
+          <button class="sc-next" data-k="next">${C.nextWeek}</button>
+        </section>
+      </div>
+      <div class="sc-modal" data-k="modal" hidden></div>
+    </div>`;
+  const q = (k: string) => root.querySelector(`[data-k="${k}"]`) as HTMLElement;
+  const pano = q('pano') as HTMLCanvasElement;
+
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b) return;
+    flash = '';
+    if (b.dataset.enact) {
+      const r = dispatchCrisis(s, { type: 'enact', id: b.dataset.enact });
+      if (!r.ok) flash = C.why[r.reason] ?? '';
+    } else if (b.dataset.repeal) dispatchCrisis(s, { type: 'repeal', id: b.dataset.repeal });
+    else if (b.dataset.choice) {
+      const pid = s.pending!;
+      if (dispatchCrisis(s, { type: 'answer', choice: b.dataset.choice }).ok) lastResult = T.petitions[pid].results[b.dataset.choice];
+    } else if (b.dataset.k === 'next') {
+      const r = dispatchCrisis(s, { type: 'endWeek' });
+      if (!r.ok) flash = r.reason === 'pending' ? C.answerFirst : '';
+      else lastResult = '';
+    } else if (b.dataset.again) {
+      s = createCrisis(id, seed + 1 + s.week);
+      lastResult = '';
+    }
+    render();
+  });
+
+  function statTile(label: string, value: string, delta = '', cls = ''): string {
+    return `<div class="sc-stat ${cls}"><span>${label}</span><b>${value}</b>${delta ? `<em>${delta}</em>` : ''}</div>`;
+  }
+
+  function renderStats(prev: WeekLog | undefined): string {
+    const k = s.pop / 1000;
+    const foodWeeks = s.food / Math.max(0.01, k * CRISIS.eatPer1000);
+    const d = (now: number, before: number | undefined, invert = false) => {
+      if (before === undefined) return '';
+      const diff = Math.round(now - before);
+      if (!diff) return '';
+      const good = invert ? diff < 0 : diff > 0;
+      return `<i class="${good ? 'pos' : 'neg'}">${diff > 0 ? '+' : ''}${fmt(diff)}</i>`;
+    };
+    const tiles = [
+      statTile(C.stats.pop, fmt(s.pop), d(s.pop, prev && s.history.length > 1 ? s.history[s.history.length - 2].pop : sc.start.pop)),
+      sc.plague ? statTile(C.stats.sick, fmt(s.sick), '', s.sick > s.pop * 0.03 ? 'warn' : '') : '',
+      sc.frost ? statTile(C.stats.temp, `${prev?.temp ?? sc.frost.temp[0]} °C`, '', 'cold') : '',
+      statTile(C.stats.dead, fmt(s.dead), prev?.died ? `<i class="neg">+${fmt(prev.died)}</i>` : ''),
+      statTile(C.stats.food, `${fmt(s.food)} ${C.units.food}`, C.foodWeeks(foodWeeks), foodWeeks < 3 ? 'warn' : ''),
+      sc.frost ? statTile(C.stats.fuel, `${fmt(s.fuel)} ${C.units.fuel}`, '', s.fuel < 10 ? 'warn' : '') : '',
+      statTile(C.stats.gold, `${fmt(s.gold)} ${C.units.gold}`, upkeepOf(s) ? `−${upkeepOf(s)}/týd.` : ''),
+    ];
+    const ord = Math.round(s.order);
+    tiles.push(`<div class="sc-stat sc-order ${ord < 25 ? 'warn' : ''}"><span>${C.stats.order}</span><b>${ord}</b><div class="sc-bar"><i style="width:${ord}%"></i></div></div>`);
+    return tiles.join('');
+  }
+
+  function renderLetter(prev: WeekLog | undefined): string {
+    if (!prev) return `<h3>${T.name}</h3><p class="sc-intro">${T.intro}</p><p class="sc-sign">${esc(T.mayor)}</p>`;
+    const R = C.report;
+    const lines: string[] = [];
+    if (prev.temp !== undefined) lines.push(R.temp(prev.temp));
+    if (sc.plague) lines.push(prev.sick < 1 ? R.sickNone : prev.sick < s.pop * 0.02 ? R.sickFew(prev.sick) : R.sickMany(prev.sick));
+    lines.push(prev.died ? R.died(prev.died) : R.noneDied);
+    if (prev.fled) lines.push(R.fled(prev.fled));
+    if (prev.milled < 0.95) lines.push(R.mills);
+    if (prev.hunger > 0.02) lines.push(R.hunger);
+    else if (s.food < (s.pop / 1000) * 3) lines.push(R.foodLow);
+    if (prev.cold > 0.05) lines.push(R.cold);
+    if (prev.unpaid) lines.push(R.unpaid);
+    const mood = s.order >= 50 ? R.calm : s.order >= 25 ? R.uneasy : R.angry;
+    lines.push(mood[s.week % mood.length]);
+    return `<div class="sc-lhead">${C.reportTitle} · ${C.week(s.week, sc.weeks)}</div>
+      <p>${C.letterOpen}</p>${lines.map((l) => `<p>${l}</p>`).join('')}
+      <p class="sc-sign">${R.sign(esc(T.mayor))}</p>`;
+  }
+
+  function renderPetition(): string {
+    const p = sc.petitions.find((x) => x.id === s.pending)!;
+    const t = T.petitions[p.id];
+    const btns = p.choices
+      .map((c) => `<button data-choice="${c.id}" ${choiceAllowed(s, c) ? '' : 'disabled'}>${t.choices[c.id]}</button>`)
+      .join('');
+    return `<div class="sc-plabel">${C.petition} · ${t.who}</div><h3>${t.title}</h3><p>${t.body}</p><div class="sc-choices">${btns}</div>`;
+  }
+
+  function renderDecrees(): string {
+    return sc.decrees
+      .map((d) => {
+        const on = s.decrees.includes(d.id);
+        const t = T.decrees[d.id];
+        const r = canEnact(s, d.id);
+        const price = [d.cost ? C.cost(d.cost) : '', d.upkeep ? C.upkeep(d.upkeep) : ''].filter(Boolean).join(' · ') || C.free;
+        const btn = on
+          ? `<button data-repeal="${d.id}">${C.repeal}</button>`
+          : `<button data-enact="${d.id}" class="${r.ok ? '' : 'dim'}">${C.enact}</button>`;
+        return `<div class="sc-decree ${on ? 'on' : ''}"><div><b>${t.name}</b>${on ? `<span class="sc-tag">${C.inForce}</span>` : ''}<p>${t.desc}</p><small>${price}</small></div>${btn}</div>`;
+      })
+      .join('');
+  }
+
+  function renderChart(): string {
+    if (s.history.length < 2) return '';
+    const W = 300;
+    const H = 60;
+    const n = sc.weeks;
+    const pts = (vals: number[]) => vals.map((v, i) => `${((i / n) * W).toFixed(1)},${(H - v * H).toFixed(1)}`).join(' ');
+    const pop = [1, ...s.history.map((h) => h.pop / sc.start.pop)];
+    const ord = [sc.start.order / 100, ...s.history.map((h) => h.order / 100)];
+    return `<div class="sc-clabel">${C.chart}: <span class="l-pop">${C.stats.pop}</span> <span class="l-ord">${C.stats.order}</span></div>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline class="l-pop" points="${pts(pop)}"/><polyline class="l-ord" points="${pts(ord)}"/></svg>`;
+  }
+
+  function renderModal(): string {
+    const o = s.outcome!;
+    const O = C.outcome;
+    const pct = Math.round((s.pop / sc.start.pop) * 100);
+    const head = o.kind === 'won' ? O.won : o.kind === 'revolt' ? O.revolt : O.empty;
+    const body = o.kind === 'won' ? O.wonBody(pct) : o.kind === 'revolt' ? O.revoltBody : O.emptyBody;
+    const stars = o.kind === 'won' ? `<div class="sc-stars">${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}</div><p class="sc-stitle">${O.stars[o.stars]}</p>` : '';
+    return `<div class="sc-mcard"><h2>${head}</h2>${stars}<p>${body}</p>
+      <p class="sc-msum">${C.stats.dead}: ${fmt(s.dead)} · ${C.stats.fled}: ${fmt(s.fled)} · ${C.week(s.week, sc.weeks)}</p>
+      <h3>${O.really}</h3><p class="sc-hist">${T.history}</p>
+      <div class="sc-mbtns"><button data-again="1">${O.again}</button><a class="sc-btn" href="?">${SC.menu.menu}</a></div></div>`;
+  }
+
+  let lastPanoKey = '';
+  function render(): void {
+    const prev = s.history[s.history.length - 1];
+    q('week').textContent = C.week(Math.min(s.week + 1, sc.weeks), sc.weeks);
+    q('stats').innerHTML = renderStats(prev);
+    q('letter').innerHTML = (lastResult ? `<p class="sc-result">${lastResult}</p>` : '') + renderLetter(prev);
+    const pet = q('petition');
+    pet.hidden = !s.pending;
+    if (s.pending) pet.innerHTML = renderPetition();
+    q('slots').textContent = C.slots(s.decrees.length, CRISIS.slots);
+    q('decrees').innerHTML = renderDecrees();
+    q('flash').textContent = flash;
+    (q('next') as HTMLButtonElement).classList.toggle('dim', !!s.pending);
+    q('chart').innerHTML = renderChart();
+    const modal = q('modal');
+    modal.hidden = !s.outcome;
+    if (s.outcome) modal.innerHTML = renderModal();
+    const key = `${s.week}|${s.decrees.join()}|${Math.round(s.order / 10)}`;
+    if (key !== lastPanoKey) {
+      lastPanoKey = key;
+      const c = drawPanorama({
+        kind: sc.frost ? 'frost' : 'plague',
+        sick: s.sick / Math.max(1, s.pop),
+        dead: s.dead / sc.start.pop,
+        warmth: s.fuel / Math.max(1, sc.start.fuel),
+        order: s.order,
+        gatesClosed: s.decrees.includes('gates'),
+        fires: s.decrees.includes('burnhouses'),
+        pits: s.decrees.includes('burials'),
+        week: s.week,
+      });
+      pano.width = c.width;
+      pano.height = c.height;
+      pano.getContext('2d')!.drawImage(c, 0, 0);
+    }
+  }
+
+  if (sc.frost) snowfall(q('snow') as HTMLCanvasElement);
+  render();
+}
+
+/** Light snowfall over the panorama (pixel flakes on a 2x grid). */
+function snowfall(cv: HTMLCanvasElement): void {
+  cv.width = 256;
+  cv.height = 120;
+  const ctx = cv.getContext('2d')!;
+  const flakes = Array.from({ length: 70 }, (_, i) => ({ x: (i * 37) % 256, y: (i * 53) % 120, v: 0.15 + ((i * 7) % 10) / 40 }));
+  const step = () => {
+    if (!cv.isConnected) return;
+    ctx.clearRect(0, 0, 256, 120);
+    ctx.fillStyle = '#fbfdff';
+    for (const f of flakes) {
+      f.y += f.v;
+      f.x += Math.sin(f.y / 9) * 0.15;
+      if (f.y > 120) f.y = 0;
+      ctx.fillRect(Math.round(f.x) % 256, Math.round(f.y), 1, 1);
+    }
+    requestAnimationFrame(step);
+  };
+  step();
+}

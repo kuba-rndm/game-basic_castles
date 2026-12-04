@@ -9,7 +9,7 @@ const SEASONS = [0, 1, 2, 3];
 type Gen = (season: number) => Px;
 
 // ---------- building kit ----------
-function wall(g: Px, x: number, y: number, w: number, h: number, r: RGB[]): void {
+export function wall(g: Px, x: number, y: number, w: number, h: number, r: RGB[]): void {
   for (let yy = y; yy < y + h; yy++)
     for (let xx = x; xx < x + w; xx++) {
       const v = 0.85 - (0.6 * (xx - x)) / Math.max(1, w - 1) - (yy >= y + h - 2 ? 0.15 : 0);
@@ -17,7 +17,7 @@ function wall(g: Px, x: number, y: number, w: number, h: number, r: RGB[]): void
     }
 }
 
-function roof(g: Px, x: number, yb: number, w: number, h: number, r: RGB[], hip = 0): void {
+export function roof(g: Px, x: number, yb: number, w: number, h: number, r: RGB[], hip = 0): void {
   for (let i = 0; i < h; i++) {
     const y = yb - 1 - i;
     const inset = hip ? Math.min(i, hip) : Math.round((i * (w / 2)) / h);
@@ -32,16 +32,16 @@ function roof(g: Px, x: number, yb: number, w: number, h: number, r: RGB[], hip 
   for (let xx = x - 1; xx < x + w + 1; xx++) g.set(xx, yb - 1, pick(r, 0.15, xx, yb - 1));
 }
 
-function windowAt(g: Px, x: number, y: number, night = false): void {
+export function windowAt(g: Px, x: number, y: number, night = false): void {
   for (let yy = y; yy < y + 3; yy++) for (let xx = x; xx < x + 3; xx++) g.set(xx, yy, yy === y + 2 || xx === x + 1 ? WIN : night ? WIN : R.slate[1]);
 }
 
-function door(g: Px, cx: number, yb: number, w = 4, h = 6): void {
+export function door(g: Px, cx: number, yb: number, w = 4, h = 6): void {
   for (let yy = yb - h; yy < yb; yy++) for (let xx = cx - Math.floor(w / 2); xx < cx - Math.floor(w / 2) + w; xx++) g.set(xx, yy, DOOR);
   g.set(cx + Math.floor(w / 2) + 1, yb - h + 1, GOLD);
 }
 
-function smoke(g: Px, x: number, y: number, r: () => number): void {
+export function smoke(g: Px, x: number, y: number, r: () => number): void {
   const n = 4 + Math.floor(r() * 4);
   for (let i = 0; i < n; i++) {
     const cx = x + Math.round(Math.sin(i * 0.9) * 2) + Math.floor(i / 2);
@@ -51,7 +51,7 @@ function smoke(g: Px, x: number, y: number, r: () => number): void {
 }
 
 /** Snow on the top-most pixels of every column (roofs, walls, crowns). */
-function snowCap(g: Px, depth = 2): void {
+export function snowCap(g: Px, depth = 2): void {
   for (let x = 0; x < g.w; x++) {
     let top = -1;
     for (let y = 0; y < g.h; y++) if (g.opaque(x, y)) { top = y; break; }
@@ -80,7 +80,7 @@ const TREE_H = 56;
 const TREE_BX = 24;
 const TREE_BY = 53;
 
-function growTree(seed: string, season: number, scale = 1, conifer?: boolean): Px {
+export function growTree(seed: string, season: number, scale = 1, conifer?: boolean): Px {
   const r = rng(`tree${seed}`);
   const o = new Px(TREE_W, TREE_H);
   const isConifer = conifer ?? r() < 0.28;

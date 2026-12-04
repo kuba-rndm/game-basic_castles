@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import { CRISES } from '../../src/config/crisis';
+import { combinedEffects, createCrisis, dispatchCrisis, stepWeek, type CrisisState } from '../../src/sim/crisis/crisis';
+
+type Policy = (s: CrisisState) => void;
+/** Keeps exactly these decrees in force (repeals the rest first). */
+const keep = (ids: string[]): Policy => (s) => {
+  for (const d of [...s.decrees]) if (!ids.includes(d)) dispatchCrisis(s, { type: 'repeal', id: d });
+  for (const d of ids) dispatchCrisis(s, { type: 'enact', id: d });
+};
+/** Answers every petition with its last choice (usually the cautious "no"). */
+const lastChoice = (s: CrisisState) => {
+  const p = CRISES.find((c) => c.id === s.scenario)!.petitions.find((x) => x.id === s.pending)!;
+  return p.choices[p.choices.length - 1].id;
+};
+function play(id: string, pol: Policy, seed = 1): CrisisState {
+  const s = createCrisis(id, seed);
+  while (!s.outcome) {
+    pol(s);
+    if (s.pending) expect(dispatchCrisis(s, { type: 'answer', choice: lastChoice(s) }).ok).toBe(true);
+    expect(dispatchCrisis(s, { type: 'endWeek' }).ok).toBe(true);
+  }
+  return s;
+}
+
+describe('crisis rules', () => {
+  it('limits decrees to three, honours exclusions and charges the cost', () => {
+    const s = createCrisis('plague');
+    const gold = s.gold;
+    expect(dispatchCrisis(s, { type: 'enact', id: 'quarantine' }).ok).toBe(true);
+    expect(s.gold).toBe(gold - 120);
+    expect(dispatchCrisis(s, { type: 'enact', id: 'gates' })).toEqual({ ok: false, reason: 'excluded' });
+    dispatchCrisis(s, { type: 'enact', id: 'burials' });
+    dispatchCrisis(s, { type: 'enact', id: 'taverns' });
+    expect(dispatchCrisis(s, { type: 'enact', id: 'guards' })).toEqual({ ok: false, reason: 'slots' });
+    dispatchCrisis(s, { type: 'repeal', id: 'taverns' });
+    expect(dispatchCrisis(s, { type: 'enact', id: 'guards' }).ok).toBe(true);
+  });
+
+  it('combines multiplier effects multiplicatively', () => {
+    const s = createCrisis('plague');
+    keep(['quarantine', 'burials'])(s);
+    const e = combinedEffects(s);
+    expect(e.spread).toBeCloseTo(0.75 * 0.8);
+    expect(e.order).toBe(0);
+  });
+
+  it('a pending petition blocks the week; a choice can need a decree', () => {
+    const s = createCrisis('plague');
+    for (let i = 0; i < 2; i++) dispatchCrisis(s, { type: 'endWeek' });
+    expect(s.pending).toBe('merchants');
+    expect(dispatchCrisis(s, { type: 'endWeek' })).toEqual({ ok: false, reason: 'pending' });
+    expect(dispatchCrisis(s, { type: 'answer', choice: 'isolate' })).toEqual({ ok: false, reason: 'needs' });
+    expect(dispatchCrisis(s, { type: 'answer', choice: 'admit' }).ok).toBe(true);
+    expect(s.sick).toBeGreaterThan(10);
+  });
+
+  it('is deterministic and survives a JSON round trip', () => {
+    const a = createCrisis('plague', 7);
+    const b = JSON.parse(JSON.stringify(a)) as CrisisState;
+    for (let i = 0; i < 8; i++) {
+      a.pending = b.pending = null;
+      stepWeek(a);
+      stepWeek(b);
+    }
+    expect(b).toEqual(a);
+  });
+});
+
+describe('plague balance', () => {
+  it('doing nothing ends in revolt', () => {
+    expect(play('plague', () => {}).outcome?.kind).toBe('revolt');
+  });
+  it('processions spread the plague faster than doing nothing', () => {
+    const none = createCrisis('plague');
+    const proc = createCrisis('plague');
+    keep(['procession'])(proc);
+    for (let i = 0; i < 7; i++) {
+      none.pending = proc.pending = null;
+      stepWeek(none);
+      stepWeek(proc);
+    }
+    expect(proc.dead).toBeGreaterThan(none.dead * 1.5);
+  });
+  it('closed gates starve the town without grain trade', () => {
+    const s = play('plague', keep(['gates', 'burials', 'taverns']));
+    expect(s.outcome?.kind).toBe('revolt');
+    expect(s.history.some((h) => h.hunger > 0)).toBe(true);
+  });
+  it('quarantine, burials outside the walls and closed taverns give three stars', () => {
+    expect(play('plague', keep(['quarantine', 'burials', 'taverns'])).outcome).toEqual({ kind: 'won', stars: 3 });
+  });
+});
+
+describe('frost balance', () => {
+  it('doing nothing ends in revolt', () => {
+    expect(play('frost', () => {}).outcome?.kind).toBe('revolt');
+  });
+  it('a fixed set of decrees survives but not with three stars', () => {
+    const o = play('frost', keep(['woodcut', 'ice', 'warmrooms'])).outcome;
+    expect(o?.kind).toBe('won');
+    expect(o?.kind === 'won' && o.stars).toBeLessThan(3);
+  });
+  it('switching decrees as the winter turns gives three stars', () => {
+    const s = play('frost', (st) => keep(st.week < 6 ? ['woodcut', 'ice', 'warmrooms'] : ['warmrooms', 'register', 'sleds'])(st));
+    expect(s.outcome).toEqual({ kind: 'won', stars: 3 });
+  });
+});

@@ -1,0 +1,183 @@
+// Crisis scenarios as data: start state, decrees and petitions. Texts live in scenarios.cs.ts under the same ids.
+// Simulation: src/sim/crisis/crisis.ts. Global crisis constants: CRISIS in balance.ts.
+
+/**
+ * Weekly effects. Multipliers (`spread`, `lethality`, `outside`, `income`, `eat`, `fuelUse`, `cold`, `flee`, `trade`)
+ * are deltas combined multiplicatively: -0.3 means x0.7. Flat values (`order`, `foodIn`, `fuelIn`, `mills`) add up.
+ */
+export interface Effects {
+  /** Infections inside the town. */
+  spread?: number;
+  /** Deaths among the sick. */
+  lethality?: number;
+  /** Infections brought in from outside. */
+  outside?: number;
+  /** Tax and trade income. */
+  income?: number;
+  /** Grain eaten per head. */
+  eat?: number;
+  /** Fuel burned per head. */
+  fuelUse?: number;
+  /** Deaths from cold when fuel runs short. */
+  cold?: number;
+  /** People fleeing the town. */
+  flee?: number;
+  /** Grain and fuel arriving by trade. */
+  trade?: number;
+  /** Order (calm in the town) per week. */
+  order?: number;
+  /** Extra grain carts per week. */
+  foodIn?: number;
+  /** Extra fuel cords per week. */
+  fuelIn?: number;
+  /** Share of frozen mill capacity restored (0..1). */
+  mills?: number;
+}
+
+export interface Decree {
+  id: string;
+  /** One-off gold to proclaim it. */
+  cost: number;
+  /** Gold per week while in force. */
+  upkeep: number;
+  effects: Effects;
+  /** Cannot be in force together with these. */
+  excludes?: string[];
+}
+
+export interface PetitionChoice {
+  id: string;
+  /** Only offered while this decree is in force. */
+  needs?: string;
+  gold?: number;
+  order?: number;
+  food?: number;
+  fuel?: number;
+  /** Sick people arriving (plague) right away. */
+  sick?: number;
+  /** People leaving the town right away (share of population). */
+  leave?: number;
+  /** Temporary effects for `weeks`. */
+  mod?: { effects: Effects; weeks: number };
+}
+
+export interface Petition {
+  id: string;
+  /** Week (0-based) in which it arrives, before the player's decisions. */
+  week: number;
+  choices: PetitionChoice[];
+}
+
+export interface CrisisScenario {
+  id: string;
+  /** Turns (weeks) to survive. */
+  weeks: number;
+  start: { pop: number; sick: number; food: number; fuel: number; gold: number; order: number };
+  /** Base weekly trade arrivals (grain carts, fuel cords) before decrees. */
+  trade: { food: number; fuel: number };
+  decrees: Decree[];
+  petitions: Petition[];
+  /** Plague: sick people arriving from outside per week (index = week; last value repeats). */
+  plague?: { outside: number[] };
+  /** Survivor share for 3, 2 and 1 star (default CRISIS.stars). */
+  stars?: number[];
+  /** Frost: temperature in °C per week (last value repeats); mills freeze below CRISIS.frost.freezeBelow. */
+  frost?: { temp: number[]; millCap: number };
+}
+
+const guards: Decree = { id: 'guards', cost: 0, upkeep: 18, effects: { order: 4, flee: -0.5 } };
+
+export const CRISES: CrisisScenario[] = [
+  {
+    id: 'plague',
+    weeks: 16,
+    start: { pop: 12000, sick: 0, food: 70, fuel: 40, gold: 300, order: 60 },
+    trade: { food: 8, fuel: 0 },
+    plague: { outside: [0, 6, 8, 10, 10, 8, 6, 5, 4, 3, 2, 2, 1, 1, 0] },
+    decrees: [
+      { id: 'gates', cost: 0, upkeep: 0, effects: { outside: -0.9, income: -0.55, trade: -1, flee: -0.8, order: -3 }, excludes: ['quarantine'] },
+      { id: 'quarantine', cost: 120, upkeep: 22, effects: { outside: -0.75, spread: -0.25, income: -0.1, order: -1 }, excludes: ['gates'] },
+      { id: 'burials', cost: 20, upkeep: 10, effects: { spread: -0.2, order: 1 } },
+      { id: 'physicians', cost: 80, upkeep: 25, effects: { lethality: -0.18, order: 2 } },
+      { id: 'taverns', cost: 0, upkeep: 0, effects: { spread: -0.3, income: -0.3, order: -4 } },
+      { id: 'procession', cost: 30, upkeep: 0, effects: { spread: 0.5, order: 7 } },
+      { id: 'bread', cost: 0, upkeep: 6, effects: { eat: 0.15, order: 4 } },
+      { id: 'burnhouses', cost: 0, upkeep: 0, effects: { spread: -0.35, order: -9 } },
+      guards,
+    ],
+    petitions: [
+      { id: 'merchants', week: 2, choices: [
+        { id: 'admit', gold: 160, sick: 14 },
+        { id: 'isolate', needs: 'quarantine', gold: 90, sick: 2 },
+        { id: 'refuse', order: -4 },
+      ] },
+      { id: 'preacher', week: 4, choices: [
+        { id: 'allow', order: 9, mod: { effects: { spread: 0.6 }, weeks: 2 } },
+        { id: 'forbid', order: -7 },
+      ] },
+      { id: 'councillors', week: 6, choices: [
+        { id: 'letgo', leave: 0.04, order: -4, mod: { effects: { income: -0.25 }, weeks: 99 } },
+        { id: 'forbid', order: -2, mod: { effects: { spread: 0.1 }, weeks: 3 } },
+      ] },
+      { id: 'flagellants', week: 8, choices: [
+        { id: 'admit', order: 5, sick: 20, mod: { effects: { spread: 0.3 }, weeks: 2 } },
+        { id: 'refuse', order: -4 },
+      ] },
+      { id: 'gravediggers', week: 10, choices: [
+        { id: 'pay', gold: -120 },
+        { id: 'force', order: -6, mod: { effects: { spread: 0.25 }, weeks: 3 } },
+      ] },
+      { id: 'quack', week: 12, choices: [
+        { id: 'permit', gold: 40, order: 4, mod: { effects: { lethality: 0.12 }, weeks: 3 } },
+        { id: 'banish', order: -2 },
+      ] },
+    ],
+  },
+  {
+    id: 'frost',
+    weeks: 12,
+    stars: [0.95, 0.88, 0.75],
+    start: { pop: 15000, sick: 0, food: 90, fuel: 70, gold: 320, order: 60 },
+    trade: { food: 5, fuel: 7 },
+    frost: { temp: [-12, -18, -22, -20, -16, -10, -14, -9, -5, -2, 1, 4], millCap: 16 },
+    decrees: [
+      { id: 'woodcut', cost: 0, upkeep: 0, effects: { fuelIn: 7, order: -2 } },
+      { id: 'warmrooms', cost: 50, upkeep: 14, effects: { cold: -0.5, fuelUse: -0.15, order: 2 } },
+      { id: 'pricecap', cost: 0, upkeep: 0, effects: { order: 6, trade: -0.5 } },
+      { id: 'register', cost: 40, upkeep: 4, effects: { foodIn: 3, order: -2 } },
+      { id: 'ice', cost: 0, upkeep: 16, effects: { mills: 0.45 } },
+      { id: 'handmills', cost: 90, upkeep: 0, effects: { mills: 0.3 } },
+      { id: 'sleds', cost: 0, upkeep: 38, effects: { foodIn: 4, fuelIn: 4 } },
+      { id: 'fuelpoor', cost: 0, upkeep: 5, effects: { fuelUse: 0.15, cold: -0.35, order: 3 } },
+      { id: 'nobrandy', cost: 0, upkeep: 0, effects: { eat: -0.12, order: -3 } },
+      guards,
+    ],
+    petitions: [
+      { id: 'bakers', week: 1, choices: [
+        { id: 'raise', order: -6, food: 4 },
+        { id: 'refuse', order: 2, mod: { effects: { trade: -0.3 }, weeks: 3 } },
+      ] },
+      { id: 'orchards', week: 3, choices: [
+        { id: 'allow', fuel: 14, mod: { effects: { income: -0.1 }, weeks: 99 } },
+        { id: 'punish', order: -5 },
+      ] },
+      { id: 'peat', week: 5, choices: [
+        { id: 'buy', gold: -140, fuel: 30 },
+        { id: 'haggle', gold: -70, fuel: 12 },
+        { id: 'refuse' },
+      ] },
+      { id: 'wolves', week: 7, choices: [
+        { id: 'hunt', gold: -40, order: 3 },
+        { id: 'ignore', order: -5, food: -3 },
+      ] },
+      { id: 'thaw', week: 10, choices: [
+        { id: 'dykes', gold: -100 },
+        { id: 'pray', order: 2, food: -10, mod: { effects: { income: -0.3 }, weeks: 2 } },
+      ] },
+    ],
+  },
+];
+
+export function crisisById(id: string): CrisisScenario | undefined {
+  return CRISES.find((c) => c.id === id);
+}
