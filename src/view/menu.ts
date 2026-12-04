@@ -25,7 +25,7 @@ export function mountMenu(root: HTMLElement): void {
     place: SC.crises[c.id].place,
     tag: SC.crises[c.id].tag,
     meta: M.weeks(c.weeks),
-    thumb: () => drawPanorama({ kind: c.frost ? 'frost' : 'plague', sick: c.frost ? 0 : 0.05, dead: 0.03, warmth: 1, order: 60, gatesClosed: false, fires: false, pits: !c.frost, week: 3 }),
+    thumb: () => drawPanorama({ kind: c.frost ? 'frost' : c.harvest ? 'famine' : 'plague', sick: c.frost ? 0 : 0.05, dead: 0.03, warmth: 1, order: 60, gatesClosed: false, fires: false, pits: !c.frost, week: 3 }),
   }));
   const battles: Entry[] = BATTLES.map((b) => ({
     href: `?play=battle:${b.id}`,

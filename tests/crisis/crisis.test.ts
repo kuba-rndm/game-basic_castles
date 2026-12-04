@@ -106,3 +106,19 @@ describe('frost balance', () => {
     expect(s.outcome).toEqual({ kind: 'won', stars: 3 });
   });
 });
+
+describe('famine balance', () => {
+  it('doing nothing ends in revolt', () => {
+    expect(play('famine', () => {}).outcome?.kind).toBe('revolt');
+  });
+  it('banning beer, buying grain and opening the ponds gives three stars', () => {
+    expect(play('famine', keep(['nobeer', 'buygrain', 'ponds'])).outcome).toEqual({ kind: 'won', stars: 3 });
+  });
+  it('eating the seed grain helps now but shrinks the harvest', () => {
+    const eat = play('famine', keep(['eatseed', 'soup', 'guards']));
+    const harvest = (s: CrisisState) => s.history.reduce((a, h) => a + h.harvested, 0);
+    const save = play('famine', keep(['nobeer', 'buygrain', 'ponds']));
+    expect(harvest(eat)).toBeLessThan(harvest(save) * 0.2);
+    expect(eat.outcome?.kind === 'won' && eat.outcome.stars).toBeLessThan(3);
+  });
+});

@@ -32,6 +32,10 @@ export interface Effects {
   fuelIn?: number;
   /** Share of frozen mill capacity restored (0..1). */
   mills?: number;
+  /** Carts of seed grain eaten per week (famine). */
+  seedEat?: number;
+  /** Size of the coming harvest. */
+  harvest?: number;
 }
 
 export interface Decree {
@@ -57,6 +61,8 @@ export interface PetitionChoice {
   sick?: number;
   /** People leaving the town right away (share of population). */
   leave?: number;
+  /** Seed grain (carts) right away. */
+  seedGrain?: number;
   /** Temporary effects for `weeks`. */
   mod?: { effects: Effects; weeks: number };
 }
@@ -72,7 +78,7 @@ export interface CrisisScenario {
   id: string;
   /** Turns (weeks) to survive. */
   weeks: number;
-  start: { pop: number; sick: number; food: number; fuel: number; gold: number; order: number };
+  start: { pop: number; sick: number; food: number; fuel: number; gold: number; order: number; seedGrain?: number };
   /** Base weekly trade arrivals (grain carts, fuel cords) before decrees. */
   trade: { food: number; fuel: number };
   decrees: Decree[];
@@ -83,6 +89,8 @@ export interface CrisisScenario {
   stars?: number[];
   /** Frost: temperature in °C per week (last value repeats); mills freeze below CRISIS.frost.freezeBelow. */
   frost?: { temp: number[]; millCap: number };
+  /** Famine: the seed grain kept in store is sown and comes back as harvest in this week (carts per cart of seed). */
+  harvest?: { week: number; yieldPerSeed: number };
 }
 
 const guards: Decree = { id: 'guards', cost: 0, upkeep: 18, effects: { order: 4, flee: -0.5 } };
@@ -173,6 +181,47 @@ export const CRISES: CrisisScenario[] = [
       { id: 'thaw', week: 10, choices: [
         { id: 'dykes', gold: -100 },
         { id: 'pray', order: 2, food: -10, mod: { effects: { income: -0.3 }, weeks: 2 } },
+      ] },
+    ],
+  },
+  {
+    id: 'famine',
+    weeks: 20,
+    start: { pop: 12000, sick: 0, food: 30, fuel: 30, gold: 260, order: 55, seedGrain: 30 },
+    trade: { food: 3, fuel: 0 },
+    harvest: { week: 15, yieldPerSeed: 5 },
+    decrees: [
+      { id: 'nobeer', cost: 0, upkeep: 0, effects: { eat: -0.12, order: -3, income: -0.1 } },
+      { id: 'export', cost: 0, upkeep: 0, effects: { trade: 0.5, income: -0.15, order: 1 } },
+      { id: 'buygrain', cost: 0, upkeep: 40, effects: { foodIn: 4 } },
+      { id: 'pricecap', cost: 0, upkeep: 0, effects: { order: 6, trade: -0.6 } },
+      { id: 'soup', cost: 0, upkeep: 8, effects: { eat: 0.08, order: 5 } },
+      { id: 'ponds', cost: 60, upkeep: 6, effects: { foodIn: 1.5 } },
+      { id: 'eatseed', cost: 0, upkeep: 0, effects: { seedEat: 6, order: 2 } },
+      { id: 'pease', cost: 90, upkeep: 0, effects: { harvest: 0.3 } },
+      guards,
+    ],
+    petitions: [
+      { id: 'speculator', week: 2, choices: [
+        { id: 'buy', gold: -150, food: 20 },
+        { id: 'jail', order: 5, food: 8, mod: { effects: { trade: -0.4 }, weeks: 4 } },
+        { id: 'refuse' },
+      ] },
+      { id: 'monastery', week: 5, choices: [
+        { id: 'confiscate', food: 18, order: -6 },
+        { id: 'ask', food: 6, order: 2 },
+      ] },
+      { id: 'rain', week: 8, choices: [
+        { id: 'drain', gold: -100, mod: { effects: { harvest: 0.15 }, weeks: 99 } },
+        { id: 'procession', order: 5, mod: { effects: { harvest: -0.15 }, weeks: 99 } },
+      ] },
+      { id: 'raiders', week: 11, choices: [
+        { id: 'hang', order: -4 },
+        { id: 'feed', food: -6, order: 4 },
+      ] },
+      { id: 'seedbeg', week: 13, choices: [
+        { id: 'give', seedGrain: -12, food: 12, order: 6 },
+        { id: 'refuse', order: -8 },
       ] },
     ],
   },

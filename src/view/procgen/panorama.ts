@@ -9,7 +9,7 @@ export const PANO_W = 256;
 export const PANO_H = 120;
 
 export interface PanoState {
-  kind: 'plague' | 'frost';
+  kind: 'plague' | 'frost' | 'famine';
   /** 0..1 share of sick people (plague). */
   sick: number;
   /** 0..1 share of the population that died so far. */
@@ -28,6 +28,7 @@ export interface PanoState {
 const SKY: Record<PanoState['kind'], RGB[]> = {
   plague: [[58, 52, 98], [104, 78, 118], [170, 108, 112], [222, 150, 112], [246, 196, 136]],
   frost: [[64, 92, 150], [104, 138, 190], [152, 184, 222], [196, 218, 238], [236, 244, 250]],
+  famine: [[58, 62, 82], [86, 92, 110], [118, 124, 138], [150, 154, 162], [184, 186, 188]],
 };
 
 interface House {
@@ -70,8 +71,9 @@ export function drawPanorama(st: PanoState): HTMLCanvasElement {
   for (let y = 0; y < GROUND_Y; y++) for (let x = 0; x < PANO_W; x++) g.set(x, y, pick(sky, y / GROUND_Y - gloom * (1 - y / GROUND_Y), x, y));
   // Sun low on the horizon.
   const sx = winter ? 210 : 40;
-  for (let y = 0; y < GROUND_Y; y++)
-    for (let x = sx - 12; x < sx + 12; x++) if (Math.hypot(x - sx, y - 30) < 9) g.set(x, y, winter ? [250, 250, 240] : [255, 226, 160]);
+  if (st.kind !== 'famine')
+    for (let y = 0; y < GROUND_Y; y++)
+      for (let x = sx - 12; x < sx + 12; x++) if (Math.hypot(x - sx, y - 30) < 9) g.set(x, y, winter ? [250, 250, 240] : [255, 226, 160]);
 
   // Far hills.
   for (let x = 0; x < PANO_W; x++) {
@@ -142,7 +144,12 @@ export function drawPanorama(st: PanoState): HTMLCanvasElement {
   for (let y = GROUND_Y; y < PANO_H; y++)
     for (let x = 0; x < PANO_W; x++) {
       if (winter && y > 104 && y < 114) g.set(x, y, pick(R.ice, 0.7 + ((x * 7 + y * 3) % 11 === 0 ? 0.2 : 0) - (y - 104) / 40, x, y));
-      else g.set(x, y, winter ? pick(SNOW, 0.85 - (y - GROUND_Y) / 70, x, y) : pick(R.grass[1], 0.55 - (y - GROUND_Y) / 40, x, y));
+      else if (st.kind === 'famine') {
+        // Drowned fields: furrows of rotten grain and puddles.
+        const furrow = (y - GROUND_Y) % 3 === 0;
+        const puddle = Math.sin(x * 0.21 + y * 1.3) > 0.82;
+        g.set(x, y, puddle ? pick(R.water, 0.45, x, y) : furrow ? pick(R.soil, 0.2, x, y) : pick(R.wheat, 0.12 + ((x * 7 + y) % 5) * 0.03, x, y));
+      } else g.set(x, y, winter ? pick(SNOW, 0.85 - (y - GROUND_Y) / 70, x, y) : pick(R.grass[1], 0.55 - (y - GROUND_Y) / 40, x, y));
     }
   // Road from the gate.
   for (let y = GROUND_Y; y < PANO_H; y++) for (let x = gx + 1 - (y - GROUND_Y); x < gx + 9 + (y - GROUND_Y) / 2; x++) if (!(winter && y > 104 && y < 114)) g.set(x, y, pick(winter ? R.pathSnow : R.path, 0.5, x, y));
@@ -161,6 +168,14 @@ export function drawPanorama(st: PanoState): HTMLCanvasElement {
     if (st.pits) for (let x = 200; x < 232; x++) for (let y = 100; y < 106; y++) if (dith(x, y, 0.75)) g.set(x, y, x % 6 < 3 ? R.wall[4] : R.soil[1]);
     if (st.fires) flames(g, HOUSES[3].x + 4, WALL_TOP - 10, r);
     // A cart with the dead on the road when many die.
+    if (st.dead > 0.02) cart(g, 106, GROUND_Y + 10);
+  } else if (st.kind === 'famine') {
+    // Rain streaks over everything.
+    for (let i = 0; i < 160; i++) {
+      const x0 = Math.floor(r() * PANO_W);
+      const y0 = Math.floor(r() * PANO_H);
+      for (let k = 0; k < 3; k++) g.set(x0 + k, y0 + k * 2, [176, 188, 210]);
+    }
     if (st.dead > 0.02) cart(g, 106, GROUND_Y + 10);
   } else {
     // Icicles under the wall top, deeper snow on every roof.

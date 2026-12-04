@@ -24,6 +24,8 @@ export interface WeekLog {
   milled: number;
   temp?: number;
   unpaid: boolean;
+  /** Grain reaped this week (famine). */
+  harvested: number;
 }
 
 export type CrisisOutcome = null | { kind: 'won'; stars: number } | { kind: 'revolt' } | { kind: 'empty' };
@@ -43,6 +45,8 @@ export interface CrisisState {
   fuel: number;
   gold: number;
   order: number;
+  /** Seed grain kept for sowing (famine). */
+  seedGrain: number;
   decrees: string[];
   /** Temporary effects from petitions. */
   mods: { effects: Effects; weeks: number }[];
@@ -78,6 +82,7 @@ export function createCrisis(id: string, seed = 1): CrisisState {
     rng: createRng(seed),
     week: 0,
     ...sc.start,
+    seedGrain: sc.start.seedGrain ?? 0,
     dead: 0,
     fled: 0,
     decrees: [],
@@ -148,6 +153,7 @@ function applyChoice(s: CrisisState, c: PetitionChoice): void {
   s.order = clamp(s.order + (c.order ?? 0), 0, 100);
   s.food = Math.max(0, s.food + (c.food ?? 0));
   s.fuel = Math.max(0, s.fuel + (c.fuel ?? 0));
+  if (c.seedGrain) s.seedGrain = Math.max(0, s.seedGrain + c.seedGrain);
   if (c.sick) s.sick += c.sick;
   if (c.leave) {
     const n = Math.round(s.pop * c.leave);
@@ -157,8 +163,8 @@ function applyChoice(s: CrisisState, c: PetitionChoice): void {
   if (c.mod) s.mods.push({ effects: { ...c.mod.effects }, weeks: c.mod.weeks });
 }
 
-const MULT_KEYS = ['spread', 'lethality', 'outside', 'income', 'eat', 'fuelUse', 'cold', 'flee', 'trade'] as const;
-const FLAT_KEYS = ['order', 'foodIn', 'fuelIn', 'mills'] as const;
+const MULT_KEYS = ['spread', 'lethality', 'outside', 'income', 'eat', 'fuelUse', 'cold', 'flee', 'trade', 'harvest'] as const;
+const FLAT_KEYS = ['order', 'foodIn', 'fuelIn', 'mills', 'seedEat'] as const;
 export type Combined = Record<(typeof MULT_KEYS)[number] | (typeof FLAT_KEYS)[number], number>;
 
 /** All effects in force (decrees and petition mods) combined. */
@@ -205,6 +211,18 @@ export function stepWeek(s: CrisisState): void {
   // Trade and supplies.
   s.food += sc.trade.food * e.trade + e.foodIn;
   s.fuel += sc.trade.fuel * e.trade + e.fuelIn;
+  // Famine: eating the seed grain now, or reaping what was sown.
+  let harvested = 0;
+  if (e.seedEat > 0 && s.seedGrain > 0) {
+    const moved = Math.min(s.seedGrain, e.seedEat);
+    s.seedGrain -= moved;
+    s.food += moved;
+  }
+  if (sc.harvest && s.week === sc.harvest.week) {
+    harvested = s.seedGrain * sc.harvest.yieldPerSeed * e.harvest * (0.9 + nextFloat(s.rng) * 0.2);
+    s.food += harvested;
+    s.seedGrain = 0;
+  }
 
   // Frost: temperature, fuel, frozen mills.
   let cold = 0;
@@ -269,7 +287,7 @@ export function stepWeek(s: CrisisState): void {
   s.mods = s.mods.map((m) => ({ ...m, weeks: m.weeks - 1 })).filter((m) => m.weeks > 0);
   s.history.push({
     week: s.week, pop: s.pop, sick: Math.round(s.sick), died, starved, froze, fled,
-    food: s.food, fuel: s.fuel, gold: s.gold, order: s.order, hunger, cold, milled, temp, unpaid,
+    food: s.food, fuel: s.fuel, gold: s.gold, order: s.order, hunger, cold, milled, temp, unpaid, harvested,
   });
   s.week++;
 
