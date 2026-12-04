@@ -220,7 +220,7 @@ export const CRISES: CrisisScenario[] = [
         { id: 'feed', food: -6, order: 4 },
       ] },
       { id: 'seedbeg', week: 13, choices: [
-        { id: 'give', seedGrain: -12, food: 12, order: 6 },
+        { id: 'give', seedGrain: -12, order: 6 },
         { id: 'refuse', order: -8 },
       ] },
     ],

@@ -2,6 +2,12 @@
 
 export type ScenarioTag = 'history' | 'book' | 'myth' | 'fiction';
 
+/** Czech plural: 1 muž, 2 to 4 muži, 5 and more (and 0) mužů. Returns the number with the right form. */
+export function plural(n: number, one: string, few: string, many: string): string {
+  const k = Math.abs(Math.round(n));
+  return `${Math.round(n).toLocaleString('cs-CZ')} ${k === 1 ? one : k >= 2 && k <= 4 ? few : many}`;
+}
+
 export interface CrisisText {
   name: string;
   place: string;
@@ -41,18 +47,24 @@ export const SC = {
       fuel: 'Dříví',
       gold: 'Pokladna',
       order: 'Klid ve městě',
-      temp: 'Mráz',
+      temp: 'Teplota',
       seed: 'Osivo',
     },
-    units: { food: 'vozů', fuel: 'sáhů', gold: 'kop' },
-    foodWeeks: (w: number) => (w >= 20 ? 'na dlouho' : w < 1 ? 'došlo' : `na ${Math.floor(w)} týd.`),
+    amount: {
+      food: (n: number) => plural(n, 'vůz', 'vozy', 'vozů'),
+      fuel: (n: number) => plural(n, 'sáh', 'sáhy', 'sáhů'),
+      gold: (n: number) => plural(n, 'kopa', 'kopy', 'kop'),
+    },
+    upkeepShort: (n: number) => `−${n} týdně`,
+    harvestIn: (times: number, week: number) => `×${times} v ${week}. týdnu`,
+    foodWeeks: (w: number) => (w >= 20 ? 'na dlouho' : w <= 0.02 ? 'došlo' : w < 1 ? 'na pár dní' : `na ${Math.floor(w)} týd.`),
     decreesTitle: 'Vyhlášky',
     slots: (n: number, max: number) => `v platnosti ${n} z ${max}`,
     enact: 'Vyhlásit',
     repeal: 'Zrušit',
     inForce: 'platí',
-    cost: (c: number) => `${c} kop hned`,
-    upkeep: (u: number) => `${u} kop týdně`,
+    cost: (c: number) => `${plural(c, 'kopa', 'kopy', 'kop')} hned`,
+    upkeep: (u: number) => `${plural(u, 'kopa', 'kopy', 'kop')} týdně`,
     free: 'zdarma',
     why: {
       slots: 'Víc než tři vyhlášky konšelé neuhlídají. Nejdřív nějakou zruš.',
@@ -82,21 +94,21 @@ export const SC = {
     report: {
       calm: ['Ve městě je klid, lidé chodí na trh a do kostela.', 'Měšťané věří, že to zvládneme.'],
       uneasy: ['Na náměstí se šeptá. Lidé se bojí, co přijde.', 'Cechmistři si stěžují, ale zatím poslouchají.'],
-      angry: ['Před radnicí se srocuje dav. Někdo hodil kámen do okna.', 'Biřici už do Podskalí nechodí ve dvou, jen v pěti.'],
+      angry: ['Před radnicí se srocuje dav. Někdo hodil kámen do okna.', 'Biřici už do dolního města nechodí ve dvou, jen v pěti.'],
       sickNone: 'O nemoci ve městě zatím nevíme.',
-      sickFew: (n: number) => `V městě je ${n} nemocných. Lazebníci říkají, že jde o mor.`,
-      sickMany: (n: number) => `Nemocných je už ${n}. V některých ulicích není dům bez křížku na dveřích.`,
-      died: (n: number) => `Tento týden zemřelo ${n} lidí.`,
+      sickFew: (n: number) => `Ve městě máme ${plural(n, 'nemocného', 'nemocné', 'nemocných')}. Lazebníci říkají, že jde o mor.`,
+      sickMany: (n: number) => `Nemocných je už ${n.toLocaleString('cs-CZ')}. V některých ulicích není dům bez křížku na dveřích.`,
+      died: (n: number) => (n === 1 ? 'Tento týden zemřel jeden člověk.' : n < 5 ? `Tento týden zemřeli ${n} lidé.` : `Tento týden zemřelo ${n.toLocaleString('cs-CZ')} lidí.`),
       noneDied: 'Tento týden nikdo nezemřel.',
-      fled: (n: number) => `${n} měšťanů naložilo vozy a odjelo na venkov.`,
+      fled: (n: number) => `Z města odjeli další lidé, kteří mají kam: ${plural(n, 'měšťan', 'měšťané', 'měšťanů')}.`,
       hunger: 'Obilí nestačí, pekaři pečou z otrub a ze žaludů. Lidé hladoví.',
       foodLow: 'Sýpky se vyprazdňují rychleji, než přivezeme nové obilí.',
       cold: 'Dříví došlo. Lidé pálí nábytek a staré lidi ráno nacházíme zmrzlé.',
-      mills: 'Řeka zamrzla, mlýnská kola stojí. Obilí máme, ale nemáme z čeho mlít.',
+      mills: 'Řeka zamrzla, mlýnská kola stojí. Obilí máme, ale nemáme ho čím semlít.',
       unpaid: 'Pokladna je prázdná. Hrobníci, strážní ani ranhojiči nedostali mzdu.',
-      harvest: (n: number) => `Žně skončily. Do sýpek jsme svezli ${n} vozů obilí.`,
-      seedLeft: (n: number, w: number) => `V komoře zbývá ${n} vozů osiva, žně za ${w} týd.`,
-      temp: (t: number) => (t < 0 ? `Ráno bylo ${-t} stupňů pod nulou.` : `Taje, ráno bylo ${t} stupňů nad nulou.`),
+      harvest: (n: number) => `Žně skončily. Do sýpek jsme svezli ${plural(n, 'vůz', 'vozy', 'vozů')} obilí.`,
+      seedLeft: (n: number, w: number) => `V komoře ${n === 1 ? 'zbývá' : n >= 2 && n <= 4 ? 'zbývají' : 'zbývá'} ${plural(n, 'vůz', 'vozy', 'vozů')} osiva, ${w <= 0 ? 'žně jsou tento týden' : `žně za ${plural(w, 'týden', 'týdny', 'týdnů')}`}.`,
+      temp: (t: number) => (t < 0 ? `Ráno bylo ${plural(-t, 'stupeň', 'stupně', 'stupňů')} pod nulou.` : `Taje, ráno bylo ${plural(t, 'stupeň', 'stupně', 'stupňů')} nad nulou.`),
       sign: (mayor: string) => `Váš věrný ${mayor}`,
     },
   },
@@ -110,7 +122,7 @@ export const SC = {
       mayor: 'purkmistr Ondřej Kolář',
       decrees: {
         gates: { name: 'Zavřít brány', desc: 'Nikdo dovnitř ani ven. Nákaza zvenku skoro ustane, ale zastaví se obchod i dovoz obilí.' },
-        quarantine: { name: 'Třicet dní za řekou', desc: 'Příchozí a nemocní čekají 30 dní v boudách za řekou, jak to v roce 1377 nařídil Dubrovník. Obchod jede dál, stojí to stráže.' },
+        quarantine: { name: 'Třicet dní za řekou', desc: 'Příchozí a nemocní čekají 30 dní v boudách za řekou, jak to v roce 1377 nařídil Dubrovník. Obchod jede dál, ale platíš stráže.' },
         burials: { name: 'Pohřby za hradbami', desc: 'Mrtví do jam za městem a zasypat vápnem. Méně nákazy, hrobníci chtějí plat.' },
         physicians: { name: 'Najmout ranhojiče', desc: 'Lazebníci a ranhojiči ošetřují nemocné. Zemře o něco méně lidí, uklidní to město.' },
         taverns: { name: 'Zavřít krčmy a lázně', desc: 'Žádné hospody, lázně ani trhy. Nákaza se šíří pomaleji, lidé zuří a město méně vydělá.' },
@@ -172,7 +184,7 @@ export const SC = {
       intro: 'V noci na Tři krále udeřil mráz, jaký nikdo nepamatuje. Patnáct tisíc lidí, zamrzající řeka a dvanáct týdnů do jara. Potřebuješ dříví, mouku a klid. Na všechno najednou nebudou ruce ani peníze.',
       mayor: 'purkmistr Matyáš Hlaváček',
       decrees: {
-        woodcut: { name: 'Kácet městský les', desc: 'Dřevaři kácí obecní les. Víc dříví každý týden, sedláci a myslivci reptají.' },
+        woodcut: { name: 'Kácet městský les', desc: 'Dřevaři kácejí obecní les. Víc dříví každý týden, sedláci a myslivci reptají.' },
         warmrooms: { name: 'Ohřívárny v kostelech', desc: 'Kostely a cechovny topí pro všechny. Méně lidí umrzne a dříví se ušetří.' },
         pricecap: { name: 'Pevná cena chleba', desc: 'Chléb za starou cenu. Lidé jsou klidní, ale kupci méně vozí.' },
         register: { name: 'Soupis zásob', desc: 'Biřici sepíšou obilí u kupců a sedláků a zabaví, co kdo schovává. Víc obilí, víc zlé krve.' },
@@ -181,7 +193,7 @@ export const SC = {
         sleds: { name: 'Saně s obilím', desc: 'Najmout povozníky, ať po zamrzlé řece vozí obilí a dříví z okolních vsí. Drahé.' },
         fuelpoor: { name: 'Dříví pro chudé', desc: 'Rada rozdává dříví chudým rodinám. Umrzne méně lidí, dříví ubývá rychleji.' },
         nobrandy: { name: 'Zákaz pálení kořalky', desc: 'Obilí patří do chleba, ne do kotle. Víc jídla, pálenkáři a krčmáři zuří.' },
-        guards: { name: 'Zdvojit stráže', desc: 'Víc biřiců v ulicích. Klid ve městě, méně útěků, stojí to peníze.' },
+        guards: { name: 'Zdvojit stráže', desc: 'Víc biřiců v ulicích. Klid ve městě, stojí to peníze.' },
       },
       petitions: {
         bakers: {
@@ -208,7 +220,7 @@ export const SC = {
         wolves: {
           title: 'Vlci u hradeb',
           who: 'hlásí ponocný',
-          body: 'Hladoví vlci se v noci přibližují k hradbám a strhali dobytek v předměstí. Lidé se bojí chodit pro dříví.',
+          body: 'Hladoví vlci se v noci přibližují k hradbám a strhli dobytek na předměstí. Lidé se bojí chodit pro dříví.',
           choices: { hunt: 'Vyslat honce (−40 kop)', ignore: 'Nechat to být' },
           results: { hunt: 'Honci skolili smečku. Kůže prodali, lidé si oddychli.', ignore: 'Vlci strhli další krávy. Předměstí se zavírá na závoru.' },
         },
@@ -220,13 +232,13 @@ export const SC = {
           results: { dykes: 'Kry se o hráz zastavily. Dolní město zůstalo suché.', pray: 'Voda vtrhla do dolního města. Sklepy s obilím jsou pod vodou.' },
         },
       },
-      history: 'Brod je vymyšlený, zima je skutečná. V noci na 6. ledna 1709 začala nejkrutější zima za 500 let. Zamrzly řeky i benátská laguna, umrzly sady, vinice a ozim. Ve Francii obilí zdražilo až šestkrát a do roku 1710 tam zemřelo asi 600 tisíc lidí navíc. Ludvík XIV. nařídil soupis zásob proti keťasům a rozdávání chleba.',
+      history: 'Brod je vymyšlený, zima je skutečná. V noci na 6. ledna 1709 udeřil mráz, na jaký se vzpomínalo po staletí. Zamrzly řeky i benátská laguna, zmrzly sady, vinice a ozim. Ve Francii obilí zdražilo až šestkrát a do roku 1710 tam zemřelo asi 600 tisíc lidí navíc. Ludvík XIV. nařídil soupis zásob proti hromadění a rozdávání chleba.',
     },
     famine: {
       name: 'Velký hlad',
       place: 'Biskupské město Týnec, jaro 1316',
       tag: 'fiction',
-      intro: 'Loni celé léto pršelo a obilí shnilo na polích. Dvanáct tisíc lidí, poloprázdné sýpky a v komoře posledních třicet vozů osiva. Když ho zasejete, v létě se vrátí pětkrát. Když ho sníte, přežijete jaro. Do konce hladu zbývá dvacet týdnů.',
+      intro: 'Loni celé léto pršelo a obilí shnilo na polích. Dvanáct tisíc lidí, poloprázdné sýpky a v komoře posledních třicet vozů osiva. Když ho necháš zasít, v létě se vrátí pětkrát. Když ho necháš sníst, město přežije jaro. Do konce hladu zbývá dvacet týdnů.',
       mayor: 'purkmistr Jan Řezníček',
       decrees: {
         nobeer: { name: 'Zákaz vaření piva', desc: 'Ječmen a pšenice patří do chleba. Víc jídla, sládci a krčmáři reptají, město méně vybere.' },
@@ -237,7 +249,7 @@ export const SC = {
         ponds: { name: 'Lovit v obecních rybnících', desc: 'Rybníky a lesy otevřít lidem. Pár vozů jídla navíc každý týden.' },
         eatseed: { name: 'Jíst osivo', desc: 'Každý týden se sní šest vozů osiva. Pomůže hned, ale každý snědený vůz chybí v létě pětkrát.' },
         pease: { name: 'Zasít hrách a tuřín', desc: 'Rada koupí semena rychlých plodin na obecní půdu. Jednou zaplatit a úroda bude větší.' },
-        guards: { name: 'Zdvojit stráže', desc: 'Víc biřiců v ulicích a u sýpek. Klid ve městě, méně útěků, stojí to peníze.' },
+        guards: { name: 'Zdvojit stráže', desc: 'Víc biřiců v ulicích a u sýpek. Klid ve městě, stojí to peníze.' },
       },
       petitions: {
         speculator: {
@@ -259,7 +271,7 @@ export const SC = {
           who: 'hlásí rychtář z předměstí',
           body: 'Pole jsou zase pod vodou. Sedláci chtějí kopat strouhy, kněz navrhuje procesí za konec deště.',
           choices: { drain: 'Zaplatit kopání strouh (−100 kop)', procession: 'Uspořádat procesí' },
-          results: { drain: 'Voda z polí odtekla. Úroda bude o něco lepší.', procession: 'Procesí lidi potěšilo. Pršelo dál a chodník se rozbahnil.' },
+          results: { drain: 'Voda z polí odtekla. Úroda bude o něco lepší.', procession: 'Procesí lidi potěšilo. Pršelo dál a cesty se rozbahnily.' },
         },
         raiders: {
           title: 'Hladoví u sýpky',
@@ -273,10 +285,10 @@ export const SC = {
           who: 'píše rychtář za všechny vsi',
           body: 'Děti na vsích umírají hlady. Sedláci prosí, ať jim rada vydá část osiva k jídlu. Do žní zbývá jen pár týdnů.',
           choices: { give: 'Vydat dvanáct vozů osiva', refuse: 'Osivo je pro žně' },
-          results: { give: 'Vsi se najedly. Na polích bude o to méně.', refuse: 'Sedláci odešli s prázdnými rukama a s kletbou na rtech.' },
+          results: { give: 'Vsi se najedly. Na polích bude o to méně a v létě to poznáš.', refuse: 'Sedláci odešli s prázdnými rukama a s kletbou na rtech.' },
         },
       },
-      history: 'Týnec je vymyšlený, hlad skutečný. Od jara 1315 tři roky pršelo a bylo chladno, obilí shnilo a k tomu přišel mor dobytka. Obilí zdražilo na dvojnásobek. Vládci zakazovali vývoz, stanovovali ceny (v Anglii to selhalo) a omezovali vaření piva. Zemřelo 5 až 15 % obyvatel severní Evropy. V Čechách byl podobný hlad v letech 1281 až 1282.',
+      history: 'Týnec je vymyšlený, hlad skutečný. Od jara 1315 tři roky pršelo a bylo chladno, obilí shnilo a k tomu přišel mor dobytka. Vládci zakazovali vývoz, stanovovali ceny (v Anglii to selhalo) a omezovali vaření piva. Zemřelo 5 až 15 % obyvatel severní Evropy. V Čechách byl podobný hlad v letech 1281 až 1282.',
     },
   } as Record<string, CrisisText>,
 };

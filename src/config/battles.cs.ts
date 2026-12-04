@@ -1,6 +1,6 @@
 // In-game text (Czech) for battle mode. Code refers to keys only.
 
-import type { ScenarioTag } from './scenarios.cs';
+import { plural, type ScenarioTag } from './scenarios.cs';
 import type { UnitKind } from './battles';
 
 export interface BattleText {
@@ -30,11 +30,11 @@ export const BT = {
     start: 'Do boje',
     timeLeft: 'Zbývá',
     capture: 'Vlajka',
-    men: (n: number) => `${n} mužů`,
+    men: (n: number) => plural(n, 'muž', 'muži', 'mužů'),
     morale: 'Morálka',
     routed: 'prchá',
     help: 'Ťukni na svůj oddíl, pak na místo (jdi) nebo na nepřítele (útoč). Beranidlo pošli na bránu, žebříky na hradbu, oddíl uvnitř hradeb na bránu (otevře ji).',
-    helpShort: 'Vyber oddíl a ťukni, kam má jít.',
+    helpShort: 'Ťukni, kam má jít, nebo na nepřítele.',
     orders: { hold: 'stojí', move: 'jde', attack: 'útočí', siege: 'ostřeluje', ram: 'bije do brány', ladder: 'staví žebříky', open: 'otevírá bránu' } as Record<string, string>,
     hold: 'Stůj',
     all: 'Všichni',
@@ -47,6 +47,7 @@ export const BT = {
       routed: 'Nepřítel se rozprchl.',
       time: 'Obránci vydrželi.',
     } as Record<string, string>,
+    reasonOwnRouted: 'Tvoje vojsko se rozprchlo.',
     really: 'Jak to bylo doopravdy',
     again: 'Hrát znovu',
     menu: 'Menu',
@@ -57,7 +58,7 @@ export const BT = {
     militia: 'domobrana',
     knights: 'jízda',
     archers: 'střelci',
-    gunners: 'mušketýři',
+    gunners: 'střelci z pušek',
     ladders: 'žebříky',
     ram: 'beranidlo',
     catapult: 'prak',
@@ -68,7 +69,7 @@ export const BT = {
       name: 'Obrana Brna',
       place: 'Brno, léto 1645',
       tag: 'history',
-      intro: 'Švédská armáda generála Torstenssona obléhá Brno už třetí měsíc. Ve městě je pár set vojáků plukovníka de Souches a ozbrojení měšťané se studenty. Děla bijí do hradeb a pěchota se chystá k útoku.',
+      intro: 'Švédská armáda Lennarta Torstenssona obléhá Brno už přes tři měsíce. Ve městě je pár set vojáků plukovníka de Souches a ozbrojení měšťané se studenty. Děla bijí do hradeb a pěchota se chystá k útoku.',
       goal: 'Vydrž do poledne. Nepusť Švédy k vlajce na náměstí. De Souches s páterem Středou (zlatá aura) drží blízké oddíly v boji, pošli je tam, kde hoří.',
       units: {
         musketeers: 'Mušketýři de Souches',
@@ -103,7 +104,7 @@ export const BT = {
       name: 'Hrad Torquilstone',
       place: 'Anglie, 12. století, podle románu Ivanhoe',
       tag: 'book',
-      intro: 'Normanský baron Front-de-Boeuf drží na svém hradě zajatce: Sasa Cedrica, lady Rowenu i zraněného Ivanhoea. Před hradem se sešli zbojníci lučištníka Locksleyho, Cedricovi Sasové a tajemný Černý rytíř.',
+      intro: 'Normanský baron Front-de-Boeuf drží na svém hradě zajatce: lady Rowenu, zraněného Ivanhoea a další. Sas Cedric z hradu unikl v přestrojení a teď stojí před hradbami se svými muži, se zbojníky lučištníka Locksleyho a s tajemným Černým rytířem.',
       goal: 'Prolom bránu nebo vylez na hradby a obsaď nádvoří u vlajky. Máš osm minut.',
       units: {
         yeomen: 'Locksleyho lučištníci',
@@ -120,7 +121,7 @@ export const BT = {
         servants: 'Hradní čeleď',
         bracy: 'Družina De Bracyho',
       },
-      events: ['Ulrika, poslední Saska z hradu, zapálila sklepy. Hrad hoří a obránci propadají panice!'],
+      events: ['Ulrika, dcera někdejšího saského pána hradu, zapálila sklepy. Hrad hoří a obránci propadají panice!'],
       win: 'Hrad padl, zajatci jsou volní.',
       lose: 'Hradby vydržely. Zajatci zůstávají v podzemí.',
       history: 'Torquilstone je vymyšlený hrad z románu Waltera Scotta Ivanhoe (1819), dnes volného díla. V knize hrad obléhají Locksley se zbojníky, Černý rytíř (převlečený král Richard) a Cedric. Černý rytíř vyrazí branku a uvnitř hrad zapálí Ulrika. Front-de-Boeuf zahyne v plamenech a hrad lehne popelem (kapitoly 31 a 32).',
@@ -129,7 +130,7 @@ export const BT = {
       name: 'Karlštejn',
       place: 'Karlštejn, 1422',
       tag: 'history',
-      intro: 'Pražané a polský kníže Zikmund Korybutovič obléhají Karlštejn, hrad s korunovačními klenoty. Mají praky a děla, posádka jen pár set mužů. Hradby jsou silné, ale kameny létají celý den.',
+      intro: 'Pražané a litevský kníže Zikmund Korybutovič obléhají Karlštejn, hrad s korunovačními klenoty. Mají praky a děla, posádka jen pár set mužů. Hradby jsou silné, ale kameny létají celý den.',
       goal: 'Vydrž šest minut. Nepusť útočníky na nádvoří k vlajce.',
       units: {
         crossbows: 'Kušiníci nad branou',
@@ -149,10 +150,10 @@ export const BT = {
         ladders2: 'Útočníci se žebříky',
         polishHorse: 'Polští jezdci',
       },
-      events: ['Podle pozdější pověsti házeli obléhatelé přes hradby mrtvoly a hnůj, aby posádku zamořili. Současné kroniky to nepotvrzují.'],
+      events: ['Podle pozdější pověsti házeli obléhatelé přes hradby mrtvoly a hnůj, aby posádku zamořili. Dobové kroniky to nepotvrzují.'],
       win: 'Útočníci se stáhli. Hrad i klenoty zůstaly.',
       lose: 'Útočníci jsou na nádvoří. Takhle to doopravdy nedopadlo.',
-      history: 'Na jaře 1422 oblehli Karlštejn Pražané s polským knížetem Zikmundem Korybutovičem. Měli děla a čtyři až pět praků, posádka čítala několik set mužů. Hrad po měsících obléhání nedobyli. Příběh o mrtvolách a hnoji vhozených přes hradby se objevuje až v 17. století, současné prameny ho nemají.',
+      history: 'Na jaře 1422 oblehli Karlštejn Pražané s litevským knížetem Zikmundem Korybutovičem (synovcem polského krále). Měli děla a čtyři až pět praků, posádka čítala několik set mužů. Hrad po měsících obléhání nedobyli. Příběh o mrtvolách a hnoji vhozených přes hradby se objevuje až v 17. století, dobové prameny ho nemají.',
     },
     gaillard: {
       name: 'Château Gaillard',
@@ -180,7 +181,7 @@ export const BT = {
       events: [],
       win: 'Hrad padl. Normandie patří Francii.',
       lose: 'Hrad vydržel. Takhle to doopravdy nedopadlo.',
-      history: 'Château Gaillard postavil Richard Lví srdce v letech 1196 až 1198. Filip II. ho obléhal od srpna 1203, 6. března 1204 se hrad vzdal. Francouzi nejdřív podkopali zevní věž. Do střední části se podle tradice dostali vojáci latrínovým žlabem, podle jiného podání oknem kaple, a otevřeli zevnitř. Roger de Lacy předtím vyhnal civilisty, část jich přezimovala v příkopu mezi liniemi. Pád hradu otevřel Francii cestu do Normandie.',
+      history: 'Château Gaillard postavil Richard Lví srdce v letech 1196 až 1198. Filip II. ho obléhal od srpna 1203, 6. března 1204 se hrad vzdal. Francouzi nejdřív podkopali zevní věž. Do střední části se podle tradice dostali vojáci latrínovým žlabem, podle jiného podání oknem kaple, a otevřeli bránu zevnitř. Roger de Lacy předtím vyhnal civilisty, část jich přezimovala v příkopu mezi liniemi. Pád hradu otevřel Francii cestu do Normandie.',
     },
     troja: {
       name: 'Pád Tróje',
@@ -211,7 +212,7 @@ export const BT = {
       place: 'Orléans, 7. května 1429',
       tag: 'history',
       intro: 'Angličané obléhají Orléans od října. Teď je ale řada na Francouzích: s Johankou z Arku útočí na Les Tourelles, pevnost na jižním konci mostu přes Loiru, a na hliněný bulvár před ní.',
-      goal: 'Dobyj bulvár a pevnost, obsaď vlajku. Johanka (zlatá aura) drží blízké oddíly v boji. Měšťané z města přijdou přes most, až na rozbitý oblouk položí trám.',
+      goal: 'Vezmi útokem bulvár a pevnost a obsaď vlajku. Johanka (zlatá aura) drží blízké oddíly v boji. Měšťané z města přijdou přes most, až na rozbitý oblouk položí trám.',
       units: {
         joan: 'Johanka z Arku',
         lahire: 'La Hire a Gaskoňci',
@@ -225,7 +226,7 @@ export const BT = {
         longbows: 'Angličtí lučištníci',
         longbows2: 'Angličtí lučištníci',
         glasdale: 'Glasdaleovi zbrojnoši',
-        gunners: 'Anglická děla na věži',
+        gunners: 'Angličtí puškaři na věži',
         garrison: 'Posádka Tourelles',
         longbows3: 'Lučištníci nad mostem',
       },
@@ -238,7 +239,7 @@ export const BT = {
       ],
       win: 'Les Tourelles padly. Obléhání Orléansu skončilo.',
       lose: 'Angličané se udrželi. Takhle to doopravdy nedopadlo.',
-      history: 'Angličané obléhali Orléans od 12. října 1428. Johanka z Arku dorazila 29. dubna 1429 a 7. května Francouzi zaútočili na Les Tourelles, předmostí na jižním břehu Loiry. Johanku zasáhl šíp z kuše, ošetřili ji a večer byla zpět v boji. Pevnost padla, velitel William Glasdale se utopil, když se pod ním propadl hořící most. Angličané 8. května odtáhli; Orléans to slaví dodnes. Bitva na mapě je zjednodušená.',
+      history: 'Angličané obléhali Orléans od 12. října 1428. Johanka z Arku dorazila 29. dubna 1429 a 7. května Francouzi zaútočili na Les Tourelles, předmostí na jižním břehu Loiry. Johanku zasáhl šíp z kuše, ošetřili ji a večer byla zpět v boji. Pevnost padla; velitel William Glasdale se podle dobových zpráv utopil v Loiře, když se pod ním propadl most. Angličané 8. května odtáhli; Orléans to slaví dodnes. Bitva na mapě je zjednodušená.',
     },
   } as Record<string, BattleText>,
 };

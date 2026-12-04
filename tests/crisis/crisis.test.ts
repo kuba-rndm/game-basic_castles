@@ -55,6 +55,25 @@ describe('crisis rules', () => {
     expect(s.sick).toBeGreaterThan(10);
   });
 
+  it('a choice that costs more than the treasury holds is not offered', () => {
+    const s = createCrisis('frost');
+    for (let i = 0; i < 5; i++) {
+      if (s.pending) dispatchCrisis(s, { type: 'answer', choice: lastChoice(s) });
+      dispatchCrisis(s, { type: 'endWeek' });
+    }
+    expect(s.pending).toBe('peat');
+    s.gold = 5;
+    expect(dispatchCrisis(s, { type: 'answer', choice: 'buy' })).toEqual({ ok: false, reason: 'needs' });
+    expect(dispatchCrisis(s, { type: 'answer', choice: 'refuse' }).ok).toBe(true);
+  });
+  it('seed grain cannot be handed out twice', () => {
+    const s = createCrisis('famine');
+    s.pending = 'seedbeg';
+    s.seedGrain = 0;
+    const food = s.food;
+    expect(dispatchCrisis(s, { type: 'answer', choice: 'give' }).ok).toBe(false);
+    expect(s.food).toBe(food);
+  });
   it('is deterministic and survives a JSON round trip', () => {
     const a = createCrisis('plague', 7);
     const b = JSON.parse(JSON.stringify(a)) as CrisisState;

@@ -113,7 +113,11 @@ export function canEnact(s: CrisisState, id: string): CrisisResult {
 }
 
 export function choiceAllowed(s: CrisisState, c: PetitionChoice): boolean {
-  return !c.needs || s.decrees.includes(c.needs);
+  if (c.needs && !s.decrees.includes(c.needs)) return false;
+  // Whatever the choice takes must be there: gold in the treasury, seed grain in the store.
+  if (s.gold + (c.gold ?? 0) < 0) return false;
+  if (s.seedGrain + (c.seedGrain ?? 0) < 0) return false;
+  return true;
 }
 
 export function dispatchCrisis(s: CrisisState, cmd: CrisisCommand): CrisisResult {

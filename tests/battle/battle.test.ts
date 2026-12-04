@@ -119,6 +119,33 @@ describe('siege mechanics', () => {
     run(s, 50);
     expect(s.squads[d.id]?.hp ?? 0).toBeLessThan(hp);
   });
+  it('a squad ordered onto an unreachable target still fights back when attacked', () => {
+    const s = createBattle('gaillard');
+    only(s, (n) => n === 'sergeants' || n === 'innerCrossbows' || n === 'outerGuard');
+    const a = byName(s, 'sergeants');
+    const guard = byName(s, 'outerGuard');
+    const hp = guard.hp;
+    dispatchBattle(s, { type: 'order', id: a.id, order: { t: 'attack', id: byName(s, 'innerCrossbows').id } });
+    guard.x = a.x + 1;
+    guard.y = a.y;
+    run(s, 100);
+    expect(s.squads[guard.id]?.hp ?? 0).toBeLessThan(hp);
+  });
+  it('a siege engine that was moved goes back to firing on its own', () => {
+    const s = createBattle('gaillard');
+    only(s, (n) => n === 'petraries' || n === 'lacy');
+    const c = byName(s, 'petraries');
+    dispatchBattle(s, { type: 'order', id: c.id, order: { t: 'move', x: c.x + 2, y: c.y } });
+    run(s, 400);
+    expect(s.squads[c.id].order.t).toBe('hold');
+    expect(s.hp.some((h, i) => h > 0 && h < 600 && s.tiles[i] === Tile.Wall)).toBe(true);
+  });
+  it('rejects broken orders', () => {
+    const s = createBattle('troja');
+    const archers = byName(s, 'archers');
+    expect(dispatchBattle(s, { type: 'order', id: archers.id, order: { t: 'move', x: NaN, y: 1 } })).toBe(false);
+    expect(dispatchBattle(s, { type: 'order', id: archers.id, order: { t: 'open', tile: idxOf(s, 18, 13) } })).toBe(false);
+  });
   it('an uncontested squad at the flag takes it', () => {
     const s = createBattle('torquilstone');
     only(s, (n) => n === 'blackKnight' || n === 'bracy');

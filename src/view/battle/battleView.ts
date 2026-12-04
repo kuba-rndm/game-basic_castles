@@ -83,7 +83,13 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   const isSiege = (x: Squad) => x.kind === 'ram' || x.kind === 'catapult' || x.kind === 'cannon';
 
   // ---------- input ----------
-  cv.addEventListener('pointerdown', (e) => {
+  // A tap gives orders; a drag pans the map on narrow screens, so act on release and only if the finger stayed put.
+  let down: { x: number; y: number; scroll: number } | null = null;
+  cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, scroll: field.scrollLeft }; });
+  cv.addEventListener('pointerup', (e) => {
+    const d0 = down;
+    down = null;
+    if (!d0 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 8 || Math.abs(field.scrollLeft - d0.scroll) > 4) return;
     if (s.outcome) return;
     const r = cv.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * s.w;
@@ -107,10 +113,11 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     let any = false;
     for (const sel of targets) {
       let order: Order;
-      if (hit && !isSiege(sel)) order = { t: 'attack', id: hit.id };
+      const ranged = sel.kind === 'archers' || sel.kind === 'gunners';
+      if (sel.kind === 'ladders' && tt === Tile.Wall) order = { t: 'ladder', tile }; // a manned wall is still a wall to climb
+      else if (hit && !isSiege(sel)) order = { t: 'attack', id: hit.id };
       else if (isSiege(sel) && isBreakable(tt) && (sel.kind !== 'ram' || tt === Tile.Gate)) order = { t: 'siege', tile };
-      else if (sel.kind === 'ladders' && tt === Tile.Wall) order = { t: 'ladder', tile };
-      else if (tt === Tile.Gate && sel.side === 'atk' && !isSiege(sel) && insideMask(s)[tileIndexAt(s, sel.x, sel.y)]) order = { t: 'open', tile };
+      else if (tt === Tile.Gate && sel.side === 'atk' && !isSiege(sel) && !ranged && insideMask(s)[tileIndexAt(s, sel.x, sel.y)]) order = { t: 'open', tile };
       else if (selectAll && isSiege(sel)) continue; // engines stay where they are when the whole army moves
       else order = { t: 'move', x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5 };
       if (dispatchBattle(s, { type: 'order', id: sel.id, order })) any = true;
@@ -126,18 +133,25 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       turnMode = b.dataset.mode === 'turn';
       if (turnMode) { speed = 0; turnLeft = 0; } else if (speed === 0 && !s.outcome && started) speed = 1;
     } else if (b.dataset.speed) speed = Number(b.dataset.speed);
-    else if (b.dataset.turn) { turnLeft = BATTLE.turnTicks; speed = 1; }
-    else if (b.dataset.sel) { selected = Number(b.dataset.sel); selectAll = false; }
-    else if (b.dataset.all) { selectAll = !selectAll; selected = null; }
+    else if (b.dataset.turn) { if (turnLeft <= 0) { turnLeft = BATTLE.turnTicks; speed = 1; } }
     else if (b.dataset.hold) for (const m of selectAll ? mine() : selected !== null && s.squads[selected] ? [s.squads[selected]] : []) dispatchBattle(s, { type: 'order', id: m.id, order: { t: 'hold' } });
     else if (b.dataset.start) { started = true; q('modal').hidden = true; speed = turnMode ? 0 : 1; }
     else if (b.dataset.again) restart();
     renderUi();
   });
+  // Cards are re-rendered while hp changes, so select on press, not on click (a click can straddle a re-render).
+  q('cards').addEventListener('pointerdown', (e) => {
+    const b = (e.target as HTMLElement).closest('button') as HTMLElement | null;
+    if (!b) return;
+    if (b.dataset.sel) { selected = Number(b.dataset.sel); selectAll = false; }
+    else if (b.dataset.all) { selectAll = !selectAll; selected = null; }
+    renderUi();
+  });
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && started && !s.outcome) {
       e.preventDefault();
-      if (turnMode) { turnLeft = BATTLE.turnTicks; speed = 1; } else speed = speed ? 0 : 1;
+      if (!turnMode) speed = speed ? 0 : 1;
+      else if (turnLeft <= 0) { turnLeft = BATTLE.turnTicks; speed = 1; }
       renderUi();
     }
   });
@@ -150,6 +164,11 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     map = renderMap(s);
     mapVersion = s.mapVersion;
     notesSeen = 0;
+    turnLeft = 0;
+    acc = 0;
+    inspect = null;
+    marker = null;
+    prev = new Map();
     started = true;
     q('modal').hidden = true;
     speed = turnMode ? 0 : 1;
@@ -207,7 +226,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     const won = o.winner === sc.player;
     const m = q('modal');
     m.hidden = false;
-    m.innerHTML = `<div class="sc-mcard"><h2>${won ? U.won : U.lost}</h2><p><b>${won ? T.win : T.lose}</b> ${U.reason[o.reason]}</p>
+    m.innerHTML = `<div class="sc-mcard"><h2>${won ? U.won : U.lost}</h2><p><b>${won ? T.win : T.lose}</b> ${o.reason === 'routed' && !won ? U.reasonOwnRouted : U.reason[o.reason]}</p>
       <h3>${U.really}</h3><p class="sc-hist">${T.history}</p>
       <div class="sc-mbtns"><button data-again="1" class="sc-primary">${U.again}</button><a class="sc-btn" href="?">${U.menu}</a></div></div>`;
   }
@@ -234,15 +253,15 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         tickBattle(s);
         acc -= TICK_MS;
         n++;
-        if (turnMode && --turnLeft <= 0) { speed = 0; acc = 0; break; }
+        if (turnMode && --turnLeft <= 0) { turnLeft = 0; speed = 0; acc = 0; break; }
       }
       alpha = Math.min(1, acc / TICK_MS);
       if (s.outcome) showOutcome();
     } else alpha = 1;
     if (s.notes.length > notesSeen) {
-      const ev = T.events[s.notes[notesSeen]];
+      const texts = s.notes.slice(notesSeen).map((i) => T.events[i]).filter(Boolean);
       notesSeen = s.notes.length;
-      if (ev) toast(ev);
+      if (texts.length) toast(texts.join(' '));
     }
     if (toastUntil && now > toastUntil) { q('toast').hidden = true; toastUntil = 0; }
     const key = s.hp.map((h) => Math.ceil(h / 100)).join();

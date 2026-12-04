@@ -94,12 +94,12 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const tiles = [
       statTile(C.stats.pop, fmt(s.pop), d(s.pop, prev && s.history.length > 1 ? s.history[s.history.length - 2].pop : sc.start.pop)),
       sc.plague ? statTile(C.stats.sick, fmt(s.sick), '', s.sick > s.pop * 0.03 ? 'warn' : '') : '',
-      sc.frost ? statTile(C.stats.temp, `${prev?.temp ?? sc.frost.temp[0]} °C`, '', 'cold') : '',
+      sc.frost ? statTile(C.stats.temp, `${sc.frost.temp[Math.min(s.week, sc.frost.temp.length - 1)]} °C`.replace('-', '−'), '', 'cold') : '',
       statTile(C.stats.dead, fmt(s.dead), prev?.died ? `<i class="neg">+${fmt(prev.died)}</i>` : ''),
-      statTile(C.stats.food, `${fmt(s.food)} ${C.units.food}`, C.foodWeeks(foodWeeks), foodWeeks < 3 ? 'warn' : ''),
-      sc.harvest ? statTile(C.stats.seed, `${fmt(s.seedGrain)} ${C.units.food}`, s.week <= sc.harvest.week ? `×${sc.harvest.yieldPerSeed} v ${sc.harvest.week + 1}. týdnu` : '') : '',
-      sc.frost ? statTile(C.stats.fuel, `${fmt(s.fuel)} ${C.units.fuel}`, '', s.fuel < 10 ? 'warn' : '') : '',
-      statTile(C.stats.gold, `${fmt(s.gold)} ${C.units.gold}`, upkeepOf(s) ? `−${upkeepOf(s)}/týd.` : ''),
+      statTile(C.stats.food, C.amount.food(s.food), C.foodWeeks(foodWeeks), foodWeeks < 3 ? 'warn' : ''),
+      sc.harvest ? statTile(C.stats.seed, C.amount.food(s.seedGrain), s.week <= sc.harvest.week ? C.harvestIn(sc.harvest.yieldPerSeed, sc.harvest.week + 1) : '') : '',
+      sc.frost ? statTile(C.stats.fuel, C.amount.fuel(s.fuel), '', s.fuel < 10 ? 'warn' : '') : '',
+      statTile(C.stats.gold, C.amount.gold(s.gold), upkeepOf(s) ? C.upkeepShort(upkeepOf(s)) : ''),
     ];
     const ord = Math.round(s.order);
     tiles.push(`<div class="sc-stat sc-order ${ord < 25 ? 'warn' : ''}"><span>${C.stats.order}</span><b>${ord}</b><div class="sc-bar"><i style="width:${ord}%"></i></div></div>`);
@@ -112,7 +112,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const lines: string[] = [];
     if (prev.temp !== undefined) lines.push(R.temp(prev.temp));
     if (prev.harvested > 0) lines.push(R.harvest(Math.round(prev.harvested)));
-    else if (sc.harvest && s.week <= sc.harvest.week) lines.push(R.seedLeft(Math.round(s.seedGrain), sc.harvest.week - s.week + 1));
+    else if (sc.harvest && s.week <= sc.harvest.week) lines.push(R.seedLeft(Math.round(s.seedGrain), sc.harvest.week - s.week));
     if (sc.plague) lines.push(prev.sick < 1 ? R.sickNone : prev.sick < s.pop * 0.02 ? R.sickFew(prev.sick) : R.sickMany(prev.sick));
     lines.push(prev.died ? R.died(prev.died) : R.noneDied);
     if (prev.fled) lines.push(R.fled(prev.fled));
