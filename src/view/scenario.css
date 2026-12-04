@@ -122,6 +122,7 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-ucard b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff3d6; }
 .sc-ucard small { font-size: 11.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-ucard.routed { opacity: 0.55; }
+.sc-ucard.sc-all { width: 112px; border-style: dashed; }
 .sc-hp, .sc-mor { display: block; height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; overflow: hidden; }
 .sc-hp i { display: block; height: 100%; background: #88a6d6; }
 .sc-mor i { display: block; height: 100%; background: var(--gold); }

@@ -18,6 +18,8 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   const U = BT.ui;
   let s: BattleState = createBattle(id, seed);
   let selected: number | null = null;
+  /** Orders go to every squad of the player's army (the "all" button). */
+  let selectAll = false;
   let turnMode = matchMedia('(pointer: coarse)').matches;
   let speed = 0; // paused until the intro is closed
   let turnLeft = 0;
@@ -94,20 +96,26 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     }
     if (hit && hit.side === sc.player) {
       selected = hit.id;
+      selectAll = false;
       return renderUi();
     }
     if (hit) inspect = hit.id;
-    const sel = selected !== null ? s.squads[selected] : undefined;
-    if (!sel) return renderUi();
+    const targets = selectAll ? mine().filter((m) => !m.routed) : selected !== null && s.squads[selected] ? [s.squads[selected]] : [];
+    if (!targets.length) return renderUi();
     const tile = tileIndexAt(s, x, y);
     const tt = s.tiles[tile];
-    let order: Order;
-    if (hit && !isSiege(sel)) order = { t: 'attack', id: hit.id };
-    else if (isSiege(sel) && isBreakable(tt) && (sel.kind !== 'ram' || tt === Tile.Gate)) order = { t: 'siege', tile };
-    else if (sel.kind === 'ladders' && tt === Tile.Wall) order = { t: 'ladder', tile };
-    else if (tt === Tile.Gate && sel.side === 'atk' && !isSiege(sel) && insideMask(s)[tileIndexAt(s, sel.x, sel.y)]) order = { t: 'open', tile };
-    else order = { t: 'move', x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5 };
-    if (dispatchBattle(s, { type: 'order', id: sel.id, order })) marker = { x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5, t: performance.now() };
+    let any = false;
+    for (const sel of targets) {
+      let order: Order;
+      if (hit && !isSiege(sel)) order = { t: 'attack', id: hit.id };
+      else if (isSiege(sel) && isBreakable(tt) && (sel.kind !== 'ram' || tt === Tile.Gate)) order = { t: 'siege', tile };
+      else if (sel.kind === 'ladders' && tt === Tile.Wall) order = { t: 'ladder', tile };
+      else if (tt === Tile.Gate && sel.side === 'atk' && !isSiege(sel) && insideMask(s)[tileIndexAt(s, sel.x, sel.y)]) order = { t: 'open', tile };
+      else if (selectAll && isSiege(sel)) continue; // engines stay where they are when the whole army moves
+      else order = { t: 'move', x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5 };
+      if (dispatchBattle(s, { type: 'order', id: sel.id, order })) any = true;
+    }
+    if (any) marker = { x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5, t: performance.now() };
     renderUi();
   });
 
@@ -119,8 +127,9 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       if (turnMode) { speed = 0; turnLeft = 0; } else if (speed === 0 && !s.outcome && started) speed = 1;
     } else if (b.dataset.speed) speed = Number(b.dataset.speed);
     else if (b.dataset.turn) { turnLeft = BATTLE.turnTicks; speed = 1; }
-    else if (b.dataset.sel) selected = Number(b.dataset.sel);
-    else if (b.dataset.hold && selected !== null) dispatchBattle(s, { type: 'order', id: selected, order: { t: 'hold' } });
+    else if (b.dataset.sel) { selected = Number(b.dataset.sel); selectAll = false; }
+    else if (b.dataset.all) { selectAll = !selectAll; selected = null; }
+    else if (b.dataset.hold) for (const m of selectAll ? mine() : selected !== null && s.squads[selected] ? [s.squads[selected]] : []) dispatchBattle(s, { type: 'order', id: m.id, order: { t: 'hold' } });
     else if (b.dataset.start) { started = true; q('modal').hidden = true; speed = turnMode ? 0 : 1; }
     else if (b.dataset.again) restart();
     renderUi();
@@ -137,6 +146,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   function restart(): void {
     s = createBattle(id, seed + 1);
     selected = null;
+    selectAll = false;
     map = renderMap(s);
     mapVersion = s.mapVersion;
     notesSeen = 0;
@@ -164,20 +174,20 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       ? `<button data-turn="1" class="sc-turn ${turnLeft > 0 ? 'dim' : ''}">${turnLeft > 0 ? U.turnRunning : U.nextTurn}</button>`
       : [[0, U.pause], [1, '1×'], [2, '2×']].map(([v, t]) => `<button data-speed="${v}" class="${speed === v ? 'on' : ''}">${t}</button>`).join('');
     if (sp.dataset.html !== spHtml) { sp.innerHTML = spHtml; sp.dataset.html = spHtml; }
-    const cards = mine()
+    const cards = `<button class="sc-ucard sc-all ${selectAll ? 'on' : ''}" data-all="1"><b>${U.all}</b><small>${U.allHint}</small></button>` + mine()
       .map((x) => {
         const m = men(x);
         const pct = Math.round((x.hp / x.maxHp) * 100);
         const mor = Math.max(0, Math.round(Math.min(100, x.morale)));
         const status = x.routed ? U.routed : U.orders[x.kind === 'ram' && x.order.t === 'siege' ? 'ram' : x.order.t];
-        return `<button class="sc-ucard ${x.id === selected ? 'on' : ''} ${x.routed ? 'routed' : ''}" data-sel="${x.id}">
+        return `<button class="sc-ucard ${x.id === selected || (selectAll && !x.routed) ? 'on' : ''} ${x.routed ? 'routed' : ''}" data-sel="${x.id}">
           <b>${T.units[x.name] ?? x.name}</b><small>${BT.kind[x.kind]} · ${U.men(m)} · ${status}</small>
           <span class="sc-hp"><i style="width:${pct}%"></i></span><span class="sc-mor"><i style="width:${mor}%"></i></span></button>`;
       })
       .join('');
     const cardsEl = q('cards');
     if (cardsEl.dataset.html !== cards) { cardsEl.innerHTML = cards; cardsEl.dataset.html = cards; }
-    const sel = selected !== null ? s.squads[selected] : undefined;
+    const sel = selectAll || (selected !== null ? s.squads[selected] : undefined);
     const foe = inspect !== null ? s.squads[inspect] : undefined;
     const foeText = foe ? ` · ${U.enemy}: <b>${T.units[foe.name] ?? foe.name}</b> (${BT.kind[foe.kind]}, ${U.men(men(foe))}${foe.routed ? `, ${U.routed}` : ''})` : '';
     const hint = (sel ? `${U.helpShort} <button data-hold="1">${U.hold}</button>` : U.help) + foeText;
@@ -271,7 +281,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       const px = (p.x + (x.x - p.x) * alpha) * TS;
       const py = (p.y + (x.y - p.y) * alpha) * TS;
       const moving = Math.abs(p.x - x.x) + Math.abs(p.y - x.y) > 0.001;
-      if (x.id === selected) {
+      if (x.id === selected || (selectAll && x.side === sc.player && !x.routed)) {
         ctx.strokeStyle = '#ffd36b';
         ctx.lineWidth = 1;
         ctx.beginPath();

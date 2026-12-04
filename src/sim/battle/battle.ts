@@ -39,6 +39,8 @@ export interface Squad {
   path: number[];
   /** What the current path leads to (tile index), -1 if none. */
   pathGoal: number;
+  /** Tile the current path actually ends on (the goal, or the closest reachable tile to it). */
+  pathEnd: number;
   pathVersion: number;
   cd: number;
   /** Ticks spent on the current ladder. */
@@ -138,7 +140,7 @@ function addSquad(s: BattleState, q: SquadSpec): void {
     const id2 = s.nextId++;
     s.squads[id2] = {
       id: id2, side: q.side, kind: q.kind, name: q.name, x: q.x + 0.5, y: q.y + 0.5, hp: men * st.hp, maxHp: men * st.hp,
-      morale: q.morale ?? 100, order: { t: 'hold' }, path: [], pathGoal: -1, pathVersion: -1, cd: 0, busy: 0, routed: false,
+      morale: q.morale ?? 100, order: { t: 'hold' }, path: [], pathGoal: -1, pathEnd: -1, pathVersion: -1, cd: 0, busy: 0, routed: false,
       calm: 999, homeX: q.x + 0.5, homeY: q.y + 0.5, rangeAdd: q.range ?? 0, aura: !!q.aura,
     };
   }
@@ -478,16 +480,24 @@ function missileMod(s: BattleState, t: Squad): number {
   return m;
 }
 
-/** Melee needs both on the wall or both below (a ladder or rubble bridges the gap). */
+/**
+ * Melee needs both on the wall or both below. A ladder bridges the gap, and so do the stairs on the inner side:
+ * a squad standing inside the walls can fight the men on the wall-walk above it.
+ */
 function canMelee(s: BattleState, a: Squad, b: Squad): boolean {
-  return onWall(s, a) === onWall(s, b) || s.ladders.includes(idx(s, Math.floor(a.x), Math.floor(a.y))) || s.ladders.includes(idx(s, Math.floor(b.x), Math.floor(b.y)));
+  if (onWall(s, a) === onWall(s, b)) return true;
+  const ia = idx(s, Math.floor(a.x), Math.floor(a.y));
+  const ib = idx(s, Math.floor(b.x), Math.floor(b.y));
+  if (s.ladders.includes(ia) || s.ladders.includes(ib)) return true;
+  const inside = insideMask(s);
+  return !!inside[onWall(s, a) ? ib : ia];
 }
 
 /** Defenders on a wall hurt attackers at its foot. Returns true when it did. */
 function dropStones(s: BattleState, q: Squad): boolean {
   if (q.side !== 'def' || !onWall(s, q) || q.cd > 0) return false;
   for (const t of alive(s, 'atk'))
-    if (!t.routed && dist(q, t) <= 1.6 && !onWall(s, t)) {
+    if (!t.routed && dist(q, t) <= 1.6 && !onWall(s, t) && !insideMask(s)[tileIndexAt(s, t.x, t.y)]) {
       q.cd = 10;
       damage(s, t, Math.max(U[q.kind].melee, 0.03) * 10 * men(q) * BATTLE.wallDrop * U[t.kind].missileTaken, q);
       s.fx.push({ k: 'stone', x0: q.x, y0: q.y, x1: t.x, y1: t.y, t: s.tick });
@@ -499,7 +509,7 @@ function dropStones(s: BattleState, q: Squad): boolean {
 function meleeHit(s: BattleState, q: Squad, t: Squad): void {
   const st = U[q.kind];
   let dmg = st.melee * men(q) * (0.8 + nextFloat(s.rng) * 0.4);
-  if (onWall(s, t) && t.side === 'def' && !onWall(s, q)) dmg *= BATTLE.wallCover;
+  if (onWall(s, t) && t.side === 'def' && !onWall(s, q) && !insideMask(s)[tileIndexAt(s, q.x, q.y)]) dmg *= BATTLE.wallCover;
   if (q.kind === 'knights' && (t.kind === 'archers' || t.kind === 'gunners' || t.kind === 'catapult' || t.kind === 'cannon')) dmg *= 1.5;
   damage(s, t, dmg, q);
 }
@@ -551,9 +561,25 @@ function nearestEnemy(s: BattleState, q: Squad, range: number, needReach = false
 
 function reachable(s: BattleState, q: Squad, t: Squad): boolean {
   const ti = tileIndexAt(s, t.x, t.y);
-  if (!passable(s, q.side, ti)) return false;
-  const p = findPath(s, q.side, tileIndexAt(s, q.x, q.y), ti);
-  return !!p && p.length < 18;
+  const from = tileIndexAt(s, q.x, q.y);
+  if (passable(s, q.side, ti)) {
+    const p = findPath(s, q.side, from, ti);
+    return !!p && p.length < 18;
+  }
+  // The target stands where we cannot go (a wall-walk): good enough if we can get next to it and fight from there.
+  const tx = ti % s.w;
+  const ty = Math.floor(ti / s.w);
+  for (let dy = -1; dy <= 1; dy++)
+    for (let dx = -1; dx <= 1; dx++) {
+      const nx = tx + dx;
+      const ny = ty + dy;
+      if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= s.w || ny >= s.h) continue;
+      const ni = idx(s, nx, ny);
+      if (!passable(s, q.side, ni) || !insideMask(s)[ni]) continue;
+      const p = findPath(s, q.side, from, ni);
+      if (p && p.length < 18) return true;
+    }
+  return false;
 }
 
 function nearestWall(s: BattleState, q: Squad, range: number): number {
@@ -605,21 +631,24 @@ function moveTo(s: BattleState, q: Squad, goal: number, within = 0): boolean {
   }
   if (q.pathGoal !== target || q.pathVersion !== s.mapVersion) {
     const from = tileIndexAt(s, q.x, q.y);
+    let end = target;
     let p = findPath(s, q.side, from, target);
     if (!p) {
       // Unreachable for now (a gate in the way): get as close as the walls allow.
-      const near = closestReachable(s, q.side, from, gc);
-      if (near >= 0 && near !== from) p = findPath(s, q.side, from, near);
+      end = closestReachable(s, q.side, from, gc);
+      p = end === from ? [] : findPath(s, q.side, from, end);
     }
     q.pathGoal = target;
     q.pathVersion = s.mapVersion;
+    q.pathEnd = end;
     q.path = p ?? [];
     if (!p) return false;
   }
   if (!q.path.length) {
-    const c = tileCenter(s, target);
-    if (dist(q, c) < 0.1) return false;
-    q.path = [target];
+    // Last step: settle on the centre of the tile the path ended on (never cut straight to an unreachable goal).
+    const c = tileCenter(s, q.pathEnd);
+    if (dist(q, c) < 0.1 || tileIndexAt(s, q.x, q.y) !== q.pathEnd) return false;
+    q.path = [q.pathEnd];
   }
   const next = tileCenter(s, q.path[0]);
   const here = tileIndexAt(s, q.x, q.y);
@@ -795,7 +824,7 @@ function attackAi(s: BattleState, sc: BattleScenario, mine: Squad[]): void {
     }
     if (q.order.t === 'open' && s.tiles[q.order.tile] === Tile.Gate) continue;
     if (insideMask(s)[tileIndexAt(s, q.x, q.y)]) {
-      const gate = s.tiles.findIndex((t, i) => t === Tile.Gate && dist(q, tileCenter(s, i)) < 12);
+      const gate = openableGate(s, q);
       if (gate >= 0 && !nearestEnemy(s, q, 2, true)) {
         q.order = { t: 'open', tile: gate };
         continue;
@@ -808,6 +837,29 @@ function attackAi(s: BattleState, sc: BattleScenario, mine: Squad[]): void {
     else if (breached(s) || findPath(s, 'atk', tileIndexAt(s, q.x, q.y), flagTile)) q.order = { t: 'move', x: s.flag.x, y: s.flag.y };
     else q.order = { t: 'hold' };
   }
+}
+
+/** Nearest intact gate this squad can reach from the inside (a reachable inner neighbour), or -1. */
+function openableGate(s: BattleState, q: Squad): number {
+  const inside = insideMask(s);
+  const from = tileIndexAt(s, q.x, q.y);
+  let best = -1;
+  let bd = 14;
+  for (let i = 0; i < s.tiles.length; i++) {
+    if (s.tiles[i] !== Tile.Gate) continue;
+    const gx = i % s.w;
+    const gy = Math.floor(i / s.w);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = gx + dx;
+      const ny = gy + dy;
+      if (nx < 0 || ny < 0 || nx >= s.w || ny >= s.h) continue;
+      const ni = idx(s, nx, ny);
+      if (!inside[ni] || !passable(s, 'atk', ni)) continue;
+      const p = findPath(s, 'atk', from, ni);
+      if (p && p.length < bd) { bd = p.length; best = i; }
+    }
+  }
+  return best;
 }
 
 function ladderSpot(s: BattleState, q: Squad, flagTile: number, claimed: Set<number>): number {
