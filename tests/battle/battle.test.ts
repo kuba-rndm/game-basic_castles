@@ -67,6 +67,32 @@ describe('siege mechanics', () => {
     expect(s.ladders).toContain(wall);
     expect(s.squads[q.id].kind).toBe('infantry');
   });
+  it('a hidden way lets attackers into the inner ward, where they unbar the gate', () => {
+    const s = createBattle('gaillard');
+    only(s, (n) => n === 'climbers' || n === 'lacy');
+    const c = byName(s, 'climbers');
+    c.x = 12.5;
+    c.y = 12.5;
+    byName(s, 'lacy').x = 25.5; // keep the defenders out of the way
+    byName(s, 'lacy').y = 6.5;
+    dispatchBattle(s, { type: 'order', id: c.id, order: { t: 'move', x: 12.5, y: 8.5 } });
+    run(s, 300);
+    expect(Math.floor(s.squads[c.id].y)).toBe(8);
+    const gate = idxOf(s, 18, 10);
+    expect(dispatchBattle(s, { type: 'order', id: c.id, order: { t: 'open', tile: gate } })).toBe(true);
+    run(s, 400);
+    expect(s.tiles[gate]).toBe(Tile.BrokenGate);
+  });
+  it('at night the Trojans sleep until the gate opens', () => {
+    const s = createBattle('troja');
+    expect(s.alarm).toBe(false);
+    const o = byName(s, 'odysseus');
+    const gate = idxOf(s, 18, 13);
+    expect(dispatchBattle(s, { type: 'order', id: o.id, order: { t: 'open', tile: gate } })).toBe(true);
+    run(s, 600);
+    expect(s.tiles[gate]).toBe(Tile.BrokenGate);
+    expect(s.alarm).toBe(true);
+  });
   it('an uncontested squad at the flag takes it', () => {
     const s = createBattle('torquilstone');
     only(s, (n) => n === 'blackKnight' || n === 'bracy');
@@ -101,6 +127,19 @@ describe('battle balance (AI against AI)', () => {
     const idle = createBattle('brno', 1);
     run(idle, 4000, ['atk']);
     expect(idle.outcome?.winner).toBe('atk');
+  });
+  it('Karlštejn: an active defence holds, an idle one falls', () => {
+    const ai = createBattle('karlstejn', 1);
+    run(ai, 4000, ['atk', 'def']);
+    expect(ai.outcome?.winner).toBe('def');
+    const idle = createBattle('karlstejn', 1);
+    run(idle, 4000, ['atk']);
+    expect(idle.outcome?.winner).toBe('atk');
+  });
+  it('Troja: doing nothing until dawn loses', () => {
+    const idle = createBattle('troja', 1);
+    run(idle, 4000, ['def']);
+    expect(idle.outcome).toEqual({ winner: 'def', reason: 'time' });
   });
   it('Torquilstone: the AI assault breaks the gate and raises ladders (a close fight), doing nothing loses', () => {
     const ai = createBattle('torquilstone', 1);

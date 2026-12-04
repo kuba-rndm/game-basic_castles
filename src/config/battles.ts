@@ -18,6 +18,8 @@ export interface SquadSpec {
   morale?: number;
   /** Extra range in tiles (longbows). */
   range?: number;
+  /** Attackers who start inside the walls (they do not count when telling inside from outside). */
+  inside?: boolean;
 }
 
 export type BattleEvent =
@@ -271,7 +273,7 @@ export const BATTLES: BattleScenario[] = [
       '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
     ],
     squads: [
-      { side: 'atk', kind: 'infantry', name: 'odysseus', x: 8, y: 12, men: 18, morale: 130 },
+      { side: 'atk', kind: 'infantry', name: 'odysseus', x: 8, y: 12, men: 18, morale: 130, inside: true },
       { side: 'atk', kind: 'infantry', name: 'achaeans', x: 12, y: 17, men: 36 },
       { side: 'atk', kind: 'infantry', name: 'achaeans2', x: 24, y: 17, men: 36 },
       { side: 'atk', kind: 'archers', name: 'archers', x: 18, y: 16 },

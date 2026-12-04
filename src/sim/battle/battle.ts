@@ -666,7 +666,7 @@ export function insideMask(s: BattleState): Uint8Array {
   const orig = sc.map;
   const solid = (i: number) => '#OGLH'.includes(orig[Math.floor(i / s.w)][i % s.w]);
   const outside = new Uint8Array(s.w * s.h);
-  const stack = sc.squads.filter((q) => q.side === 'atk').map((q) => q.y * s.w + q.x);
+  const stack = sc.squads.filter((q) => q.side === 'atk' && !q.inside).map((q) => q.y * s.w + q.x);
   while (stack.length) {
     const i = stack.pop()!;
     if (outside[i] || solid(i)) continue;

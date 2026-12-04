@@ -198,7 +198,11 @@ function drawWall(g: Px, s: BattleState, tx: number, ty: number, v: number, r: (
         } else g.set(px, py, y === 5 || y === 10 ? R.stone[1] : pick(R.wood, x % 3 === 0 ? 0.3 : 0.65, px, py));
       }
   }
-  if (v === Tile.Hidden) for (let y = 6; y < 11; y++) for (let x = 6; x < 10; x++) g.set(ox + x, oy + y, DOOR);
+  if (v === Tile.Hidden) {
+    // A dark chute in the wall with a wooden frame and a stain below it.
+    for (let y = 4; y < 12; y++) for (let x = 5; x < 11; x++) g.set(ox + x, oy + y, x === 5 || x === 10 || y === 4 ? R.wood[1] : DOOR);
+    for (let y = 12; y < 16; y++) for (let x = 6; x < 10; x++) if (dith(ox + x, oy + y, 0.6 - (y - 12) * 0.12)) g.set(ox + x, oy + y, R.soil[0]);
+  }
   // Cracks as the wall takes damage.
   if (hpShare < 0.75 && v !== Tile.BrokenGate) {
     const n = Math.round((1 - hpShare) * 10);
