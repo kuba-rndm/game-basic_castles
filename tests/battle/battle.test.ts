@@ -4,7 +4,7 @@ import { BT } from '../../src/config/battles.cs';
 import { CRISES } from '../../src/config/crisis';
 import { SC } from '../../src/config/scenarios.cs';
 import { BATTLE } from '../../src/config/balance';
-import { createBattle, dispatchBattle, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
+import { breached, createBattle, dispatchBattle, insideMask, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
 
 const run = (s: BattleState, ticks: number, ai: ('atk' | 'def')[] = []) => {
   for (let i = 0; i < ticks && !s.outcome; i++) tickBattle(s, { ai });
@@ -93,6 +93,32 @@ describe('siege mechanics', () => {
     expect(s.tiles[gate]).toBe(Tile.BrokenGate);
     expect(s.alarm).toBe(true);
   });
+  it('attackers ordered to an unreachable flag stop outside intact walls', () => {
+    const s = createBattle('gaillard');
+    only(s, (n) => n === 'sergeants' || n === 'lacy');
+    const q = byName(s, 'sergeants');
+    dispatchBattle(s, { type: 'order', id: q.id, order: { t: 'move', x: s.flag.x, y: s.flag.y } });
+    const inside = insideMask(s);
+    for (let i = 0; i < 900; i++) {
+      tickBattle(s, { ai: [] });
+      const here = s.squads[q.id];
+      if (!here) break;
+      expect(inside[Math.floor(here.y) * s.w + Math.floor(here.x)]).toBe(0);
+    }
+    expect(s.tiles).not.toContain(Tile.BrokenGate);
+  });
+  it('a squad inside the walls can fight the men on the wall-walk above it', () => {
+    const s = createBattle('torquilstone');
+    only(s, (n) => n === 'saxons' || n === 'crossbows');
+    const a = byName(s, 'saxons');
+    const d = byName(s, 'crossbows'); // stands on the north wall at (14, 8)
+    a.x = 14.5;
+    a.y = 9.5; // courtyard right below
+    const hp = d.hp;
+    dispatchBattle(s, { type: 'order', id: a.id, order: { t: 'attack', id: d.id } });
+    run(s, 50);
+    expect(s.squads[d.id]?.hp ?? 0).toBeLessThan(hp);
+  });
   it('an uncontested squad at the flag takes it', () => {
     const s = createBattle('torquilstone');
     only(s, (n) => n === 'blackKnight' || n === 'bracy');
@@ -119,21 +145,35 @@ describe('siege mechanics', () => {
   });
 });
 
-describe('battle balance (AI against AI)', () => {
-  // Every battle should be winnable by a side that acts (the AI playing the player's side wins)
-  // and lost by a player who does nothing (in most seeds).
+describe('battle balance', () => {
+  // Every battle should be winnable by a side that acts and lost by a player who does nothing.
+  // Defence: the defender AI stands in for the player. Attack: the attacker AI works the engines, ladders and
+  // archers, and once there is a way in, everyone who can fight goes for the flag together (a massed assault).
+  const massedAssault = (s: BattleState) => {
+    if (s.tick % 50 !== 0 || !breached(s)) return;
+    for (const q of Object.values(s.squads)) {
+      if (q.side !== 'atk' || q.routed || q.order.t === 'open') continue;
+      if (q.kind === 'ram' || q.kind === 'cannon' || q.kind === 'catapult' || q.kind === 'ladders') continue;
+      dispatchBattle(s, { type: 'order', id: q.id, order: { t: 'move', x: s.flag.x, y: s.flag.y } });
+    }
+  };
   for (const b of BATTLES) {
     const enemy = b.player === 'atk' ? 'def' : 'atk';
     it(`${b.id}: acting wins, idling loses`, () => {
-      const ai = createBattle(b.id, 1);
-      run(ai, 7000, ['atk', 'def']);
-      expect(ai.outcome?.winner).toBe(b.player);
+      let wins = 0;
       let idleLosses = 0;
       for (const seed of [1, 2, 3]) {
+        const active = createBattle(b.id, seed);
+        while (!active.outcome && active.tick < 7000) {
+          tickBattle(active, { ai: ['atk', 'def'] });
+          if (b.player === 'atk') massedAssault(active);
+        }
+        if (active.outcome?.winner === b.player) wins++;
         const idle = createBattle(b.id, seed);
         run(idle, 7000, [enemy]);
         if (idle.outcome?.winner === enemy) idleLosses++;
       }
+      expect(wins).toBeGreaterThanOrEqual(2);
       expect(idleLosses).toBeGreaterThanOrEqual(2);
     });
   }
