@@ -2,7 +2,9 @@
 // redrawn every week with signs of the crisis (marked doors, burning pits, smoke, frozen river, snow).
 
 import { DOOR, GOLD, LORD, R, SNOW, WIN } from './palette';
-import { dith, pick, Px, rng, type RGB } from './pixel';
+import { dith, pick, Px, rng, vnoise, type RGB } from './pixel';
+
+const mud = vnoise(11, 9);
 import { roof, snowCap, wall, windowAt } from './sprites';
 
 export const PANO_W = 256;
@@ -84,7 +86,7 @@ export function drawPanorama(st: PanoState): HTMLCanvasElement {
   // Castle on its hill (left).
   for (let x = 0; x < 74; x++) {
     const top = GROUND_Y - Math.max(0, 26 - ((x - 32) * (x - 32)) / 40);
-    for (let y = Math.floor(top); y < GROUND_Y; y++) g.set(x, y, winter ? pick(SNOW, 0.7 - (y - top) / 60, x, y) : pick(R.grass[1], 0.5 - (y - top) / 50, x, y));
+    for (let y = Math.floor(top); y < GROUND_Y; y++) g.set(x, y, winter ? pick(SNOW, 0.7 - (y - top) / 60, x, y) : pick(R.grass[st.kind === 'famine' ? 2 : 1], 0.5 - (y - top) / 50, x, y));
   }
   wall(g, 14, 50, 40, 22, R.stone);
   for (let x = 14; x < 54; x += 4) { g.set(x, 49, R.stone[4]); g.set(x + 1, 49, R.stone[2]); g.set(x, 48, R.stone[4]); }
@@ -147,8 +149,8 @@ export function drawPanorama(st: PanoState): HTMLCanvasElement {
       else if (st.kind === 'famine') {
         // Drowned fields: furrows of rotten grain and puddles.
         const furrow = (y - GROUND_Y) % 3 === 0;
-        const puddle = Math.sin(x * 0.21 + y * 1.3) > 0.82;
-        g.set(x, y, puddle ? pick(R.water, 0.45, x, y) : furrow ? pick(R.soil, 0.2, x, y) : pick(R.wheat, 0.12 + ((x * 7 + y) % 5) * 0.03, x, y));
+        const puddle = mud(x, y * 2.2) > 0.68;
+        g.set(x, y, puddle ? pick(R.slate, 0.5 + (y - GROUND_Y) / 80, x, y) : furrow ? pick(R.soil, 0.15, x, y) : pick(R.soil, 0.38 - (y - GROUND_Y) / 90, x, y));
       } else g.set(x, y, winter ? pick(SNOW, 0.85 - (y - GROUND_Y) / 70, x, y) : pick(R.grass[1], 0.55 - (y - GROUND_Y) / 40, x, y));
     }
   // Road from the gate.

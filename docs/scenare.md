@@ -24,7 +24,7 @@ Zadání Kuba 4. 12. 2026: vedle kampaně rychlé samostatné módy, každý s j
 |---|---|---|---|---|
 | `plague` | Mor | fiktivní královské město, kolem 1380 | město vymyšlené; opatření podle skutečných (karanténa podle Dubrovníku 1377, pohřby za hradbami, zavřené brány, procesí šíří nákazu) | hra |
 | `frost` | Velký mráz | fiktivní město, zima 1709 | město vymyšlené; mráz, zamrzlé mlýny a drahota podle skutečné zimy 1709 | hra |
-| `famine` | Velký hlad | fiktivní město, 1315 až 1317 | deštivé roky a neúroda podle skutečnosti; dilema osivo sníst, nebo zasít | plán |
+| `famine` | Velký hlad | fiktivní město Týnec, jaro 1316 | deštivé roky a neúroda podle skutečnosti; dilema osivo sníst, nebo zasít (žně v 16. týdnu) | hra |
 | `fire` | Požár | Malá Strana a Hradčany, 1541 | jedna noc a dny po ní, hasiči, studny, ztracené desky zemské | plán |
 
 ## Bitvy (reálný čas nebo tahy)
@@ -33,6 +33,7 @@ Zadání Kuba 4. 12. 2026: vedle kampaně rychlé samostatné módy, každý s j
 - **Hradby:** obránci chodí po ochozu a dostávají menší zásahy; útočník projde jen bránou (rozbitou beranidlem), průlomem (prak, dělo) nebo po žebřících. Lučištníci na věži dostřelí dál.
 - **Ovládání:** ťuknout na oddíl (nebo jeho kartu dole), pak na zem (jdi) nebo na nepřítele (útoč). Druhou stranu řídí jednoduché AI podle scénáře (beranidlo k bráně, žebříky k hradbě, střelci do dostřelu).
 - **Reálný čas, nebo tahy:** stejná simulace. V tahovém režimu běží každé kolo 4 sekundy a pak se hra zastaví na rozkazy (tzv. we-go). Přepínač nahoře; na mobilu výchozí tahy.
+- **Zvláštnosti:** tajná cesta na hradbě (jen útočníci), otevření brány zevnitř (oddíl uvnitř hradeb, ťuknout na bránu), noční útok (obránci spí do poplachu), posily a požár jako události.
 - **Vítězství:** útočník obsadí nádvoří (vlajku) nebo rozpráší obránce; obránce vydrží do konce limitu nebo rozpráší útočníky. Některé scénáře mají zvláštnost (tajná cesta, požár).
 - **Simulace:** `src/sim/battle/`, 10 Hz, seedovaná, stav JSON, bez Phaseru, testy. Vykreslení canvasem v G5 pixel stylu (procedurální, žádné soubory).
 
@@ -41,12 +42,12 @@ Fakta a zdroje: [scenare-fakta.md](scenare-fakta.md). Počty jsou v rozsazích, 
 
 | id | Bitva | Hráč | Typ | Zjednodušení | Stav |
 |---|---|---|---|---|---|
-| `karlstejn` | Karlštejn 1422 | brání | historická | husité ostřelují hrad praky a děly; házení mrtvol jen jako pověst | plán |
+| `karlstejn` | Karlštejn 1422 | brání | historická | husité ostřelují hrad praky a děly; házení mrtvol jen jako pověst | hra |
 | `brno` | Brno 1645 | brání | historická | Švédové proti malé posádce a měšťanům, děla, zkrácený limit | hra |
-| `gaillard` | Château Gaillard 1204 | útočí | historická | podle tradice latrínovým žlabem, podle jiného podání oknem kaple; zevnitř otevřou bránu | plán |
+| `gaillard` | Château Gaillard 1204 | útočí | historická | podle tradice latrínovým žlabem, podle jiného podání oknem kaple; zevnitř otevřou bránu (tmavý otvor na vnitřní hradbě) | hra |
 | `orleans` | Orléans 1429, Les Tourelles | útočí | historická | dobytí předmostní pevnosti | plán |
 | `torquilstone` | Torquilstone | útočí | kniha (Ivanhoe, W. Scott 1819, volné dílo) | lapkové a Černý rytíř proti hradu, uvnitř požár | hra |
-| `troja` | Trója | útočí | mýtus (Ílias, Aeneis) | hradby nedobytné, rozhoduje dřevěný kůň | plán |
+| `troja` | Trója | útočí | mýtus (Odyssea, Aeneis) | noc, Trójané spí; Odysseus z koně otevře bránu zevnitř | hra |
 
 ## Pravidla
 - Žádná jména, grafika ani texty z chráněných filmů a her. Knihy a mýty jen volná díla (Scott, Homér, Vergilius); filmové scénáře jen jako „volně podle typu situace“, bez jmen.
