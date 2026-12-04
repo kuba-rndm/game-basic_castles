@@ -275,16 +275,16 @@ export const BATTLE = {
   /** Movement cost multipliers. */
   speed: { rough: 0.6, road: 1.15, ladder: 0.35, rubble: 0.6, trees: 0.6 },
   /** Hit points of wall pieces. */
-  hp: { wall: 420, tower: 650, gate: 520 },
+  hp: { wall: 600, tower: 900, gate: 600 },
   units: {
     infantry: { men: 30, hp: 10, melee: 0.05, ranged: 0, range: 0, speed: 0.085, siege: 0, reload: 1, missileTaken: 1 },
     militia: { men: 30, hp: 7, melee: 0.032, ranged: 0, range: 0, speed: 0.08, siege: 0, reload: 1, missileTaken: 1 },
     knights: { men: 12, hp: 24, melee: 0.11, ranged: 0, range: 0, speed: 0.13, siege: 0, reload: 1, missileTaken: 0.6 },
-    archers: { men: 24, hp: 7, melee: 0.02, ranged: 0.02, range: 7, speed: 0.09, siege: 0, reload: 1, missileTaken: 1 },
-    gunners: { men: 24, hp: 8, melee: 0.025, ranged: 0.075, range: 6, speed: 0.08, siege: 0, reload: 4, missileTaken: 1 },
+    archers: { men: 24, hp: 7, melee: 0.02, ranged: 0.022, range: 7, speed: 0.09, siege: 0, reload: 1, missileTaken: 1 },
+    gunners: { men: 24, hp: 8, melee: 0.025, ranged: 0.04, range: 6, speed: 0.08, siege: 0, reload: 4, missileTaken: 1 },
     ladders: { men: 24, hp: 9, melee: 0.045, ranged: 0, range: 0, speed: 0.075, siege: 0, reload: 1, missileTaken: 1 },
-    ram: { men: 12, hp: 14, melee: 0, ranged: 0, range: 0, speed: 0.045, siege: 0.16, reload: 1, missileTaken: 0.2 },
-    catapult: { men: 8, hp: 10, melee: 0, ranged: 0, range: 14, speed: 0.03, siege: 70, reload: 90, missileTaken: 1 },
-    cannon: { men: 8, hp: 10, melee: 0, ranged: 0, range: 16, speed: 0.03, siege: 90, reload: 110, missileTaken: 1 },
+    ram: { men: 12, hp: 20, melee: 0, ranged: 0, range: 0, speed: 0.045, siege: 0.22, reload: 1, missileTaken: 0.15 },
+    catapult: { men: 8, hp: 16, melee: 0, ranged: 0, range: 14, speed: 0.03, siege: 70, reload: 90, missileTaken: 0.6 },
+    cannon: { men: 8, hp: 16, melee: 0, ranged: 0, range: 16, speed: 0.03, siege: 90, reload: 130, missileTaken: 0.6 },
   },
 } as const;
