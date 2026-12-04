@@ -2,7 +2,7 @@
 // state, no Phaser. The same simulation runs real-time or in turns (the view pauses every BATTLE.turnTicks).
 
 import { BATTLE } from '../../config/balance';
-import { battleById, type BattleScenario, type Side, type UnitKind } from '../../config/battles';
+import { battleById, type BattleScenario, type Side, type SquadSpec, type UnitKind } from '../../config/battles';
 import { createRng, nextFloat, type RngState } from '../rng';
 
 export enum Tile {
@@ -20,7 +20,9 @@ export type Order =
   /** Siege engines and rams: batter this wall, tower or gate tile. */
   | { t: 'siege'; tile: number }
   /** Ladder squads: raise ladders against this wall tile. */
-  | { t: 'ladder'; tile: number };
+  | { t: 'ladder'; tile: number }
+  /** Attackers inside the walls: unbar this gate from within. */
+  | { t: 'open'; tile: number };
 
 export interface Squad {
   id: number;
@@ -84,6 +86,10 @@ export interface BattleState {
   fires: { x: number; y: number; until: number }[];
   notes: number[];
   eventsDone: number[];
+  /** Gates unbarred from inside (view shows them open). */
+  opened: number[];
+  /** Defenders are awake (always, unless the scenario starts at night; set when they are attacked or see an enemy). */
+  alarm: boolean;
   outcome: BattleOutcome;
 }
 
@@ -117,9 +123,14 @@ export function createBattle(id: string, seed = 1): BattleState {
   }
   const s: BattleState = {
     version: 1, scenario: id, seed, rng: createRng(seed), tick: 0, w, h, tiles, hp, ladders: [], squads: {}, nextId: 1,
-    flag, capture: 0, mapVersion: 0, fx: [], fires: [], notes: [], eventsDone: [], outcome: null,
+    flag, capture: 0, mapVersion: 0, fx: [], fires: [], notes: [], eventsDone: [], opened: [], alarm: !sc.asleep, outcome: null,
   };
-  for (const q of sc.squads) {
+  for (const q of sc.squads) addSquad(s, q);
+  return s;
+}
+
+function addSquad(s: BattleState, q: SquadSpec): void {
+  {
     const st = U[q.kind];
     const men = q.men ?? st.men;
     const id2 = s.nextId++;
@@ -129,7 +140,6 @@ export function createBattle(id: string, seed = 1): BattleState {
       calm: 999, homeX: q.x + 0.5, homeY: q.y + 0.5, rangeAdd: q.range ?? 0,
     };
   }
-  return s;
 }
 
 // ---------- map queries ----------
@@ -252,6 +262,7 @@ export function dispatchBattle(s: BattleState, cmd: BattleCommand): boolean {
   if (o.t === 'siege' && (!isBreakable(s.tiles[o.tile]) || (q.kind === 'ram' && s.tiles[o.tile] !== Tile.Gate))) return false;
   if (o.t === 'ladder' && (q.kind !== 'ladders' || s.tiles[o.tile] !== Tile.Wall)) return false;
   if (o.t === 'attack' && (!s.squads[o.id] || s.squads[o.id].side === q.side)) return false;
+  if (o.t === 'open' && (q.side !== 'atk' || s.tiles[o.tile] !== Tile.Gate || U[q.kind].melee <= 0)) return false;
   q.order = o;
   q.busy = 0;
   q.pathGoal = -1;
@@ -283,6 +294,7 @@ function runEvents(s: BattleState, sc: BattleScenario): void {
     if (s.eventsDone.includes(i) || s.tick < e.tick) return;
     s.eventsDone.push(i);
     s.notes.push(i);
+    if (e.kind === 'spawn') for (const q of e.squads) addSquad(s, q);
     if (e.kind === 'fire') {
       for (let k = 0; k < 9; k++) s.fires.push({ x: e.x - 2 + (k % 3) * 2, y: e.y - 2 + Math.floor(k / 3) * 2, until: s.tick + 900 });
       for (const q of alive(s, 'def'))
@@ -369,6 +381,32 @@ function actSquad(s: BattleState, q: Squad): void {
     return;
   }
 
+  if (o.t === 'open') {
+    if (s.tiles[o.tile] !== Tile.Gate) {
+      q.order = { t: 'hold' };
+      return;
+    }
+    const c = tileCenter(s, o.tile);
+    const inside = insideMask(s);
+    // Walk to the inner side of the gate, then lift the bar.
+    if (dist(q, c) > 1.5 || !inside[tileIndexAt(s, q.x, q.y)]) {
+      const spot = nearestInside(s, c, inside, 'atk');
+      if (spot < 0 || !moveTo(s, q, spot)) q.order = { t: 'hold' };
+      return;
+    }
+    q.busy++;
+    q.calm = 0;
+    if (q.busy >= BATTLE.openTicks) {
+      s.tiles[o.tile] = Tile.BrokenGate;
+      s.hp[o.tile] = 0;
+      s.mapVersion++;
+      s.opened.push(o.tile);
+      q.busy = 0;
+      q.order = { t: 'hold' };
+    }
+    return;
+  }
+
   // Melee troops (also attackers coming off ladders).
   if (o.t === 'move') {
     if (moveTo(s, q, tileIndexAt(s, o.x, o.y))) {
@@ -439,6 +477,7 @@ function damage(s: BattleState, t: Squad, dmg: number, by: Squad | null): void {
   if (t.routed) dmg *= BATTLE.routedTaken;
   t.hp -= dmg;
   t.calm = 0;
+  if (t.side === 'def') s.alarm = true;
   if (by) by.calm = 0;
   t.morale -= (dmg / t.maxHp) * 100 * BATTLE.moralePerPercent;
   if (t.hp <= 0.5) {
@@ -616,22 +655,22 @@ export function breached(s: BattleState): boolean {
 }
 
 let insideCache: { key: string; mask: Uint8Array } | null = null;
-/** Tiles inside the walls: flood fill from the flag over everything but walls, water and houses. */
+/**
+ * Tiles inside the walls: everything the attackers cannot reach from where they started without crossing a
+ * wall, tower, gate or hidden way (judged on the original map, so breaches do not change it).
+ */
 export function insideMask(s: BattleState): Uint8Array {
   const key = s.scenario;
   if (insideCache?.key === key) return insideCache.mask;
-  const mask = new Uint8Array(s.w * s.h);
-  const start = tileIndexAt(s, s.flag.x, s.flag.y);
-  const stack = [start];
-  const orig = scenarioOf(s).map;
-  const solid = (i: number) => {
-    const c = orig[Math.floor(i / s.w)][i % s.w];
-    return c === '#' || c === 'O' || c === 'G' || c === '~' || c === 'L';
-  };
+  const sc = scenarioOf(s);
+  const orig = sc.map;
+  const solid = (i: number) => '#OGLH'.includes(orig[Math.floor(i / s.w)][i % s.w]);
+  const outside = new Uint8Array(s.w * s.h);
+  const stack = sc.squads.filter((q) => q.side === 'atk').map((q) => q.y * s.w + q.x);
   while (stack.length) {
     const i = stack.pop()!;
-    if (mask[i] || solid(i)) continue;
-    mask[i] = 1;
+    if (outside[i] || solid(i)) continue;
+    outside[i] = 1;
     const x = i % s.w;
     const y = Math.floor(i / s.w);
     if (x > 0) stack.push(i - 1);
@@ -639,6 +678,8 @@ export function insideMask(s: BattleState): Uint8Array {
     if (y > 0) stack.push(i - s.w);
     if (y < s.h - 1) stack.push(i + s.w);
   }
+  const mask = new Uint8Array(s.w * s.h);
+  for (let i = 0; i < mask.length; i++) mask[i] = !outside[i] && !solid(i) ? 1 : 0;
   insideCache = { key, mask };
   return mask;
 }
@@ -687,6 +728,14 @@ function attackAi(s: BattleState, sc: BattleScenario, mine: Squad[]): void {
       else if (!t && storm && findPath(s, 'atk', tileIndexAt(s, q.x, q.y), flagTile)) q.order = { t: 'move', x: s.flag.x, y: s.flag.y };
       continue;
     }
+    if (q.order.t === 'open' && s.tiles[q.order.tile] === Tile.Gate) continue;
+    if (insideMask(s)[tileIndexAt(s, q.x, q.y)]) {
+      const gate = s.tiles.findIndex((t, i) => t === Tile.Gate && dist(q, tileCenter(s, i)) < 12);
+      if (gate >= 0 && !nearestEnemy(s, q, 2, true)) {
+        q.order = { t: 'open', tile: gate };
+        continue;
+      }
+    }
     if (!storm) continue;
     const near = nearestEnemy(s, q, BATTLE.engageRadius + 1, true);
     if (near) q.order = { t: 'attack', id: near.id };
@@ -726,6 +775,11 @@ function ladderSpot(s: BattleState, q: Squad, flagTile: number, claimed: Set<num
 function defendAi(s: BattleState, mine: Squad[]): void {
   const inside = insideMask(s);
   const atk = alive(s, 'atk').filter((q) => !q.routed);
+  if (!s.alarm) {
+    // Night: the garrison sleeps until someone fights or an enemy comes close to a sentry.
+    if (atk.some((a) => mine.some((d) => dist(a, d) < 3)) || s.opened.length) s.alarm = true;
+    else return;
+  }
   const intruders = atk.filter((q) => inside[tileIndexAt(s, q.x, q.y)] || onWall(s, q));
   const posts = new Set<number>();
   for (const q of mine) {
@@ -777,11 +831,11 @@ function defendAi(s: BattleState, mine: Squad[]): void {
   }
 }
 
-function nearestInside(s: BattleState, p: { x: number; y: number }, inside: Uint8Array): number {
+function nearestInside(s: BattleState, p: { x: number; y: number }, inside: Uint8Array, side: Side = 'def'): number {
   let best = -1;
   let bd = Infinity;
   for (let i = 0; i < s.tiles.length; i++) {
-    if (!inside[i] || !passable(s, 'def', i)) continue;
+    if (!inside[i] || !passable(s, side, i)) continue;
     const d = dist(p, tileCenter(s, i));
     if (d < bd) { bd = d; best = i; }
   }

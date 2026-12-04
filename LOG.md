@@ -16,6 +16,9 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 ### 2026-12-04 večer, scénáře: krize a bitvy (boční session)
 - **Kuba:** „seš vládce nějak velkýho města a přichází mor, nebo zima… nebo seš uprostřed obléhání a máš ready armádu“; „quickplay bitvy (ideálně zjednodušené historické, nebo z filmů/knih, klidně z různých období)“; módy s různou hloubkou „od realtime/tahového ovládání po jen rozhodování (vyhlášky a zprávy od starosty…)“. Ruší „Nedělat: boj“.
 - **Rozhodnuto (Claude):** menu Kampaň / Krize / Bitvy; krize = týdenní tahy, max 3 vyhlášky, klid ve městě; bitvy = oddíly místo vojáků, stejná simulace pro reálný čas i tahy (kolo 4 s); knihy jen volná díla (Ivanhoe, Homér), filmy jen jako typ situace bez jmen. Návrh `docs/scenare.md`.
+- **Uděláno (kolo 1):** menu Kampaň / Krize / Bitvy (`?play=…`). Krize Mor (Kostelec, 16 týdnů, 9 vyhlášek, 6 proseb) a Velký mráz (Brod 1709, 12 týdnů, zamrzlé mlýny, dříví); procedurální panorama města se mění podle stavu (křížky na dveřích, jámy s vápnem, zavřená brána, dav s pochodněmi, sníh). Bitvy Obrana Brna 1645 (bráníš do poledne, děla, žebříky) a Torquilstone (útočíš, beranidlo, požár Ulriky); oddíly, morálka, útěk, průlomy, AI obou stran, reálný čas nebo tahy po 4 s, na mobilu mapa na výšku s posunem do stran.
+- **Ověřeno:** testy 95/95 (krize: pravidla, determinismus, balanc politik; bitvy: průlom, beranidlo, žebříky, vlajka, čas, AI proti AI), build, prohlížeč desktop i mobil 375 px. Balanc z AI proti AI: Brno aktivní obrana vydrží, nečinná padne; Torquilstone těsný.
+- **Pozor:** autosync v 16:31 a 16:34 pushnul rozdělanou práci, jeden běh CI spadl na typech (opraveno v 664f995).
 - **Pravidlo upraveno:** texty scénářů v `src/config/scenarios.cs.ts` místo jednoho obřího `strings.cs.ts` (pravidlo zní teď „texty v `src/config/*.cs.ts`“).
 
 ### 2026-11-30, kapitola 3: Tvrz

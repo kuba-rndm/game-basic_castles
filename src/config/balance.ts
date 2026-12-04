@@ -272,6 +272,8 @@ export const BATTLE = {
   routedTaken: 1.6,
   /** Placing a ladder takes this many ticks. */
   ladderTicks: 30,
+  /** Unbarring a gate from inside takes this many ticks. */
+  openTicks: 40,
   /** Movement cost multipliers. */
   speed: { rough: 0.6, road: 1.15, ladder: 0.35, rubble: 0.6, trees: 0.6 },
   /** Hit points of wall pieces. */
