@@ -1,0 +1,54 @@
+# Scénáře: krize a bitvy (design poznámka)
+
+Zadání Kuba 4. 12. 2026: vedle kampaně rychlé samostatné módy, každý s jinou hloubkou mechaniky. Krize velkého města hraná jen vyhláškami a zprávami starosty; bitvy uprostřed obléhání s hotovou armádou, podle zjednodušených historických obléhání nebo knih a filmů. Ruší staré „Nedělat: boj“.
+
+## Menu
+Úvodní obrazovka se třemi dlaždicemi: **Kampaň** (dnešní hra beze změny), **Krize** (seznam krizí), **Bitvy** (seznam obléhání). Přímý odkaz `?play=campaign`, `?play=crisis:plague`, `?play=battle:brno`. Zpět do menu tlačítkem v rohu.
+
+## Tři hloubky mechaniky
+| Mód | Ovládání | Čas | Co hráč dělá |
+|---|---|---|---|
+| Kampaň | stavění, logistika | reálný | staví město (beze změny) |
+| Krize | jen vyhlášky a rozhodnutí | tahy po týdnech | čte zprávu starosty, vyhlašuje a ruší vyhlášky, řeší prosby; z hradu nevyleze |
+| Bitva | oddíly na mapě | reálný čas s pauzou, nebo tahy | vybere oddíl, pošle ho, kam má jít nebo na koho útočit |
+
+## Krize (jen rozhodování)
+- **Stav města:** obyvatelé, nemocní, mrtví, uprchlí; obilí (týdny zásob), palivo, pokladna; **klid ve městě** 0 až 100 (na nule vzpoura a konec).
+- **Týden:** zpráva starosty (čísla + jedna věta podle stavu), občas prosba nebo událost se 2 až 3 volbami, hráč zapne nebo zruší vyhlášky, klikne „Další týden“.
+- **Vyhlášky:** jednorázová cena, týdenní cena, účinky (šíření nemoci, úmrtnost, spotřeba, příjmy, klid). Nejvýš 3 najednou (víc rychtář a konšelé neuhlídají), takže se musí vybírat. Některé se vylučují (zavřené brány × dovoz obilí).
+- **Konec:** přežít daný počet týdnů s klidem nad nulou. Hodnocení hvězdami podle podílu přeživších. Na konci kartička s tím, co se stalo doopravdy.
+- **Simulace:** čistá funkce týdne v `src/sim/crisis/`, seedovaná náhoda, stav JSON, testy.
+
+### Seznam krizí
+| id | Krize | Rok, místo | Zjednodušení | Stav |
+|---|---|---|---|---|
+| `plague` | Mor | fiktivní královské město, kolem 1380 | město vymyšlené; opatření podle skutečných (karanténa podle Dubrovníku 1377, pohřby za hradbami, zavřené brány, procesí šíří nákazu) | hra |
+| `frost` | Velký mráz | fiktivní město, zima 1709 | město vymyšlené; mráz, zamrzlé mlýny a drahota podle skutečné zimy 1709 | hra |
+| `famine` | Velký hlad | fiktivní město, 1315 až 1317 | deštivé roky a neúroda podle skutečnosti; dilema osivo sníst, nebo zasít | plán |
+| `fire` | Požár | Malá Strana a Hradčany, 1541 | jedna noc a dny po ní, hasiči, studny, ztracené desky zemské | plán |
+
+## Bitvy (reálný čas nebo tahy)
+- **Mapa:** mřížka zhruba 36 × 24 dlaždic: tráva, cesta, příkop s vodou, hradba, věž, brána, sutiny, stromy, budovy. Hradba a brána mají životy; zbořená hradba = sutiny, kudy se dá projít.
+- **Oddíly** (ne jednotliví vojáci, kvůli ovládání na mobilu): pěšáci, lučištníci (kuše, později pušky), rytíři, měšťanská domobrana, beranidlo, žebříky, prak (trebuchet), dělo. Každý oddíl má počet mužů, morálku a rozkaz (jdi, útoč, drž). Při velkých ztrátách se oddíl dá na útěk.
+- **Hradby:** obránci chodí po ochozu a dostávají menší zásahy; útočník projde jen bránou (rozbitou beranidlem), průlomem (prak, dělo) nebo po žebřících. Lučištníci na věži dostřelí dál.
+- **Ovládání:** ťuknout na oddíl (nebo jeho kartu dole), pak na zem (jdi) nebo na nepřítele (útoč). Druhou stranu řídí jednoduché AI podle scénáře (beranidlo k bráně, žebříky k hradbě, střelci do dostřelu).
+- **Reálný čas, nebo tahy:** stejná simulace. V tahovém režimu běží každé kolo 4 sekundy a pak se hra zastaví na rozkazy (tzv. we-go). Přepínač nahoře; na mobilu výchozí tahy.
+- **Vítězství:** útočník obsadí nádvoří (vlajku) nebo rozpráší obránce; obránce vydrží do konce limitu nebo rozpráší útočníky. Některé scénáře mají zvláštnost (tajná cesta, požár).
+- **Simulace:** `src/sim/battle/`, 10 Hz, seedovaná, stav JSON, bez Phaseru, testy. Vykreslení canvasem v G5 pixel stylu (procedurální, žádné soubory).
+
+### Seznam bitev
+Fakta a zdroje: [scenare-fakta.md](scenare-fakta.md). Počty jsou v rozsazích, kde se zdroje liší. Všechny jsou zjednodušené: menší mapa, menší počty, zkrácený čas.
+
+| id | Bitva | Hráč | Typ | Zjednodušení | Stav |
+|---|---|---|---|---|---|
+| `karlstejn` | Karlštejn 1422 | brání | historická | husité ostřelují hrad praky a děly; házení mrtvol jen jako pověst | plán |
+| `brno` | Brno 1645 | brání | historická | Švédové proti malé posádce a měšťanům, děla, zkrácený limit | hra |
+| `gaillard` | Château Gaillard 1204 | útočí | historická | podle tradice latrínovým žlabem, podle jiného podání oknem kaple; zevnitř otevřou bránu | plán |
+| `orleans` | Orléans 1429, Les Tourelles | útočí | historická | dobytí předmostní pevnosti | plán |
+| `torquilstone` | Torquilstone | útočí | kniha (Ivanhoe, W. Scott 1819, volné dílo) | lapkové a Černý rytíř proti hradu, uvnitř požár | hra |
+| `troja` | Trója | útočí | mýtus (Ílias, Aeneis) | hradby nedobytné, rozhoduje dřevěný kůň | plán |
+
+## Pravidla
+- Žádná jména, grafika ani texty z chráněných filmů a her. Knihy a mýty jen volná díla (Scott, Homér, Vergilius); filmové scénáře jen jako „volně podle typu situace“, bez jmen.
+- Každý scénář má štítek: **historické (zjednodušené)**, **podle knihy**, nebo **mýtus**, a kartičku „Jak to bylo doopravdy“.
+- Čísla do `src/config/balance.ts` (sekce `crisis`, `battle`), texty do `src/config/*.cs.ts`.

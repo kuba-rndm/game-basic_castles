@@ -7,10 +7,16 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Poslední hotové (a kde): kapitola 3 Tvrz, testy 74/74, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages).
 - Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
 - Další krok: fáze 3 (zákony, trh, pivo, kamenné budovy) a kapitola 4.
-- Nedělat: boj, izometrický renderer, ukládání, zvuky (mimo současný rozsah).
+- Nově (4. 12.): scénáře vedle kampaně: krize (jen vyhlášky) a bitvy (obléhání, reálný čas nebo tahy), návrh `docs/scenare.md`. Boj už není mimo rozsah.
+- Nedělat: izometrický renderer, ukládání, zvuky.
 - (Stav teď obnovil večerní správce 30. 11. podle záznamů níže.)
 
 ## Záznamy
+
+### 2026-12-04 večer, scénáře: krize a bitvy (boční session)
+- **Kuba:** „seš vládce nějak velkýho města a přichází mor, nebo zima… nebo seš uprostřed obléhání a máš ready armádu“; „quickplay bitvy (ideálně zjednodušené historické, nebo z filmů/knih, klidně z různých období)“; módy s různou hloubkou „od realtime/tahového ovládání po jen rozhodování (vyhlášky a zprávy od starosty…)“. Ruší „Nedělat: boj“.
+- **Rozhodnuto (Claude):** menu Kampaň / Krize / Bitvy; krize = týdenní tahy, max 3 vyhlášky, klid ve městě; bitvy = oddíly místo vojáků, stejná simulace pro reálný čas i tahy (kolo 4 s); knihy jen volná díla (Ivanhoe, Homér), filmy jen jako typ situace bez jmen. Návrh `docs/scenare.md`.
+- **Pravidlo upraveno:** texty scénářů v `src/config/scenarios.cs.ts` místo jednoho obřího `strings.cs.ts` (pravidlo zní teď „texty v `src/config/*.cs.ts`“).
 
 ### 2026-11-30, kapitola 3: Tvrz
 - **Uděláno:** 5 úkolů: Ponocný (kasárna, strážný, 2 studny), Hoří! (cvičný požár u budovy nejblíž studně, úkol = uhasit), Vlci u lesa (vynucená událost v zimě, 20 zvěřiny), Lapkové na cestě (3 vojáci, kamenolom, 20 kamene), Kobylky (nová událost 1338 s volbou plašit, kouřit, procesí; 100 jídla v sýpce). Vojáci teď hlídkují kolem svých kasáren a každý snižuje riziko požáru o 10 % (max 50 %). Požáry zhruba o polovinu vzácnější.

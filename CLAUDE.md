@@ -10,7 +10,7 @@ General method and tone come from `kuba-claude`. This file only adds what is spe
 ## Rules
 - `src/sim/` never imports Phaser. Fixed 10 Hz tick, seeded RNG, state is plain JSON.
 - `src/view/` only reads state and sends commands.
-- All balancing numbers in `src/config/balance.ts`, all in-game text in `src/config/strings.cs.ts` (Czech). Code and comments in English.
+- All balancing numbers in `src/config/balance.ts`, all in-game text in `src/config/*.cs.ts` (Czech; scenarios in `scenarios.cs.ts`). Code and comments in English.
 - Tests (`npm test`) cover the simulation, not rendering. Run them before every commit.
 - Sprites only through `assets/manifest.json`; missing files fall back to generated placeholders.
 - Visual style: default is the procedural pixel style (G5) generated in code, `src/view/procgen/` (palette, pixel toolkit, sprite generators, season swap); `?style=kronika2` switches to the SVG sprites. Living-map layers (desire paths, weather particles) in `src/view/render/Ambient.ts`.

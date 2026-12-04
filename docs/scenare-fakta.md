@@ -1,0 +1,38 @@
+# Fakta ke scénářům (rešerše 4. 12. 2026)
+
+Značky: [V] ověřeno ve 2+ zdrojích, [S] jeden zdroj, [L] legenda nebo sporné. Ve hře legendy vždy jako „podle pověsti“.
+
+## Bitvy
+**Karlštejn 1422.** Pražští husité s Korybutovičem, od jara 1422 několik měsíců [S]. Útočníci měli děla a 4 až 5 praků [S]. Posádka několik set mužů (Lützow: přes 500) [S]. Hrad nedobyli [V]. Házení mrtvol a hnoje přes hradby je pozdější tradice (17. stol.), ne současná kronika [L]. Karta: hrad s říšskými korunovačními klenoty nikdo nedobyl.
+- https://journals.iaepan.pl/fah/article/view/2540 · https://www.the-trench.org/wp-content/uploads/2022/04/HN002-Catapulting-Corpses-Full.pdf
+
+**Brno 1645.** 3. 5. až 23. 8. 1645 (112 dní) [V]. Torstensson, 18 až 28 tisíc Švédů, od 26. 7. ještě asi 10 tisíc sedmihradských jezdců [V]. Obránci: de Souches, 430 až 500 vojáků a asi 1000 ozbrojených měšťanů a studentů, jezuita Martin Středa [V]. Poslední útok 15. 8. odražen, Švédové odtáhli 23. 8., ztratili asi 8000 mužů (boj, nemoc, dezerce), obránci asi 250 [S]. Poledne v 11 na Petrově je skutečná tradice, příběh o lsti zvoníka je pověst [L].
+- https://en.wikipedia.org/wiki/Siege_of_Brno · https://poznejte.spilberk.cz/en/point/a2
+
+**Château Gaillard 1203 až 1204.** Richard Lví srdce ho postavil 1196 až 1198. Filip II. obléhal od srpna 1203, kapitulace 6. 3. 1204 [V]. Francouzů 6,5 až 8,5 tisíce, posádka 100 až 300 [rozsah]. Velitel Roger de Lacy vyhnal civilisty, část jich přezimovala v příkopu mezi liniemi. Zevní věž podkopaná; do střední části se podle tradice dostali vojáci latrínovým žlabem, podle jiného podání oknem kaple, a otevřeli zevnitř [sporné]. Pád hradu otevřel Francii Normandii [V].
+- https://www.britannica.com/print/article/223513 · https://en.wikipedia.org/wiki/Siege_of_Ch%C3%A2teau_Gaillard
+
+**Orléans 1428 až 1429.** Obležení od 12. 10. 1428. Johanka dorazila 29. 4. 1429, Les Tourelles (předmostí na jižním břehu) dobyty 7. 5., Johanka zasažena šípem z kuše, ošetřena a večer zpět v boji; Angličané odtáhli 8. 5. [V]. Angličanů 4 až 6 tisíc.
+- https://en.wikipedia.org/wiki/Siege_of_Orl%C3%A9ans_(1428%E2%80%931429)
+
+**Konstantinopol 1453.** 6. 4. až 29. 5. 1453. Obránců 7 až 8 tisíc, Osmanů 50 až 80 tisíc a asi 70 děl [V]. Urbanovo dělo: koule asi 270 kg, pár výstřelů denně [S]. Kerkoporta otevřená branka je sporná [L]; doloženo je přetažení lodí po souši do Zlatého rohu 22. 4.
+- https://en.wikipedia.org/wiki/Fall_of_Constantinople
+
+**Torquilstone (Ivanhoe, W. Scott 1819, volné dílo).** Locksley se zbojníky, Černý rytíř (převlečený král Richard) a Cedric obléhají Front-de-Boeufa, De Bracyho a Bois-Guilberta, kteří drží zajatce. Černý rytíř vyrazí branku, uvnitř založí požár Ulrika; hrad lehne popelem (kap. 31 a 32). Hrad je vymyšlený.
+- https://standardebooks.org/ebooks/walter-scott/ivanhoe/text/chapter-31
+
+**Alesie 52 př. n. l.** Caesar proti Vercingetorixovi, dvojitá linie opevnění (asi 16 a 21 km), čísla u Caesara přehnaná [V].
+- https://www.britannica.com/event/Battle-of-Alesia-52-BCE
+
+## Krize
+**Mor.** Dubrovník 27. 7. 1377: příchozí z morových oblastí 30 dní izolace na ostrůvcích (trentino) [V]; 40 dní (quarantena) později [V]. Běžná opatření: zavřené brány, stráže, pohřby za hradbami, útěk boháčů, procesí a flagelanti 1348 až 1349, pronásledování Židů (doloženo, ve hře nepoužito). Mor v Praze 1380 doložen (Mezník 1995, Nodl 2024), konkrétní opatření města ne: město ve hře je proto vymyšlené. Morový doktor se zobákem až v 17. století.
+- https://www.timeout.com/croatia/news/the-history-of-quarantines-in-the-city-that-invented-them-033120 · https://wwwnc.cdc.gov/eid/article/19/9/12-0311
+
+**Velký mráz 1709.** Od noci 5./6. 1. 1709, zamrzly řeky i benátská laguna, zmrzly sady, vinice a ozim [V]. Obilí ve Francii až šestkrát dražší [V]; ve Francii asi 600 tisíc úmrtí navíc 1709 až 1710 [S]. Ludvík XIV. nařídil soupis zásob proti hromadění a rozdávání chleba [V].
+- https://en.wikipedia.org/wiki/Great_Frost_of_1709
+
+**Velký hlad 1315 až 1317.** Deštivé a studené roky, neúroda, mor dobytka [V]. Zákazy vývozu, cenové stropy (v Anglii selhaly), omezení vaření piva [V]. Zemřelo 5 až 15 % obyvatel severní Evropy [rozsah]. V Čechách hlad 1281 až 1282 za braniborské vlády [V].
+- https://en.wikipedia.org/wiki/Great_Famine_of_1315%E2%80%931317
+
+**Požár Malé Strany a Hradčan 1541.** Shořelo asi 155 domů na Malé Straně, 42 na Hradčanech, Hrad, přes 50 mrtvých (Hájek z Libočan) [V]. Shořely desky zemské, sněm 1541 nařídil jejich obnovu [V].
+- https://psp.cz/eknih/snemy/v010/1541/t029400.htm
