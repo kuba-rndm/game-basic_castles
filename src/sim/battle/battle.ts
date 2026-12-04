@@ -401,6 +401,7 @@ function actSquad(s: BattleState, q: Squad): void {
       s.hp[o.tile] = 0;
       s.mapVersion++;
       s.opened.push(o.tile);
+      s.alarm = true;
       q.busy = 0;
       q.order = { t: 'hold' };
     }
