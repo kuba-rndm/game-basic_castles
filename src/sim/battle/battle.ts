@@ -701,8 +701,10 @@ function nudge(s: BattleState, q: Squad, dx: number, dy: number): void {
 function checkOutcome(s: BattleState, sc: BattleScenario): void {
   const atk = alive(s, 'atk').filter((q) => !q.routed);
   const def = alive(s, 'def').filter((q) => !q.routed);
-  if (!atk.length) s.outcome = { winner: 'def', reason: 'routed' };
-  else if (!def.length) s.outcome = { winner: 'atk', reason: 'routed' };
+  // Reinforcements still on their way keep the battle open.
+  const coming = (side: Side) => sc.events.some((e, i) => e.kind === 'spawn' && !s.eventsDone.includes(i) && e.squads.some((q) => q.side === side));
+  if (!atk.length && !coming('atk')) s.outcome = { winner: 'def', reason: 'routed' };
+  else if (!def.length && !coming('def')) s.outcome = { winner: 'atk', reason: 'routed' };
   if (s.outcome) return;
   const holding = atk.some((q) => dist(q, s.flag) <= 1.6 && q.kind !== 'ram');
   const blocked = def.some((q) => dist(q, s.flag) <= BATTLE.captureRadius);

@@ -169,7 +169,8 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const O = C.outcome;
     const pct = Math.round((s.pop / sc.start.pop) * 100);
     const head = o.kind === 'won' ? O.won : o.kind === 'revolt' ? O.revolt : O.empty;
-    const body = o.kind === 'won' ? O.wonBody(pct) : o.kind === 'revolt' ? O.revoltBody : O.emptyBody;
+    const mood = s.order < 20 ? ` ${O.hated}` : s.order >= 60 ? ` ${O.loved}` : '';
+    const body = o.kind === 'won' ? O.wonBody(pct) + mood : o.kind === 'revolt' ? O.revoltBody : O.emptyBody;
     const stars = o.kind === 'won' ? `<div class="sc-stars">${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}</div><p class="sc-stitle">${O.stars[o.stars]}</p>` : '';
     return `<div class="sc-mcard"><h2>${head}</h2>${stars}<p>${body}</p>
       <p class="sc-msum">${C.stats.dead}: ${fmt(s.dead)} · ${C.stats.fled}: ${fmt(s.fled)} · ${C.week(s.week, sc.weeks)}</p>

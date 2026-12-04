@@ -58,7 +58,7 @@ export const BATTLES: BattleScenario[] = [
     id: 'brno',
     player: 'def',
     timeLimit: 3600,
-    stormAfter: 1200,
+    stormAfter: 300,
     clock: [6, 12],
     map: [
       '..TT......,,.....=....,,.......TT...',
@@ -96,13 +96,22 @@ export const BATTLES: BattleScenario[] = [
       { side: 'atk', kind: 'cannon', name: 'guns', x: 9, y: 0 },
       { side: 'atk', kind: 'cannon', name: 'guns2', x: 25, y: 0 },
       { side: 'atk', kind: 'gunners', name: 'swedeShot', x: 18, y: 2 },
-      { side: 'atk', kind: 'infantry', name: 'swedeFoot', x: 13, y: 1, men: 40 },
-      { side: 'atk', kind: 'infantry', name: 'swedeFoot2', x: 21, y: 1, men: 40 },
+      { side: 'atk', kind: 'infantry', name: 'swedeFoot', x: 13, y: 1, men: 36 },
       { side: 'atk', kind: 'ladders', name: 'swedeLadders', x: 5, y: 2 },
-      { side: 'atk', kind: 'ladders', name: 'swedeLadders2', x: 29, y: 2 },
-      { side: 'atk', kind: 'knights', name: 'swedeHorse', x: 16, y: 0, men: 10 },
     ],
-    events: [{ kind: 'note', tick: 3000 }],
+    // The Swedes come in three waves, so the defence is tested for the whole six minutes.
+    events: [
+      { kind: 'spawn', tick: 1100, squads: [
+        { side: 'atk', kind: 'infantry', name: 'swedeFoot2', x: 21, y: 0, men: 36 },
+        { side: 'atk', kind: 'ladders', name: 'swedeLadders2', x: 29, y: 0 },
+      ] },
+      { kind: 'spawn', tick: 2200, squads: [
+        { side: 'atk', kind: 'knights', name: 'swedeHorse', x: 16, y: 0, men: 10 },
+        { side: 'atk', kind: 'infantry', name: 'swedeFoot3', x: 12, y: 0, men: 30 },
+        { side: 'atk', kind: 'ladders', name: 'swedeLadders3', x: 30, y: 0, men: 18 },
+      ] },
+      { kind: 'note', tick: 3000 },
+    ],
   },
   {
     id: 'torquilstone',

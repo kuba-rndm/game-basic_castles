@@ -71,6 +71,8 @@ export const SC = {
       revolt: 'Vzpoura',
       empty: 'Město vymřelo',
       wonBody: (pct: number) => `Ve městě zůstalo ${pct} % původních obyvatel.`,
+      hated: 'Lidé přežili, ale rádi tě nemají. Do vzpoury chyběl krok.',
+      loved: 'A lidé ti to nezapomenou: klid ve městě vydržel.',
       revoltBody: 'Lid vtrhl na radnici a konšelé tě vydali. Klid ve městě klesl na nulu.',
       emptyBody: 'Ulice zely prázdnotou. Kdo nezemřel, utekl.',
       stars: ['Těžké vítězství', 'Dobrá vláda', 'Moudrá vláda', 'Kronikáři tě budou chválit'],
