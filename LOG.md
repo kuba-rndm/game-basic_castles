@@ -4,7 +4,7 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Stav teď
 - Děláme: kampaň podle dokumentu Příběh a úkoly (5 kapitol); hotové fáze 1 a 2 a kapitoly 1 až 3 (30. 11.).
-- Poslední hotové (a kde): scénáře 4. 12.: menu, 3 krize (mor, mráz, hlad), 6 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans), testy 106/106, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
+- Poslední hotové (a kde): scénáře 4. 12.: menu, 3 krize (mor, mráz, hlad), 6 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans), testy 111/111, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
 - Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
 - Další krok: Kubovo hraní scénářů a doladění obtížnosti; pak krize Požár 1541 a další bitvy (Konstantinopol, Alesie); kampaň fáze 3 a kapitola 4.
 - Nově (4. 12.): scénáře vedle kampaně: krize (jen vyhlášky) a bitvy (obléhání, reálný čas nebo tahy), návrh `docs/scenare.md`. Boj už není mimo rozsah.
@@ -25,6 +25,8 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - **Chyba nalezená hraním:** oddíl s rozkazem na nedosažitelný cíl došel k hradbě a pak šel rovně skrz zavřenou bránu (konec částečné cesty mířil přímo na cíl). Opraveno (`pathEnd`), regresní test. Orléans na té chybě stál, proto nové vyvážení.
 - **Pravidlo doplněno:** oddíl uvnitř hradeb může bojovat s muži na ochozu (schody zevnitř); výhoda hradby platí jen proti útoku zvenku. Bez toho nešla obsadit vlajka pod hradbou se střelci.
 - **Test balance teď:** obrana = AI brání a vydrží; útok = AI obsluhuje stroje, žebříky a střelce a po průlomu jdou všichni na vlajku (hromadný útok) a vyhrají aspoň ve 2 ze 3 seedů; nečinný hráč prohraje aspoň ve 2 ze 3. Testy 106/106.
+- **Nezávislá kontrola (subagent, kód a čeština):** opraveno: oddíl s rozkazem na nedosažitelný cíl se nebránil; stroje po přesunu přestaly střílet; prosby šly zaplatit z prázdné pokladny; osivo šlo rozdat dvakrát; střelci dostali rozkaz otevřít bránu, který neuměli; žebříky měnily počet mužů; AI beranidlo mířilo na nedosažitelnou bránu; na mobilu posun mapy dával rozkazy (teď až po puštění prstu bez pohybu); žebřík na obsazenou hradbu; dva toasty najednou; restart a tahové tlačítko; neznámé id v adrese vrací menu. Čeština: skloňování počtů (1 muž, 3 muži, 5 mužů), překlepy, Podskalí pryč, Cedric v úvodu, Korybutovič litevský kníže, Brno „přes tři měsíce“. Testy 111/111.
+- **Necháno být (z kontroly):** rozkazy pro cizí stranu filtruje jen view; karty jednotek se překreslují 5× za sekundu (výběr je teď na stisk, takže nevadí).
 - **Pozor:** autosync v 16:31 a 16:34 pushnul rozdělanou práci, jeden běh CI spadl na typech (opraveno v 664f995).
 - **Pravidlo upraveno:** texty scénářů v `src/config/scenarios.cs.ts` místo jednoho obřího `strings.cs.ts` (pravidlo zní teď „texty v `src/config/*.cs.ts`“).
 

@@ -3,7 +3,7 @@
 Značky: [V] ověřeno ve 2+ zdrojích, [S] jeden zdroj, [L] legenda nebo sporné. Ve hře legendy vždy jako „podle pověsti“.
 
 ## Bitvy
-**Karlštejn 1422.** Pražští husité s Korybutovičem, od jara 1422 několik měsíců [S]. Útočníci měli děla a 4 až 5 praků [S]. Posádka několik set mužů (Lützow: přes 500) [S]. Hrad nedobyli [V]. Házení mrtvol a hnoje přes hradby je pozdější tradice (17. stol.), ne současná kronika [L]. Karta: hrad s říšskými korunovačními klenoty nikdo nedobyl.
+**Karlštejn 1422.** Pražští husité s litevským knížetem Zikmundem Korybutovičem (synovec polského krále; tohle z obecné znalosti, v rešerši jen jméno), od jara 1422 několik měsíců [S]. Útočníci měli děla a 4 až 5 praků [S]. Posádka několik set mužů (Lützow: přes 500) [S]. Hrad nedobyli [V]. Házení mrtvol a hnoje přes hradby je pozdější tradice (17. stol.), ne současná kronika [L]. Karta: hrad s říšskými korunovačními klenoty nikdo nedobyl.
 - https://journals.iaepan.pl/fah/article/view/2540 · https://www.the-trench.org/wp-content/uploads/2022/04/HN002-Catapulting-Corpses-Full.pdf
 
 **Brno 1645.** 3. 5. až 23. 8. 1645 (112 dní) [V]. Torstensson, 18 až 28 tisíc Švédů, od 26. 7. ještě asi 10 tisíc sedmihradských jezdců [V]. Obránci: de Souches, 430 až 500 vojáků a asi 1000 ozbrojených měšťanů a studentů, jezuita Martin Středa [V]. Poslední útok 15. 8. odražen, Švédové odtáhli 23. 8., ztratili asi 8000 mužů (boj, nemoc, dezerce), obránci asi 250 [S]. Poledne v 11 na Petrově je skutečná tradice, příběh o lsti zvoníka je pověst [L].
