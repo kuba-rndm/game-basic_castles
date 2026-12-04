@@ -4,9 +4,9 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Stav teď
 - Děláme: kampaň podle dokumentu Příběh a úkoly (5 kapitol); hotové fáze 1 a 2 a kapitoly 1 až 3 (30. 11.).
-- Poslední hotové (a kde): kapitola 3 Tvrz, testy 74/74, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages).
+- Poslední hotové (a kde): scénáře 4. 12.: menu, 3 krize (mor, mráz, hlad), 6 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans), testy 106/106, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
 - Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
-- Další krok: fáze 3 (zákony, trh, pivo, kamenné budovy) a kapitola 4.
+- Další krok: Kubovo hraní scénářů a doladění obtížnosti; pak krize Požár 1541 a další bitvy (Konstantinopol, Alesie); kampaň fáze 3 a kapitola 4.
 - Nově (4. 12.): scénáře vedle kampaně: krize (jen vyhlášky) a bitvy (obléhání, reálný čas nebo tahy), návrh `docs/scenare.md`. Boj už není mimo rozsah.
 - Nedělat: izometrický renderer, ukládání, zvuky.
 - (Stav teď obnovil večerní správce 30. 11. podle záznamů níže.)
@@ -21,6 +21,10 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - **Uděláno (kolo 2):** krize Velký hlad (Týnec 1316, osivo sníst nebo zasít, žně v 16. týdnu, deštivé panorama). Bitvy Karlštejn 1422 (bráníš), Château Gaillard 1204 (tajný otvor ve vnitřní hradbě, brána se otevírá zevnitř), Trója (noc, Trójané spí do poplachu, Odysseus otevře bránu), Orléans 1429 (Johanka s aurou morálky, zranění a návrat, posily přes most). Nové mechaniky: rozkaz otevřít bránu zevnitř, skrytá cesta, vůdce s aurou, události posily, morálka, změna mapy, noční útok; oddíl, který nemá cestu, dojde tak daleko, jak hradby pustí.
 - **Balanc:** morálka padá pomaleji (boje nejsou lavina). Test pro každou bitvu: AI na straně hráče vyhraje, nečinný hráč prohraje (aspoň ve 2 ze 3 seedů). Brno bylo na hraně: ubrána jedna švédská pěchota, přidán de Souches s aurou. Testy 104/104.
 - **Neověřeno:** bitvy jsem hrál rukou jen krátce (Torquilstone, Trója první kola); obtížnost pro člověka je odhad z AI, potřebuje Kubovo hraní.
+- **Uděláno (kolo 3):** Brno ve třech vlnách (útok trvá celých 6 minut), tlačítko Všichni (rozkaz celému vojsku), ťuknutí na nepřítele ukáže, kdo to je, noc v Tróji, závěr krize zmiňuje náladu města, na mobilu se po dalším týdnu vrátí zpráva nahoru.
+- **Chyba nalezená hraním:** oddíl s rozkazem na nedosažitelný cíl došel k hradbě a pak šel rovně skrz zavřenou bránu (konec částečné cesty mířil přímo na cíl). Opraveno (`pathEnd`), regresní test. Orléans na té chybě stál, proto nové vyvážení.
+- **Pravidlo doplněno:** oddíl uvnitř hradeb může bojovat s muži na ochozu (schody zevnitř); výhoda hradby platí jen proti útoku zvenku. Bez toho nešla obsadit vlajka pod hradbou se střelci.
+- **Test balance teď:** obrana = AI brání a vydrží; útok = AI obsluhuje stroje, žebříky a střelce a po průlomu jdou všichni na vlajku (hromadný útok) a vyhrají aspoň ve 2 ze 3 seedů; nečinný hráč prohraje aspoň ve 2 ze 3. Testy 106/106.
 - **Pozor:** autosync v 16:31 a 16:34 pushnul rozdělanou práci, jeden běh CI spadl na typech (opraveno v 664f995).
 - **Pravidlo upraveno:** texty scénářů v `src/config/scenarios.cs.ts` místo jednoho obřího `strings.cs.ts` (pravidlo zní teď „texty v `src/config/*.cs.ts`“).
 
