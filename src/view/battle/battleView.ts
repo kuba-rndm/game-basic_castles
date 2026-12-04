@@ -5,7 +5,7 @@ import { BATTLE, TICKS_PER_SECOND } from '../../config/balance';
 import { battleById } from '../../config/battles';
 import { BT } from '../../config/battles.cs';
 import {
-  createBattle, dispatchBattle, isBreakable, men, tickBattle, Tile, tileIndexAt, type BattleState, type Order, type Squad,
+  createBattle, dispatchBattle, insideMask, isBreakable, men, tickBattle, Tile, tileIndexAt, type BattleState, type Order, type Squad,
 } from '../../sim/battle/battle';
 import { drawFire, drawFlag, drawFx, drawSquad, renderMap, TS } from './battleArt';
 
@@ -101,6 +101,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     if (hit && !isSiege(sel)) order = { t: 'attack', id: hit.id };
     else if (isSiege(sel) && isBreakable(tt) && (sel.kind !== 'ram' || tt === Tile.Gate)) order = { t: 'siege', tile };
     else if (sel.kind === 'ladders' && tt === Tile.Wall) order = { t: 'ladder', tile };
+    else if (tt === Tile.Gate && sel.side === 'atk' && !isSiege(sel) && insideMask(s)[tileIndexAt(s, sel.x, sel.y)]) order = { t: 'open', tile };
     else order = { t: 'move', x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5 };
     if (dispatchBattle(s, { type: 'order', id: sel.id, order })) marker = { x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5, t: performance.now() };
     renderUi();
@@ -164,7 +165,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         const m = men(x);
         const pct = Math.round((x.hp / x.maxHp) * 100);
         const mor = Math.max(0, Math.round(Math.min(100, x.morale)));
-        const status = x.routed ? U.routed : U.orders[x.order.t];
+        const status = x.routed ? U.routed : U.orders[x.kind === 'ram' && x.order.t === 'siege' ? 'ram' : x.order.t];
         return `<button class="sc-ucard ${x.id === selected ? 'on' : ''} ${x.routed ? 'routed' : ''}" data-sel="${x.id}">
           <b>${T.units[x.name] ?? x.name}</b><small>${BT.kind[x.kind]} · ${U.men(m)} · ${status}</small>
           <span class="sc-hp"><i style="width:${pct}%"></i></span><span class="sc-mor"><i style="width:${mor}%"></i></span></button>`;
@@ -271,7 +272,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         ctx.ellipse(Math.round(px) + 0.5, Math.round(py) + 2.5, 11, 6, 0, 0, Math.PI * 2);
         ctx.stroke();
         const o = x.order;
-        const goal = o.t === 'move' ? o : o.t === 'attack' && s.squads[o.id] ? s.squads[o.id] : o.t === 'siege' || o.t === 'ladder' ? { x: (o.tile % s.w) + 0.5, y: Math.floor(o.tile / s.w) + 0.5 } : null;
+        const goal = o.t === 'move' ? o : o.t === 'attack' && s.squads[o.id] ? s.squads[o.id] : o.t === 'siege' || o.t === 'ladder' || o.t === 'open' ? { x: (o.tile % s.w) + 0.5, y: Math.floor(o.tile / s.w) + 0.5 } : null;
         if (goal) {
           ctx.fillStyle = o.t === 'attack' ? '#ec6a45' : '#ffd36b';
           const steps = Math.floor(Math.hypot(goal.x - x.x, goal.y - x.y) * 2);
@@ -287,9 +288,9 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       ctx.fillRect(bx - 1, by - 1, w + 2, 3);
       ctx.fillStyle = x.routed ? '#aaa6bc' : x.side === sc.player ? '#88a6d6' : '#ec6a45';
       ctx.fillRect(bx, by, Math.max(1, Math.round((w * x.hp) / x.maxHp)), 1);
-      if (x.order.t === 'ladder' && x.busy > 0) {
+      if ((x.order.t === 'ladder' || x.order.t === 'open') && x.busy > 0) {
         ctx.fillStyle = '#ffd36b';
-        ctx.fillRect(bx, by + 2, Math.round((w * x.busy) / BATTLE.ladderTicks), 1);
+        ctx.fillRect(bx, by + 2, Math.round((w * x.busy) / (x.order.t === 'open' ? BATTLE.openTicks : BATTLE.ladderTicks)), 1);
       }
     }
     for (const f of s.fx) drawFx(ctx, f, s.tick, alpha);
