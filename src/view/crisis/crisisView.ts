@@ -62,8 +62,14 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       if (dispatchCrisis(s, { type: 'answer', choice: b.dataset.choice }).ok) lastResult = T.petitions[pid].results[b.dataset.choice];
     } else if (b.dataset.k === 'next') {
       const r = dispatchCrisis(s, { type: 'endWeek' });
-      if (!r.ok) flash = r.reason === 'pending' ? C.answerFirst : '';
-      else lastResult = '';
+      if (!r.ok) {
+        flash = r.reason === 'pending' ? C.answerFirst : '';
+        if (r.reason === 'pending') q('petition').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        lastResult = '';
+        // On a phone the button sits below the decrees: bring the new report back into view.
+        if (window.innerWidth <= 720) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } else if (b.dataset.again) {
       s = createCrisis(id, seed + 1 + s.week);
       lastResult = '';

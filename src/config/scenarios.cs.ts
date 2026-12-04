@@ -26,7 +26,7 @@ export const SC = {
     play: 'Hrát',
     weeks: (n: number) => `${n} týdnů`,
     minutes: (n: number) => `asi ${n} min`,
-    tag: { history: 'historické, zjednodušené', book: 'podle knihy', myth: 'mýtus', fiction: 'vymyšlené' } as Record<ScenarioTag, string>,
+    tag: { history: 'historické, zjednodušené', book: 'podle knihy', myth: 'mýtus', fiction: 'vymyšlené město, skutečná opatření' } as Record<ScenarioTag, string>,
     soon: 'připravuje se',
   },
 
