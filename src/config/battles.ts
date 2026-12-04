@@ -16,6 +16,8 @@ export interface SquadSpec {
   y: number;
   men?: number;
   morale?: number;
+  /** Extra range in tiles (longbows). */
+  range?: number;
 }
 
 export type BattleEvent =
@@ -44,7 +46,7 @@ export const BATTLES: BattleScenario[] = [
     id: 'brno',
     player: 'def',
     timeLimit: 3600,
-    stormAfter: 700,
+    stormAfter: 1200,
     clock: [6, 12],
     map: [
       '..TT......,,.....=....,,.......TT...',
@@ -73,14 +75,17 @@ export const BATTLES: BattleScenario[] = [
     squads: [
       { side: 'def', kind: 'gunners', name: 'musketeers', x: 10, y: 8 },
       { side: 'def', kind: 'gunners', name: 'musketeers2', x: 25, y: 8 },
+      { side: 'def', kind: 'gunners', name: 'musketeers3', x: 13, y: 8, men: 20 },
       { side: 'def', kind: 'infantry', name: 'garrison', x: 17, y: 10 },
+      { side: 'def', kind: 'infantry', name: 'garrison2', x: 14, y: 13, men: 24 },
       { side: 'def', kind: 'militia', name: 'burghers', x: 12, y: 9 },
       { side: 'def', kind: 'militia', name: 'students', x: 22, y: 9, men: 24 },
       { side: 'atk', kind: 'cannon', name: 'guns', x: 9, y: 0 },
       { side: 'atk', kind: 'cannon', name: 'guns2', x: 25, y: 0 },
       { side: 'atk', kind: 'gunners', name: 'swedeShot', x: 18, y: 2 },
-      { side: 'atk', kind: 'infantry', name: 'swedeFoot', x: 13, y: 1 },
-      { side: 'atk', kind: 'infantry', name: 'swedeFoot2', x: 21, y: 1 },
+      { side: 'atk', kind: 'infantry', name: 'swedeFoot', x: 13, y: 1, men: 40 },
+      { side: 'atk', kind: 'infantry', name: 'swedeFoot3', x: 8, y: 3, men: 36 },
+      { side: 'atk', kind: 'infantry', name: 'swedeFoot2', x: 21, y: 1, men: 40 },
       { side: 'atk', kind: 'ladders', name: 'swedeLadders', x: 5, y: 2 },
       { side: 'atk', kind: 'ladders', name: 'swedeLadders2', x: 29, y: 2 },
       { side: 'atk', kind: 'knights', name: 'swedeHorse', x: 16, y: 0, men: 10 },
@@ -117,9 +122,9 @@ export const BATTLES: BattleScenario[] = [
       '........~~O###############O,,.......',
     ],
     squads: [
-      { side: 'atk', kind: 'archers', name: 'yeomen', x: 14, y: 3 },
-      { side: 'atk', kind: 'archers', name: 'yeomen2', x: 23, y: 3 },
-      { side: 'atk', kind: 'knights', name: 'blackKnight', x: 18, y: 1, men: 6, morale: 130 },
+      { side: 'atk', kind: 'archers', name: 'yeomen', x: 14, y: 3, range: 2 },
+      { side: 'atk', kind: 'archers', name: 'yeomen2', x: 23, y: 3, range: 2 },
+      { side: 'atk', kind: 'knights', name: 'blackKnight', x: 18, y: 1, men: 9, morale: 130 },
       { side: 'atk', kind: 'ram', name: 'ram', x: 18, y: 4 },
       { side: 'atk', kind: 'infantry', name: 'saxons', x: 11, y: 4 },
       { side: 'atk', kind: 'ladders', name: 'outlaws', x: 31, y: 4 },
@@ -131,7 +136,7 @@ export const BATTLES: BattleScenario[] = [
       { side: 'def', kind: 'militia', name: 'servants', x: 13, y: 12 },
       { side: 'def', kind: 'infantry', name: 'bracy', x: 22, y: 19, men: 24 },
     ],
-    events: [{ kind: 'fire', tick: 2700, x: 18, y: 15, radius: 7, morale: 40, damage: 0.15 }],
+    events: [{ kind: 'fire', tick: 1800, x: 18, y: 15, radius: 7, morale: 40, damage: 0.15 }],
   },
 ];
 

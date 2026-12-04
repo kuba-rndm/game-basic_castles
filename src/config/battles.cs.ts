@@ -70,7 +70,9 @@ export const BT = {
       units: {
         musketeers: 'Mušketýři de Souches',
         musketeers2: 'Mušketýři od Petrova',
+        musketeers3: 'Mušketýři u brány',
         garrison: 'Císařská posádka',
+        garrison2: 'Dragouni z hradu',
         burghers: 'Ozbrojení měšťané',
         students: 'Studenti',
         guns: 'Švédská děla',
@@ -78,6 +80,7 @@ export const BT = {
         swedeShot: 'Švédští mušketýři',
         swedeFoot: 'Švédská pěchota',
         swedeFoot2: 'Švédská pěchota',
+        swedeFoot3: 'Švédští granátníci',
         swedeLadders: 'Útočníci se žebříky',
         swedeLadders2: 'Útočníci se žebříky',
         swedeHorse: 'Švédští jezdci',

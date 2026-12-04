@@ -47,6 +47,8 @@ export interface Squad {
   /** Where it started (defenders return here, routed attackers flee here). */
   homeX: number;
   homeY: number;
+  /** Extra missile range (tiles). */
+  rangeAdd: number;
 }
 
 export interface Fx {
@@ -124,7 +126,7 @@ export function createBattle(id: string, seed = 1): BattleState {
     s.squads[id2] = {
       id: id2, side: q.side, kind: q.kind, name: q.name, x: q.x + 0.5, y: q.y + 0.5, hp: men * st.hp, maxHp: men * st.hp,
       morale: q.morale ?? 100, order: { t: 'hold' }, path: [], pathGoal: -1, pathVersion: -1, cd: 0, busy: 0, routed: false,
-      calm: 999, homeX: q.x + 0.5, homeY: q.y + 0.5,
+      calm: 999, homeX: q.x + 0.5, homeY: q.y + 0.5, rangeAdd: q.range ?? 0,
     };
   }
   return s;
@@ -321,7 +323,7 @@ function actSquad(s: BattleState, q: Squad): void {
     if (o.t === 'move') return void moveTo(s, q, tileIndexAt(s, o.x, o.y));
     if (o.t !== 'siege' || s.tiles[o.tile] !== Tile.Gate) return;
     const c = tileCenter(s, o.tile);
-    if (dist(q, c) > 1.25) return void moveTo(s, q, o.tile, 1);
+    if (dist(q, c) > 1.5) return void moveTo(s, q, o.tile, 1);
     hitWall(s, o.tile, st.siege * men(q));
     if (s.tick % 8 === 0) s.fx.push({ k: 'hit', x0: c.x, y0: c.y, x1: c.x, y1: c.y, t: s.tick });
     q.calm = 0;
@@ -335,7 +337,7 @@ function actSquad(s: BattleState, q: Squad): void {
       return;
     }
     const c = tileCenter(s, o.tile);
-    if (dist(q, c) > 1.3) return void moveTo(s, q, o.tile, 1);
+    if (dist(q, c) > 1.5) return void moveTo(s, q, o.tile, 1);
     q.busy++;
     if (q.busy >= BATTLE.ladderTicks) {
       s.ladders.push(o.tile);
@@ -347,7 +349,7 @@ function actSquad(s: BattleState, q: Squad): void {
 
   // Missile troops.
   if (st.ranged > 0) {
-    const range = st.range + rangeBonus(s, q);
+    const range = st.range + q.rangeAdd + rangeBonus(s, q);
     let target = o.t === 'attack' ? s.squads[o.id] : undefined;
     if (o.t === 'move') {
       if (moveTo(s, q, tileIndexAt(s, o.x, o.y))) return;
@@ -380,7 +382,7 @@ function actSquad(s: BattleState, q: Squad): void {
     if (o.t === 'attack') q.order = { t: 'hold' };
     target = nearestEnemy(s, q, BATTLE.engageRadius, true);
   }
-  if (!target) return dropStones(s, q);
+  if (!target) return void dropStones(s, q);
   if (dist(q, target) <= BATTLE.meleeRange && canMelee(s, q, target)) return void meleeHit(s, q, target);
   if (dropStones(s, q)) return;
   moveTo(s, q, tileIndexAt(s, target.x, target.y), 0.9);
@@ -682,6 +684,7 @@ function attackAi(s: BattleState, sc: BattleScenario, mine: Squad[]): void {
       const targets = alive(s, 'def').filter((d) => !d.routed && (!inside[tileIndexAt(s, d.x, d.y)] || dist(q, d) <= st.range));
       const t = nearestOf(q, targets);
       if (t && (o.t !== 'attack' || !s.squads[o.id])) q.order = { t: 'attack', id: t.id };
+      else if (!t && storm && findPath(s, 'atk', tileIndexAt(s, q.x, q.y), flagTile)) q.order = { t: 'move', x: s.flag.x, y: s.flag.y };
       continue;
     }
     if (!storm) continue;

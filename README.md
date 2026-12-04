@@ -1,11 +1,11 @@
 # Hradní hra (pracovní název)
 
-2D budovatelská hra v prohlížeči: středověká ekonomika, výrobní řetězce, poddaní fyzicky nosí zboží, oblíbenost pána. Jen ekonomika, bez boje. Originální názvy, grafika i UI. Plán a datový model: [PLAN.md](PLAN.md).
+2D hra v prohlížeči se třemi módy: **kampaň** (budovatelská ekonomika, poddaní fyzicky nosí zboží), **krize** (vládneš městu jen vyhláškami, tahy po týdnech) a **bitvy** (obléhání s hotovým vojskem, reálný čas nebo tahy). Návrh módů a zdroje faktů: [docs/scenare.md](docs/scenare.md). Originální názvy, grafika i UI. Plán a datový model: [PLAN.md](PLAN.md).
 
 ## Spuštění
 ```bash
 npm install
-npm run dev        # http://localhost:5181, mapa náhodná, pevná přes ?seed=1234
+npm run dev        # http://localhost:5181 menu; ?play=campaign | crisis:plague | battle:brno, pevná mapa ?seed=1234
 npm test           # testy simulace (Vitest)
 npm run build      # typecheck + produkční build do dist/
 ```
@@ -38,5 +38,11 @@ Jeden sprite ručně: V `assets/manifest.json` nastav `file` na cestu od kořene
 ## Explorace grafiky
 `design/`: vizuální směry z Claude Design, odkaz na artefakt a doporučení v [design/README.md](design/README.md).
 
-## Mimo MVP
-Pivo, víra, obchod, sezóny, události, hradby, boj, ukládání hry, izometrie, zvuky.
+## Scénáře (krize a bitvy)
+- Krize: data `src/config/crisis.ts`, simulace týdne `src/sim/crisis/crisis.ts`, obrazovka `src/view/crisis/`, panorama města `src/view/procgen/panorama.ts`.
+- Bitvy: mapy jako ASCII řádky a oddíly v `src/config/battles.ts`, simulace a AI `src/sim/battle/battle.ts`, kresba `src/view/battle/battleArt.ts`.
+- Texty: `src/config/scenarios.cs.ts` a `src/config/battles.cs.ts`. Čísla: `CRISIS` a `BATTLE` v `balance.ts`.
+- Nová bitva: přidej záznam do `BATTLES` (mapa, oddíly, časový limit), texty se stejnými klíči, test `tests/battle` ověří, že texty sedí.
+
+## Mimo rozsah
+Ukládání hry, izometrie, zvuky.

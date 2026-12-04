@@ -255,10 +255,10 @@ export const BATTLE = {
   /** Idle melee squads charge enemies this close (tiles). */
   engageRadius: 3,
   /** Range bonus on walls and towers (tiles). */
-  wallRange: 1,
-  towerRange: 2,
+  wallRange: 0,
+  towerRange: 1,
   /** Damage taken by a squad on a wall or tower from missiles and from below. */
-  wallCover: 0.4,
+  wallCover: 0.55,
   /** Damage taken by a squad in trees from missiles. */
   treeCover: 0.7,
   /** Defenders on a wall hit squads at its foot (stones, boiling water) with this share of their melee. */
@@ -280,8 +280,8 @@ export const BATTLE = {
     infantry: { men: 30, hp: 10, melee: 0.05, ranged: 0, range: 0, speed: 0.085, siege: 0, reload: 1, missileTaken: 1 },
     militia: { men: 30, hp: 7, melee: 0.032, ranged: 0, range: 0, speed: 0.08, siege: 0, reload: 1, missileTaken: 1 },
     knights: { men: 12, hp: 24, melee: 0.11, ranged: 0, range: 0, speed: 0.13, siege: 0, reload: 1, missileTaken: 0.6 },
-    archers: { men: 24, hp: 7, melee: 0.02, ranged: 0.022, range: 7, speed: 0.09, siege: 0, reload: 1, missileTaken: 1 },
-    gunners: { men: 24, hp: 8, melee: 0.025, ranged: 0.04, range: 6, speed: 0.08, siege: 0, reload: 4, missileTaken: 1 },
+    archers: { men: 24, hp: 7, melee: 0.02, ranged: 0.016, range: 7, speed: 0.09, siege: 0, reload: 1, missileTaken: 1 },
+    gunners: { men: 24, hp: 8, melee: 0.025, ranged: 0.03, range: 6, speed: 0.08, siege: 0, reload: 4, missileTaken: 1 },
     ladders: { men: 24, hp: 9, melee: 0.045, ranged: 0, range: 0, speed: 0.075, siege: 0, reload: 1, missileTaken: 1 },
     ram: { men: 12, hp: 20, melee: 0, ranged: 0, range: 0, speed: 0.045, siege: 0.22, reload: 1, missileTaken: 0.15 },
     catapult: { men: 8, hp: 16, melee: 0, ranged: 0, range: 14, speed: 0.03, siege: 70, reload: 90, missileTaken: 0.6 },
