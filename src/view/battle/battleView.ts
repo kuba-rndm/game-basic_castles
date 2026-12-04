@@ -4,6 +4,7 @@
 import { BATTLE, TICKS_PER_SECOND } from '../../config/balance';
 import { battleById } from '../../config/battles';
 import { BT } from '../../config/battles.cs';
+import { SC } from '../../config/scenarios.cs';
 import {
   createBattle, dispatchBattle, insideMask, isBreakable, men, tickBattle, Tile, tileIndexAt, type BattleState, type Order, type Squad,
 } from '../../sim/battle/battle';
@@ -28,6 +29,8 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   let hpKey = '';
   let notesSeen = 0;
   let marker: { x: number; y: number; t: number } | null = null;
+  /** Last enemy squad the player tapped (shown in the hint line). */
+  let inspect: number | null = null;
   let toastUntil = 0;
   (window as unknown as { battle: unknown }).battle = { get state() { return s; } };
 
@@ -93,8 +96,9 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       selected = hit.id;
       return renderUi();
     }
+    if (hit) inspect = hit.id;
     const sel = selected !== null ? s.squads[selected] : undefined;
-    if (!sel) return;
+    if (!sel) return renderUi();
     const tile = tileIndexAt(s, x, y);
     const tt = s.tiles[tile];
     let order: Order;
@@ -174,14 +178,16 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     const cardsEl = q('cards');
     if (cardsEl.dataset.html !== cards) { cardsEl.innerHTML = cards; cardsEl.dataset.html = cards; }
     const sel = selected !== null ? s.squads[selected] : undefined;
-    const hint = sel ? `${U.helpShort} <button data-hold="1">${U.hold}</button>` : U.help;
+    const foe = inspect !== null ? s.squads[inspect] : undefined;
+    const foeText = foe ? ` · ${U.enemy}: <b>${T.units[foe.name] ?? foe.name}</b> (${BT.kind[foe.kind]}, ${U.men(men(foe))}${foe.routed ? `, ${U.routed}` : ''})` : '';
+    const hint = (sel ? `${U.helpShort} <button data-hold="1">${U.hold}</button>` : U.help) + foeText;
     if (q('hint').dataset.html !== hint) { q('hint').innerHTML = hint; q('hint').dataset.html = hint; }
   }
 
   function showIntro(): void {
     const m = q('modal');
     m.hidden = false;
-    m.innerHTML = `<div class="sc-mcard"><div class="sc-plabel">${BT.ui[sc.player === 'atk' ? 'youAttack' : 'youDefend']}</div><h2>${T.name}</h2>
+    m.innerHTML = `<div class="sc-mcard"><div class="sc-plabel">${SC.menu.tag[T.tag]} · ${BT.ui[sc.player === 'atk' ? 'youAttack' : 'youDefend']}</div><h2>${T.name}</h2>
       <p>${T.intro}</p><p><b>${T.goal}</b></p><p class="sc-hist">${U.help}</p>
       <div class="sc-mbtns"><button data-start="1" class="sc-primary">${U.start}</button><a class="sc-btn" href="?">${U.menu}</a></div></div>`;
   }

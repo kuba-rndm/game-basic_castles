@@ -37,6 +37,7 @@ export const BT = {
     helpShort: 'Vyber oddíl a ťukni, kam má jít.',
     orders: { hold: 'stojí', move: 'jde', attack: 'útočí', siege: 'ostřeluje', ram: 'bije do brány', ladder: 'staví žebříky', open: 'otevírá bránu' } as Record<string, string>,
     hold: 'Stůj',
+    enemy: 'Nepřítel',
     won: 'Vítězství',
     lost: 'Porážka',
     reason: {
