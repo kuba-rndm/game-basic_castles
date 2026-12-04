@@ -283,7 +283,7 @@ export const BATTLES: BattleScenario[] = [
       { side: 'def', kind: 'infantry', name: 'trojans', x: 11, y: 7, men: 30 },
       { side: 'def', kind: 'infantry', name: 'trojans2', x: 26, y: 7, men: 30 },
       { side: 'def', kind: 'knights', name: 'palaceGuard', x: 18, y: 7, men: 10 },
-      { side: 'def', kind: 'militia', name: 'citizens', x: 23, y: 12, men: 24 },
+      { side: 'def', kind: 'militia', name: 'citizens', x: 24, y: 10, men: 24 },
     ],
     events: [{ kind: 'note', tick: 1 }],
   },

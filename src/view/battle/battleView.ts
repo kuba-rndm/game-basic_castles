@@ -294,6 +294,18 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       }
     }
     for (const f of s.fx) drawFx(ctx, f, s.tick, alpha);
+    if (sc.asleep) {
+      // Night fading into dawn toward the time limit; torches stay warm.
+      const night = Math.max(0, 0.55 * (1 - s.tick / sc.timeLimit));
+      ctx.fillStyle = `rgba(16, 20, 58, ${night.toFixed(3)})`;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      if (night > 0.1) for (const x of Object.values(s.squads)) {
+        ctx.fillStyle = 'rgba(255, 190, 90, 0.18)';
+        ctx.beginPath();
+        ctx.arc(x.x * TS, x.y * TS - 2, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     if (marker && now - marker.t < 600) {
       const r = 2 + ((now - marker.t) / 600) * 5;
       ctx.strokeStyle = '#ffd36b';
