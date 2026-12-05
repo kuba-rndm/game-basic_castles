@@ -13,6 +13,12 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-05 odpoledne, smyčka hratelnosti (kolo 1 hotové, kolo 2 přerušené limitem)
+- **Kolo 1 (dva čerství kritici, oba FIX):** bitvy mají ticker událostí, karty padlých, kameru na vlastní vojsko, čitelné noční mapy, jméno a ikonu druhu u oddílu; krize ukazují cíl a prohru v úvodu, čistý příjem, důvod změny klidu a štítky účinků vyhlášek. Balanc podle skriptů: mor a obležení vyhratelné víc způsoby, požár mírnější, hlad bez výhry jednou vyhláškou, bitva nekončí čekáním na děla, vlajka se obsazuje 30 s.
+- **Kolo 2 (rozdělané):** upravené ceny a dopady proseb, aby byly rozhodnutím. Měření po úpravě: pořád jednostranné jsou hlavně mráz (rašelina, sady), klášter v hladu, posily a síra v obležení. Neprošlo kritikem.
+- **Zbývá:** druhá fáze Tróje (je krátká, 70 až 90 s), prosby doladit, čitelnost druhů jednotek (mušketýři), mobil znovu projít, hromadění zlata. Stav běhu: `runs/2026-12-05-hratelnost/stav.md`.
+- **Ověřeno:** testy 124/124. Neověřeno: kolo 2 v prohlížeči, obtížnost pro člověka.
+
 ### 2026-12-05, bitvy: podrobnější grafika (Kuba: „ty bitvy chci podrobnější, detailnější design těch jednotek atd“)
 - **Rozhodnuto (Claude):** směr G5 zůstává (je vybraný), mění se rozlišení a míra detailu, nové směry nenavrhuju. Bitvy jedou v rozlišení kampaně (32 px na dlaždici místo 16) a berou z kampaně terén a stromy podle ročního období.
 - **Uděláno:** jednotky 18 × 26 px místo 5 × 8: výstroj podle strany a doby (`look`: Římané, Galové, Achájci, Trójané, středověk, Sasové, husité, Byzantinci, Osmané, třicetiletá válka), štíty, přilby, zbraně, krok a útok, natočení k nepříteli, jízda s čabrakami, korouhev u každého oddílu (velitelská se zlatým lemem), padlí zůstávají ležet. Stroje: beranidlo s kývajícím trámem, trebuchet s ramenem, dělo se zákluzem. Mapa: hradby s ochozem, cimbuřím a přední stěnou, kulaté věže, brány s kováním, palisády, šindelové střechy s komíny, vržené stíny, břehy, sráz, každá bitva má roční období (Gaillard v zimě). Efekty: salvy šípů, dým z mušket, dopady koulí.
