@@ -26,6 +26,7 @@ Zadání Kuba 4. 12. 2026: vedle kampaně rychlé samostatné módy, každý s j
 | `frost` | Velký mráz | fiktivní město, zima 1709 | město vymyšlené; mráz, zamrzlé mlýny a drahota podle skutečné zimy 1709 | hra |
 | `famine` | Velký hlad | fiktivní město Týnec, jaro 1316 | deštivé roky a neúroda podle skutečnosti; dilema osivo sníst, nebo zasít (žně v 16. týdnu) | hra |
 | `fire` | Požár | Malá Strana a Hradčany, 2. 6. 1541 | tahy po hodinách (12); počet domů, vyhlášky a prosby domyšlené; desky zemské jde zachránit za cenu domů | hra |
+| `siege` | Obležené Brno | Brno, 3. 5. až 23. 8. 1645 | obléhání zevnitř po týdnech: hradby, prach, obilí, výpady, dva generální útoky; noční opravy a čísla domyšlené, události podle dat obléhání | hra |
 
 ## Bitvy (reálný čas nebo tahy)
 - **Mapa:** mřížka zhruba 36 × 24 dlaždic: tráva, cesta, příkop s vodou, hradba, věž, brána, sutiny, stromy, budovy. Hradba a brána mají životy; zbořená hradba = sutiny, kudy se dá projít.

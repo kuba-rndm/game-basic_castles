@@ -6,11 +6,11 @@ import { battleById, type BattleScenario, type Side, type SquadSpec, type UnitKi
 import { createRng, nextFloat, type RngState } from '../rng';
 
 export enum Tile {
-  Grass, Rough, Trees, Road, Water, Wall, Tower, Gate, House, Court, Flag, Rubble, BrokenGate, Hidden,
+  Grass, Rough, Trees, Road, Water, Wall, Tower, Gate, House, Court, Flag, Rubble, BrokenGate, Hidden, Cliff,
 }
 const CHAR: Record<string, Tile> = {
   '.': Tile.Grass, ',': Tile.Rough, T: Tile.Trees, '=': Tile.Road, '~': Tile.Water, '#': Tile.Wall, O: Tile.Tower,
-  G: Tile.Gate, H: Tile.House, '+': Tile.Court, F: Tile.Flag, r: Tile.Rubble, L: Tile.Hidden,
+  G: Tile.Gate, H: Tile.House, '+': Tile.Court, F: Tile.Flag, r: Tile.Rubble, L: Tile.Hidden, '^': Tile.Cliff,
 };
 
 export type Order =
@@ -157,6 +157,7 @@ export function passable(s: BattleState, side: Side, i: number): boolean {
   switch (t) {
     case Tile.Water:
     case Tile.House:
+    case Tile.Cliff:
       return false;
     case Tile.Wall:
     case Tile.Tower:

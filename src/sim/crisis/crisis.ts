@@ -31,9 +31,14 @@ export interface WeekLog {
   burned?: number;
   lit?: number;
   doused?: number;
+  /** Siege: wall strength and enemy soldiers after this week; assault fought this week (attack/defence ratio, under 1 = repelled). */
+  walls?: number;
+  enemy?: number;
+  assault?: number;
+  enemyLost?: number;
 }
 
-export type CrisisOutcome = null | { kind: 'won'; stars: number } | { kind: 'revolt' } | { kind: 'empty' };
+export type CrisisOutcome = null | { kind: 'won'; stars: number } | { kind: 'revolt' } | { kind: 'empty' } | { kind: 'fallen' };
 
 export interface CrisisState {
   version: 1;
@@ -55,6 +60,9 @@ export interface CrisisState {
   /** Fire: houses alight now and houses lost (burned out or pulled down). */
   burning: number;
   burned: number;
+  /** Siege: wall strength 0..100 and enemy soldiers left. */
+  walls: number;
+  enemy: number;
   decrees: string[];
   /** Temporary effects from petitions. */
   mods: { effects: Effects; weeks: number }[];
@@ -93,6 +101,8 @@ export function createCrisis(id: string, seed = 1): CrisisState {
     seedGrain: sc.start.seedGrain ?? 0,
     burning: sc.fire?.burning ?? 0,
     burned: 0,
+    walls: sc.siege?.walls ?? 0,
+    enemy: sc.siege?.enemy ?? 0,
     dead: 0,
     fled: 0,
     decrees: [],
@@ -168,6 +178,9 @@ function applyChoice(s: CrisisState, c: PetitionChoice): void {
   s.food = Math.max(0, s.food + (c.food ?? 0));
   s.fuel = Math.max(0, s.fuel + (c.fuel ?? 0));
   if (c.seedGrain) s.seedGrain = Math.max(0, s.seedGrain + c.seedGrain);
+  if (c.walls) s.walls = clamp(s.walls + c.walls, 0, 100);
+  if (c.enemy) s.enemy = Math.max(0, s.enemy + c.enemy);
+  if (c.men) s.pop = Math.max(0, s.pop + c.men);
   if (c.sick) s.sick += c.sick;
   if (c.leave) {
     const n = Math.round(s.pop * c.leave);
@@ -177,8 +190,8 @@ function applyChoice(s: CrisisState, c: PetitionChoice): void {
   if (c.mod) s.mods.push({ effects: { ...c.mod.effects }, weeks: c.mod.weeks });
 }
 
-const MULT_KEYS = ['spread', 'lethality', 'outside', 'income', 'eat', 'fuelUse', 'cold', 'flee', 'trade', 'harvest', 'douse'] as const;
-const FLAT_KEYS = ['order', 'foodIn', 'fuelIn', 'mills', 'seedEat', 'demolish'] as const;
+const MULT_KEYS = ['spread', 'lethality', 'outside', 'income', 'eat', 'fuelUse', 'cold', 'flee', 'trade', 'harvest', 'douse', 'defense', 'bombard'] as const;
+const FLAT_KEYS = ['order', 'foodIn', 'fuelIn', 'mills', 'seedEat', 'demolish', 'repair', 'sortie'] as const;
 export type Combined = Record<(typeof MULT_KEYS)[number] | (typeof FLAT_KEYS)[number], number>;
 
 /** All effects in force (decrees and petition mods) combined. */
@@ -208,6 +221,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export function stepWeek(s: CrisisState): void {
   const sc = scenarioOf(s);
   if (sc.fire) return stepFireHour(s, sc);
+  if (sc.siege) return stepSiegeWeek(s, sc);
   const e = combinedEffects(s);
   const k = s.pop / 1000;
   const noise = () => 0.9 + nextFloat(s.rng) * 0.2;
@@ -310,6 +324,74 @@ export function stepWeek(s: CrisisState): void {
   const stars = sc.stars ?? CRISIS.stars;
   if (s.order <= 0) s.outcome = { kind: 'revolt' };
   else if (share < stars[2] * 0.6) s.outcome = { kind: 'empty' };
+  else if (s.week >= sc.weeks) s.outcome = { kind: 'won', stars: stars.filter((t) => share >= t).length };
+  else openPetition(s);
+}
+
+/** Siege seen from inside: guns wear the walls down, the garrison repairs, sallies and starves; some weeks the enemy storms. */
+function stepSiegeWeek(s: CrisisState, sc: CrisisScenario): void {
+  const G = CRISIS.siege;
+  const siege = sc.siege!;
+  const e = combinedEffects(s);
+  const noise = () => 0.9 + nextFloat(s.rng) * 0.2;
+  const popStart = s.pop;
+  const upkeep = upkeepOf(s);
+  let unpaid = false;
+  s.gold += (s.pop / 1000) * CRISIS.incomePer1000 * e.income;
+  if (s.gold >= upkeep) s.gold -= upkeep;
+  else {
+    s.gold = 0;
+    unpaid = true;
+  }
+  // Food for the whole town, powder for the guns.
+  s.food += e.foodIn;
+  const need = siege.mouths * e.eat;
+  const eaten = Math.min(s.food, need);
+  const hunger = need > 0 ? 1 - eaten / need : 0;
+  s.food -= eaten;
+  s.fuel += e.fuelIn;
+  const assaultNow = siege.assaults.includes(s.week);
+  const powderNeed = (G.powderPerWeek + (assaultNow ? G.powderPerAssault : 0)) * e.fuelUse;
+  const powder = powderNeed > 0 ? Math.min(1, s.fuel / powderNeed) : 1;
+  s.fuel = Math.max(0, s.fuel - powderNeed);
+  // Guns and mines against the walls, masons against the guns.
+  const strength = s.enemy / siege.enemy;
+  const shot = siege.bombard * strength * e.bombard * noise();
+  s.walls = clamp(s.walls - shot + e.repair * (unpaid ? 0.5 : 1), 0, 100);
+  let died = Math.round(shot * G.lossPerWallPoint * noise());
+  // Sorties hurt the besiegers and cost blood; camp fever and desertion do the rest.
+  let enemyLost = e.sortie * noise() + at(siege.attrition, s.week) * noise();
+  died += Math.round((e.sortie / 100) * G.sortieCost * noise());
+  let assault: number | undefined;
+  if (assaultNow) {
+    const attack = s.enemy * G.assaultPerEnemy * noise();
+    const defence = s.pop * (0.35 + 0.65 * (s.walls / 100)) * (0.55 + 0.45 * powder) * (0.6 + 0.4 * (s.order / 100)) * (1 - hunger * G.hungerDefense) * e.defense;
+    assault = attack / Math.max(1, defence);
+    died += Math.round(s.pop * G.assaultLoss * Math.min(2, assault));
+    enemyLost += s.enemy * G.enemyAssaultLoss / Math.max(0.5, assault);
+  }
+  died = Math.min(s.pop, died);
+  s.pop -= died;
+  s.dead += died;
+  s.enemy = Math.max(0, s.enemy - enemyLost);
+  let order = s.order + e.order;
+  order -= (died / Math.max(1, popStart)) * 100 * 0.9;
+  order -= hunger * CRISIS.starveOrder;
+  if (s.walls < 30) order -= 3;
+  if (unpaid) order -= CRISIS.unpaidOrder;
+  if (assault !== undefined && assault <= 1) order += 6;
+  order += (CRISIS.orderRest - order) * CRISIS.orderDrift;
+  s.order = clamp(order, 0, 100);
+  s.mods = s.mods.map((m) => ({ ...m, weeks: m.weeks - 1 })).filter((m) => m.weeks > 0);
+  s.history.push({
+    week: s.week, pop: s.pop, sick: 0, died, starved: 0, froze: 0, fled: 0, food: s.food, fuel: s.fuel, gold: s.gold, order: s.order,
+    hunger, cold: powder < 1 ? 1 - powder : 0, milled: 1, unpaid, harvested: 0, walls: s.walls, enemy: s.enemy, assault, enemyLost,
+  });
+  s.week++;
+  const stars = sc.stars ?? CRISIS.stars;
+  const share = s.pop / sc.start.pop;
+  if (assault !== undefined && assault > 1) s.outcome = { kind: 'fallen' };
+  else if (s.order <= 0) s.outcome = { kind: 'revolt' };
   else if (s.week >= sc.weeks) s.outcome = { kind: 'won', stars: stars.filter((t) => share >= t).length };
   else openPetition(s);
 }

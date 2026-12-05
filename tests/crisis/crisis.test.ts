@@ -175,3 +175,48 @@ describe('fire (turns are hours)', () => {
     expect(housesSaved(run('save'))).toBeLessThan(housesSaved(run('leave')));
   });
 });
+
+describe('siege from inside (Brno 1645)', () => {
+  it('doing nothing loses the town at the first general assault', () => {
+    const s = play('siege', () => {});
+    expect(s.outcome).toEqual({ kind: 'fallen' });
+    expect(s.week).toBe(11);
+  });
+  it('repairs, armed townsmen and the ox mill hold until the Swedes leave', () => {
+    const s = createCrisis('siege');
+    while (!s.outcome) {
+      keep(['repairs', 'students', 'oxmill'])(s);
+      if (s.pending) {
+        const p = CRISES.find((c) => c.id === 'siege')!.petitions.find((x) => x.id === s.pending)!;
+        if (!dispatchCrisis(s, { type: 'answer', choice: p.choices[0].id }).ok) dispatchCrisis(s, { type: 'answer', choice: lastChoice(s) });
+      }
+      dispatchCrisis(s, { type: 'endWeek' });
+    }
+    expect(s.outcome?.kind).toBe('won');
+    expect(s.enemy).toBeLessThan(22000);
+  });
+  it('walls wear down under the guns and night repairs hold them up', () => {
+    const a = createCrisis('siege');
+    const b = createCrisis('siege');
+    keep(['repairs'])(b);
+    for (let i = 0; i < 5; i++) {
+      a.pending = b.pending = null;
+      stepWeek(a);
+      stepWeek(b);
+    }
+    expect(a.walls).toBeLessThan(60);
+    expect(b.walls).toBeGreaterThan(a.walls + 15);
+  });
+  it('hunger and empty powder kegs weaken the defence in an assault', () => {
+    const fed = createCrisis('siege');
+    const starved = createCrisis('siege');
+    starved.food = 0;
+    starved.fuel = 0;
+    for (const s of [fed, starved]) {
+      s.week = 10;
+      s.pending = null;
+      stepWeek(s);
+    }
+    expect(starved.history[0].assault!).toBeGreaterThan(fed.history[0].assault! * 1.4);
+  });
+});

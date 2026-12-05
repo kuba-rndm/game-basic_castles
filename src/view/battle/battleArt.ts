@@ -103,6 +103,11 @@ export function renderMap(s: BattleState): HTMLCanvasElement {
           });
           break;
         }
+        case Tile.Cliff:
+          // Steep rocky slope: dark strata falling away to the north.
+          each((x, y) => pick(R.stone, 0.18 + ((y + Math.floor(noise(x, y) * 6)) % 5) * 0.07 + (r() - 0.5) * 0.06, x, y));
+          if (r() < 0.4) canopy(g, ox + 4 + Math.floor(r() * 8), oy + 5 + Math.floor(r() * 6), 3, r);
+          break;
         case Tile.Rubble:
           each((x, y) => pick(R.soil, 0.4 + (r() - 0.5) * 0.2, x, y));
           for (let k = 0; k < 9; k++) {

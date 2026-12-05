@@ -3,6 +3,7 @@
 //
 // Map legend: . grass   , rough or ditch   T trees   = road   ~ water   # wall   O tower   G gate
 //             H building   + courtyard   F flag (objective)   r rubble   L hidden way up the wall (attackers only)
+//             ^ steep slope or cliff (impassable)
 
 export type Side = 'atk' | 'def';
 export type UnitKind = 'infantry' | 'militia' | 'knights' | 'archers' | 'gunners' | 'ladders' | 'ram' | 'catapult' | 'cannon';

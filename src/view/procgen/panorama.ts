@@ -11,7 +11,9 @@ export const PANO_W = 256;
 export const PANO_H = 120;
 
 export interface PanoState {
-  kind: 'plague' | 'frost' | 'famine' | 'fire';
+  kind: 'plague' | 'frost' | 'famine' | 'fire' | 'siege';
+  /** Siege: wall strength 0..1. */
+  walls?: number;
   /** Fire: share of houses alight and share already lost (0..1). */
   burning?: number;
   burned?: number;
@@ -34,6 +36,7 @@ const SKY: Record<PanoState['kind'], RGB[]> = {
   plague: [[58, 52, 98], [104, 78, 118], [170, 108, 112], [222, 150, 112], [246, 196, 136]],
   frost: [[64, 92, 150], [104, 138, 190], [152, 184, 222], [196, 218, 238], [236, 244, 250]],
   famine: [[58, 62, 82], [86, 92, 110], [118, 124, 138], [150, 154, 162], [184, 186, 188]],
+  siege: [[70, 78, 120], [120, 124, 150], [176, 164, 160], [224, 196, 160], [246, 226, 180]],
   fire: [[46, 34, 52], [92, 52, 58], [156, 78, 56], [214, 122, 62], [246, 180, 96]],
 };
 
@@ -170,6 +173,29 @@ export function drawPanorama(st: PanoState): HTMLCanvasElement {
   for (let y = GROUND_Y; y < PANO_H; y++) for (let x = gx + 1 - (y - GROUND_Y); x < gx + 9 + (y - GROUND_Y) / 2; x++) if (!(winter && y > 104 && y < 114)) g.set(x, y, pick(winter ? R.pathSnow : R.path, 0.5, x, y));
   if (!st.gatesClosed) for (let i = 0; i < 4; i++) person(g, gx + 2 + i * 5 - i * 2, GROUND_Y + 4 + i * 4, i % 2 ? R.red : R.slate);
 
+  if (st.kind === 'siege') {
+    // Breaches in the wall grow as it weakens; a camp with tents, guns and powder smoke lies in front.
+    const holes = Math.round((1 - (st.walls ?? 1)) * 9);
+    for (let i = 0; i < holes; i++) {
+      const bx = 70 + ((i * 53) % 170);
+      if (bx > 150 && bx < 176) continue;
+      const depth = 4 + (i % 3) * 3;
+      for (let y = WALL_TOP - 2; y < WALL_TOP + depth; y++) for (let x = bx - 3 + ((y * 7 + i) % 3); x < bx + 4 - ((y * 5 + i) % 3); x++) g.set(x, y, pick(R.soil, 0.2 + ((x + y) % 3) * 0.08, x, y));
+      for (let k = 0; k < 4; k++) g.set(bx - 4 + k * 3, GROUND_Y - 1 - (k % 2), R.stone[2]);
+    }
+    for (let i = 0; i < 9; i++) {
+      const tx = 6 + i * 27 + (i % 2) * 6;
+      const ty = 108 + (i % 3) * 4;
+      if (tx > 150 && tx < 185) continue;
+      for (let k = 0; k < 6; k++) for (let x = tx - k; x <= tx + k; x++) g.set(x, ty - 6 + k, x === tx - k || k === 5 ? R.wall[2] : pick(R.wall, 0.85 - (x - tx + k) / 14, x, ty));
+      g.set(tx, ty - 7, [226, 190, 60]); g.set(tx + 1, ty - 7, [44, 80, 160]);
+    }
+    for (const cx of [48, 118, 214]) {
+      for (let x = cx; x < cx + 7; x++) { g.set(x, 101, R.stone[0]); g.set(x, 102, R.stone[1]); }
+      g.set(cx + 1, 103, DOOR); g.set(cx + 5, 103, DOOR);
+      for (let k = 0; k < 14; k++) if (dith(cx + 8 + k, 99 - Math.floor(k / 2), 0.7 - k * 0.04)) { g.set(cx + 8 + k, 99 - Math.floor(k / 2), R.wall[4]); g.set(cx + 8 + k, 98 - Math.floor(k / 2), R.wall[3]); }
+    }
+  }
   if (st.kind === 'fire') {
     // Burned-out houses go dark, burning ones carry flames; smoke hangs over the town.
     const lost = Math.round(Math.min(1, st.burned ?? 0) * HOUSES.length);

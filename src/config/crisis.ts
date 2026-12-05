@@ -40,6 +40,14 @@ export interface Effects {
   douse?: number;
   /** Fire: houses pulled down per hour to make a firebreak (they count as lost). */
   demolish?: number;
+  /** Siege: wall strength repaired per week (points of 100). */
+  repair?: number;
+  /** Siege: enemy soldiers put out of action per week by sorties (each sortie also costs defenders). */
+  sortie?: number;
+  /** Siege: strength of the defence in an assault. */
+  defense?: number;
+  /** Siege: damage the enemy guns and mines do to the walls. */
+  bombard?: number;
 }
 
 export interface Decree {
@@ -67,6 +75,11 @@ export interface PetitionChoice {
   leave?: number;
   /** Seed grain (carts) right away. */
   seedGrain?: number;
+  /** Siege: wall points and enemy soldiers right away (negative = fewer). */
+  walls?: number;
+  enemy?: number;
+  /** Siege: defenders joining (or lost) right away. */
+  men?: number;
   /** Temporary effects for `weeks`. */
   mod?: { effects: Effects; weeks: number };
 }
@@ -97,6 +110,12 @@ export interface CrisisScenario {
   harvest?: { week: number; yieldPerSeed: number };
   /** Fire: one turn is an hour. Houses standing, houses alight at the start, wind strength per hour. */
   fire?: { houses: number; burning: number; wind: number[] };
+  /**
+   * Siege seen from inside: `pop` is the number of defenders and `fuel` is gunpowder (barrels). Wall strength 0..100,
+   * enemy soldiers, weeks with a general assault, wall damage per week at full enemy strength, enemy losses per week
+   * to disease and desertion (index = week; last value repeats), grain carts the town eats per week.
+   */
+  siege?: { walls: number; enemy: number; assaults: number[]; bombard: number; attrition: number[]; mouths: number };
 }
 
 const guards: Decree = { id: 'guards', cost: 0, upkeep: 18, effects: { order: 4, flee: -0.5 } };
@@ -259,6 +278,52 @@ export const CRISES: CrisisScenario[] = [
       { id: 'looters', week: 6, choices: [
         { id: 'hang', order: 2, mod: { effects: { douse: -0.15 }, weeks: 1 } },
         { id: 'ignore', order: -7 },
+      ] },
+    ],
+  },
+  {
+    id: 'siege',
+    weeks: 16,
+    stars: [0.85, 0.76, 0.62],
+    // pop = defenders under arms, fuel = gunpowder barrels.
+    start: { pop: 1500, sick: 0, food: 68, fuel: 26, gold: 280, order: 62 },
+    trade: { food: 0, fuel: 0 },
+    siege: { walls: 88, enemy: 28000, assaults: [10, 15], bombard: 7, attrition: [150, 150, 200, 250, 300, 350, 400, 450, 500], mouths: 5 },
+    decrees: [
+      { id: 'repairs', cost: 0, upkeep: 10, effects: { repair: 5, order: -1 } },
+      { id: 'sorties', cost: 0, upkeep: 0, effects: { sortie: 260, order: 1 } },
+      { id: 'students', cost: 40, upkeep: 0, effects: { defense: 0.2 } },
+      { id: 'oxmill', cost: 30, upkeep: 4, effects: { foodIn: 1.2 } },
+      { id: 'ration', cost: 0, upkeep: 0, effects: { eat: -0.3, order: -4 } },
+      { id: 'powder', cost: 0, upkeep: 0, effects: { fuelUse: -0.5, defense: -0.15 } },
+      { id: 'sermons', cost: 0, upkeep: 0, effects: { order: 5 } },
+      { id: 'roofs', cost: 30, upkeep: 0, effects: { bombard: -0.2 } },
+      { id: 'covered', cost: 0, upkeep: 8, effects: { defense: 0.12 } },
+    ],
+    petitions: [
+      { id: 'surrender', week: 0, choices: [
+        { id: 'stall', order: -4, mod: { effects: { bombard: -0.6 }, weeks: 1 } },
+        { id: 'refuse', order: 3 },
+      ] },
+      { id: 'mines', week: 6, choices: [
+        { id: 'barrier', gold: -40, men: -15, walls: 6 },
+        { id: 'hold', walls: -10 },
+      ] },
+      { id: 'relief', week: 8, choices: [
+        { id: 'meet', men: 230, fuel: 22, mod: { effects: { order: 3 }, weeks: 2 } },
+        { id: 'wait', men: 120, fuel: 10 },
+      ] },
+      { id: 'rakoczi', week: 11, choices: [
+        { id: 'horses', enemy: 4000, food: 7, order: -3 },
+        { id: 'tighten', enemy: 4000, order: -6, mod: { effects: { eat: -0.2 }, weeks: 4 } },
+      ] },
+      { id: 'bigsortie', week: 12, choices: [
+        { id: 'lead', men: -45, enemy: -1500, mod: { effects: { bombard: -0.4 }, weeks: 3 } },
+        { id: 'stay' },
+      ] },
+      { id: 'sulphur', week: 14, choices: [
+        { id: 'pay', gold: -60, fuel: 10 },
+        { id: 'refuse' },
       ] },
     ],
   },
