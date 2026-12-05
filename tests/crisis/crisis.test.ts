@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRISES } from '../../src/config/crisis';
-import { combinedEffects, createCrisis, dispatchCrisis, stepWeek, type CrisisState } from '../../src/sim/crisis/crisis';
+import { combinedEffects, createCrisis, dispatchCrisis, housesSaved, stepWeek, type CrisisState } from '../../src/sim/crisis/crisis';
 
 type Policy = (s: CrisisState) => void;
 /** Keeps exactly these decrees in force (repeals the rest first). */
@@ -139,5 +139,39 @@ describe('famine balance', () => {
     const save = play('famine', keep(['nobeer', 'buygrain', 'ponds']));
     expect(harvest(eat)).toBeLessThan(harvest(save) * 0.2);
     expect(eat.outcome?.kind === 'won' && eat.outcome.stars).toBeLessThan(3);
+  });
+});
+
+describe('fire (turns are hours)', () => {
+  it('doing nothing loses nearly everything, as in 1541', () => {
+    const s = play('fire', () => {});
+    expect(housesSaved(s)).toBeLessThan(0.2);
+  });
+  it('buckets, bells and water carts save most of the town', () => {
+    const s = play('fire', keep(['buckets', 'bells', 'barrels']));
+    expect(s.outcome).toEqual({ kind: 'won', stars: 3 });
+    expect(housesSaved(s)).toBeGreaterThan(0.7);
+  });
+  it('a firebreak slows the fire but costs houses and goodwill', () => {
+    const a = createCrisis('fire');
+    const b = createCrisis('fire');
+    keep(['firebreak'])(b);
+    stepWeek(a);
+    stepWeek(b);
+    expect(b.history[0].lit!).toBeLessThan(a.history[0].lit!);
+    expect(b.burned).toBeGreaterThan(a.burned);
+    expect(b.order).toBeLessThan(a.order);
+  });
+  it('saving the land tables costs houses', () => {
+    const run = (choice: string) => {
+      const s = createCrisis('fire');
+      while (!s.outcome) {
+        keep(['buckets', 'bells', 'barrels'])(s);
+        if (s.pending) dispatchCrisis(s, { type: 'answer', choice: s.pending === 'tables' ? choice : lastChoice(s) });
+        dispatchCrisis(s, { type: 'endWeek' });
+      }
+      return s;
+    };
+    expect(housesSaved(run('save'))).toBeLessThan(housesSaved(run('leave')));
   });
 });

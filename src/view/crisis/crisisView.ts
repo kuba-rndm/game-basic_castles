@@ -4,7 +4,7 @@
 import { CRISIS } from '../../config/balance';
 import { crisisById } from '../../config/crisis';
 import { SC } from '../../config/scenarios.cs';
-import { canEnact, choiceAllowed, createCrisis, dispatchCrisis, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
+import { canEnact, choiceAllowed, createCrisis, dispatchCrisis, housesSaved, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
 import { drawPanorama } from '../procgen/panorama';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('cs-CZ');
@@ -41,7 +41,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
           <div class="sc-dhead"><h3>${C.decreesTitle}</h3><span data-k="slots"></span></div>
           <div class="sc-dlist" data-k="decrees"></div>
           <div class="sc-flash" data-k="flash"></div>
-          <button class="sc-next" data-k="next">${C.nextWeek}</button>
+          <button class="sc-next" data-k="next">${sc.fire ? C.nextHour : C.nextWeek}</button>
         </section>
       </div>
       <div class="sc-modal" data-k="modal" hidden></div>
@@ -82,6 +82,20 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
   }
 
   function renderStats(prev: WeekLog | undefined): string {
+    if (sc.fire) {
+      const standing = Math.max(0, sc.fire.houses - s.burned - s.burning);
+      const wind = sc.fire.wind[Math.min(s.week, sc.fire.wind.length - 1)];
+      const ord = Math.round(s.order);
+      return [
+        statTile(C.stats.standing, fmt(standing), `z ${sc.fire.houses}`),
+        statTile(C.stats.burning, fmt(s.burning), prev?.lit ? `<i class="neg">+${fmt(prev.lit)}</i>` : '', s.burning > 20 ? 'warn' : ''),
+        statTile(C.stats.burned, fmt(s.burned)),
+        statTile(C.stats.dead, fmt(s.dead), prev?.died ? `<i class="neg">+${fmt(prev.died)}</i>` : ''),
+        statTile(C.stats.wind, C.wind(wind)),
+        statTile(C.stats.gold, C.amount.gold(s.gold), upkeepOf(s) ? C.upkeepHour(upkeepOf(s)) : ''),
+        `<div class="sc-stat sc-order ${ord < 25 ? 'warn' : ''}"><span>${C.stats.order}</span><b>${ord}</b><div class="sc-bar"><i style="width:${ord}%"></i></div></div>`,
+      ].join('');
+    }
     const k = s.pop / 1000;
     const foodWeeks = s.food / Math.max(0.01, k * CRISIS.eatPer1000);
     const d = (now: number, before: number | undefined, invert = false) => {
@@ -110,6 +124,17 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     if (!prev) return `<h3>${T.name}</h3><p class="sc-intro">${T.intro}</p><p class="sc-sign">${esc(T.mayor)}</p>`;
     const R = C.report;
     const lines: string[] = [];
+    if (sc.fire) {
+      lines.push(prev.lit && prev.lit >= 0.5 ? R.fireLit(Math.round(prev.lit)) : R.fireNoLit);
+      if (prev.doused && prev.doused >= 0.5) lines.push(R.fireDoused(Math.round(prev.doused)));
+      lines.push(R.fireBurning(Math.round(s.burning)));
+      if (prev.died) lines.push(R.fireDied(prev.died));
+      lines.push(R.fireWind(C.wind(sc.fire.wind[Math.min(s.week, sc.fire.wind.length - 1)])));
+      if (prev.unpaid) lines.push(R.unpaid);
+      const m = s.order >= 50 ? R.fireMood.calm : s.order >= 25 ? R.fireMood.uneasy : R.fireMood.angry;
+      lines.push(m[s.week % m.length]);
+      return `<div class="sc-lhead">${C.reportHour} · ${C.hour(s.week, sc.weeks)}</div>${lines.map((l) => `<p>${l}</p>`).join('')}<p class="sc-sign">${R.sign(esc(T.mayor))}</p>`;
+    }
     if (prev.temp !== undefined) lines.push(R.temp(prev.temp));
     if (prev.harvested > 0) lines.push(R.harvest(Math.round(prev.harvested)));
     else if (sc.harvest && s.week <= sc.harvest.week) lines.push(R.seedLeft(Math.round(s.seedGrain), sc.harvest.week - s.week));
@@ -143,7 +168,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
         const on = s.decrees.includes(d.id);
         const t = T.decrees[d.id];
         const r = canEnact(s, d.id);
-        const price = [d.cost ? C.cost(d.cost) : '', d.upkeep ? C.upkeep(d.upkeep) : ''].filter(Boolean).join(' · ') || C.free;
+        const price = [d.cost ? C.cost(d.cost) : '', d.upkeep ? (sc.fire ? C.upkeepPerHour : C.upkeep)(d.upkeep) : ''].filter(Boolean).join(' · ') || C.free;
         const btn = on
           ? `<button data-repeal="${d.id}">${C.repeal}</button>`
           : `<button data-enact="${d.id}" class="${r.ok ? '' : 'dim'}">${C.enact}</button>`;
@@ -158,9 +183,9 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const H = 60;
     const n = sc.weeks;
     const pts = (vals: number[]) => vals.map((v, i) => `${((i / n) * W).toFixed(1)},${(H - v * H).toFixed(1)}`).join(' ');
-    const pop = [1, ...s.history.map((h) => h.pop / sc.start.pop)];
+    const pop = sc.fire ? [1, ...s.history.map((h) => 1 - ((h.burned ?? 0) + (h.burning ?? 0)) / sc.fire!.houses)] : [1, ...s.history.map((h) => h.pop / sc.start.pop)];
     const ord = [sc.start.order / 100, ...s.history.map((h) => h.order / 100)];
-    return `<div class="sc-clabel">${C.chart}: <span class="l-pop">${C.stats.pop}</span> <span class="l-ord">${C.stats.order}</span></div>
+    return `<div class="sc-clabel">${C.chart}: <span class="l-pop">${sc.fire ? C.stats.standing : C.stats.pop}</span> <span class="l-ord">${C.stats.order}</span></div>
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline class="l-pop" points="${pts(pop)}"/><polyline class="l-ord" points="${pts(ord)}"/></svg>`;
   }
 
@@ -170,6 +195,15 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const pct = Math.round((s.pop / sc.start.pop) * 100);
     const head = o.kind === 'won' ? O.won : o.kind === 'revolt' ? O.revolt : O.empty;
     const mood = s.order < 20 ? ` ${O.hated}` : s.order >= 60 ? ` ${O.loved}` : '';
+    if (sc.fire && o.kind === 'won') {
+      const saved = Math.round(housesSaved(s) * 100);
+      const tables = s.answers.tables === 'save' ? O.tablesSaved : O.tablesLost;
+      return `<div class="sc-mcard"><h2>${s.week < sc.weeks ? O.fireOut : O.dawn}</h2><div class="sc-stars">${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}</div><p class="sc-stitle">${O.fireStars[o.stars]}</p>
+        <p>${O.fireBody(saved, C.houses(Math.round(s.burned)))} ${tables}</p>
+        <p class="sc-msum">${C.stats.dead}: ${fmt(s.dead)} · ${C.hour(s.week, sc.weeks)}</p>
+        <h3>${O.really}</h3><p class="sc-hist">${T.history}</p>
+        <div class="sc-mbtns"><button data-again="1">${O.again}</button><a class="sc-btn" href="?">${SC.menu.menu}</a></div></div>`;
+    }
     const body = o.kind === 'won' ? O.wonBody(pct) + mood : o.kind === 'revolt' ? O.revoltBody : O.emptyBody;
     const stars = o.kind === 'won' ? `<div class="sc-stars">${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}</div><p class="sc-stitle">${O.stars[o.stars]}</p>` : '';
     return `<div class="sc-mcard"><h2>${head}</h2>${stars}<p>${body}</p>
@@ -181,7 +215,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
   let lastPanoKey = '';
   function render(): void {
     const prev = s.history[s.history.length - 1];
-    q('week').textContent = C.week(Math.min(s.week + 1, sc.weeks), sc.weeks);
+    q('week').textContent = (sc.fire ? C.hour : C.week)(Math.min(s.week + 1, sc.weeks), sc.weeks);
     q('stats').innerHTML = renderStats(prev);
     q('letter').innerHTML = (lastResult ? `<p class="sc-result">${lastResult}</p>` : '') + renderLetter(prev);
     const pet = q('petition');
@@ -195,11 +229,13 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const modal = q('modal');
     modal.hidden = !s.outcome;
     if (s.outcome) modal.innerHTML = renderModal();
-    const key = `${s.week}|${s.decrees.join()}|${Math.round(s.order / 10)}`;
+    const key = `${s.week}|${s.decrees.join()}|${Math.round(s.order / 10)}|${s.outcome ? 1 : 0}`;
     if (key !== lastPanoKey) {
       lastPanoKey = key;
       const c = drawPanorama({
-        kind: sc.frost ? 'frost' : sc.harvest ? 'famine' : 'plague',
+        kind: sc.fire ? 'fire' : sc.frost ? 'frost' : sc.harvest ? 'famine' : 'plague',
+        burning: sc.fire ? s.burning / sc.fire.houses : 0,
+        burned: sc.fire ? s.burned / sc.fire.houses : 0,
         sick: s.sick / Math.max(1, s.pop),
         dead: s.dead / sc.start.pop,
         warmth: s.fuel / Math.max(1, sc.start.fuel),

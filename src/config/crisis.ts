@@ -36,6 +36,10 @@ export interface Effects {
   seedEat?: number;
   /** Size of the coming harvest. */
   harvest?: number;
+  /** Fire: share of burning houses put out per hour. */
+  douse?: number;
+  /** Fire: houses pulled down per hour to make a firebreak (they count as lost). */
+  demolish?: number;
 }
 
 export interface Decree {
@@ -91,6 +95,8 @@ export interface CrisisScenario {
   frost?: { temp: number[]; millCap: number };
   /** Famine: the seed grain kept in store is sown and comes back as harvest in this week (carts per cart of seed). */
   harvest?: { week: number; yieldPerSeed: number };
+  /** Fire: one turn is an hour. Houses standing, houses alight at the start, wind strength per hour. */
+  fire?: { houses: number; burning: number; wind: number[] };
 }
 
 const guards: Decree = { id: 'guards', cost: 0, upkeep: 18, effects: { order: 4, flee: -0.5 } };
@@ -222,6 +228,37 @@ export const CRISES: CrisisScenario[] = [
       { id: 'seedbeg', week: 13, choices: [
         { id: 'give', seedGrain: -12, order: 6 },
         { id: 'refuse', order: -8 },
+      ] },
+    ],
+  },
+  {
+    id: 'fire',
+    weeks: 12,
+    stars: [0.7, 0.55, 0.4],
+    start: { pop: 6000, sick: 0, food: 0, fuel: 0, gold: 300, order: 60 },
+    trade: { food: 0, fuel: 0 },
+    fire: { houses: 240, burning: 16, wind: [1, 1.25, 1.5, 1.6, 1.4, 1.2, 1.3, 1, 0.9, 0.8, 0.7, 0.6] },
+    decrees: [
+      { id: 'buckets', cost: 0, upkeep: 0, effects: { douse: 0.7 } },
+      { id: 'bells', cost: 0, upkeep: 0, effects: { douse: 0.35, lethality: -0.3, order: -1 } },
+      { id: 'firebreak', cost: 0, upkeep: 0, effects: { spread: -0.4, demolish: 5, order: -3 } },
+      { id: 'shingles', cost: 0, upkeep: 10, effects: { spread: -0.25 } },
+      { id: 'barrels', cost: 60, upkeep: 20, effects: { douse: 0.5 } },
+      { id: 'evacuate', cost: 0, upkeep: 0, effects: { lethality: -0.6, douse: -0.25, order: 3 } },
+      { id: 'watch', cost: 0, upkeep: 15, effects: { order: 5 } },
+    ],
+    petitions: [
+      { id: 'tables', week: 1, choices: [
+        { id: 'save', gold: -40, mod: { effects: { douse: -0.35 }, weeks: 2 } },
+        { id: 'leave', order: -3 },
+      ] },
+      { id: 'palaces', week: 3, choices: [
+        { id: 'nobles', gold: 200, order: -8, mod: { effects: { douse: -0.25 }, weeks: 3 } },
+        { id: 'streets', order: 4 },
+      ] },
+      { id: 'looters', week: 6, choices: [
+        { id: 'hang', order: 2, mod: { effects: { douse: -0.15 }, weeks: 1 } },
+        { id: 'ignore', order: -7 },
       ] },
     ],
   },

@@ -26,6 +26,11 @@ export interface WeekLog {
   unpaid: boolean;
   /** Grain reaped this week (famine). */
   harvested: number;
+  /** Fire: houses alight and houses lost so far, new fires and houses put out this hour. */
+  burning?: number;
+  burned?: number;
+  lit?: number;
+  doused?: number;
 }
 
 export type CrisisOutcome = null | { kind: 'won'; stars: number } | { kind: 'revolt' } | { kind: 'empty' };
@@ -47,6 +52,9 @@ export interface CrisisState {
   order: number;
   /** Seed grain kept for sowing (famine). */
   seedGrain: number;
+  /** Fire: houses alight now and houses lost (burned out or pulled down). */
+  burning: number;
+  burned: number;
   decrees: string[];
   /** Temporary effects from petitions. */
   mods: { effects: Effects; weeks: number }[];
@@ -83,6 +91,8 @@ export function createCrisis(id: string, seed = 1): CrisisState {
     week: 0,
     ...sc.start,
     seedGrain: sc.start.seedGrain ?? 0,
+    burning: sc.fire?.burning ?? 0,
+    burned: 0,
     dead: 0,
     fled: 0,
     decrees: [],
@@ -167,8 +177,8 @@ function applyChoice(s: CrisisState, c: PetitionChoice): void {
   if (c.mod) s.mods.push({ effects: { ...c.mod.effects }, weeks: c.mod.weeks });
 }
 
-const MULT_KEYS = ['spread', 'lethality', 'outside', 'income', 'eat', 'fuelUse', 'cold', 'flee', 'trade', 'harvest'] as const;
-const FLAT_KEYS = ['order', 'foodIn', 'fuelIn', 'mills', 'seedEat'] as const;
+const MULT_KEYS = ['spread', 'lethality', 'outside', 'income', 'eat', 'fuelUse', 'cold', 'flee', 'trade', 'harvest', 'douse'] as const;
+const FLAT_KEYS = ['order', 'foodIn', 'fuelIn', 'mills', 'seedEat', 'demolish'] as const;
 export type Combined = Record<(typeof MULT_KEYS)[number] | (typeof FLAT_KEYS)[number], number>;
 
 /** All effects in force (decrees and petition mods) combined. */
@@ -197,6 +207,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** Resolves one week. Exported for tests; the game goes through dispatchCrisis({type:'endWeek'}). */
 export function stepWeek(s: CrisisState): void {
   const sc = scenarioOf(s);
+  if (sc.fire) return stepFireHour(s, sc);
   const e = combinedEffects(s);
   const k = s.pop / 1000;
   const noise = () => 0.9 + nextFloat(s.rng) * 0.2;
@@ -301,6 +312,58 @@ export function stepWeek(s: CrisisState): void {
   else if (share < stars[2] * 0.6) s.outcome = { kind: 'empty' };
   else if (s.week >= sc.weeks) s.outcome = { kind: 'won', stars: stars.filter((t) => share >= t).length };
   else openPetition(s);
+}
+
+/** Share of the houses still standing (fire scenarios). */
+export function housesSaved(s: CrisisState): number {
+  const sc = scenarioOf(s);
+  return sc.fire ? Math.max(0, 1 - (s.burned + s.burning) / sc.fire.houses) : 1;
+}
+
+/** Fire: one hour. Flames jump with the wind, people put some out, the rest burns down. */
+function stepFireHour(s: CrisisState, sc: CrisisScenario): void {
+  const F = CRISIS.fire;
+  const fire = sc.fire!;
+  const e = combinedEffects(s);
+  const noise = () => 0.9 + nextFloat(s.rng) * 0.2;
+  const upkeep = upkeepOf(s);
+  let unpaid = false;
+  if (s.gold >= upkeep) s.gold -= upkeep;
+  else {
+    s.gold = 0;
+    unpaid = true;
+  }
+  const wind = fire.wind[Math.min(s.week, fire.wind.length - 1)];
+  const standing = Math.max(0, fire.houses - s.burned - s.burning);
+  // Firebreak: houses pulled down ahead of the flames are lost, but they do not burn.
+  const pulled = Math.min(standing, e.demolish);
+  const doused = Math.min(s.burning, s.burning * Math.min(0.9, F.douse * e.douse) * (unpaid ? 0.6 : 1));
+  // Only what keeps burning throws sparks onto the neighbours.
+  const lit = Math.min(standing - pulled, (s.burning - doused) * F.spread * wind * e.spread * noise() * (standing / fire.houses + 0.25));
+  const burnedOut = (s.burning - doused) * F.burnout;
+  s.burning = Math.max(0, s.burning - doused - burnedOut + lit);
+  if (s.burning < 0.5) s.burning = 0;
+  s.burned += burnedOut + pulled;
+  const died = Math.min(s.pop, Math.round(lit * F.deathsPerHouse * e.lethality * noise()));
+  s.pop -= died;
+  s.dead += died;
+  let order = s.order + e.order - ((burnedOut + pulled) / fire.houses) * 100 * F.orderPerPercent - died * F.orderPerDeath;
+  if (unpaid) order -= CRISIS.unpaidOrder;
+  s.order = clamp(order, 0, 100);
+  s.mods = s.mods.map((m) => ({ ...m, weeks: m.weeks - 1 })).filter((m) => m.weeks > 0);
+  s.history.push({
+    week: s.week, pop: s.pop, sick: 0, died, starved: 0, froze: 0, fled: 0, food: 0, fuel: 0, gold: s.gold, order: s.order,
+    hunger: 0, cold: 0, milled: 1, unpaid, harvested: 0, burning: s.burning, burned: s.burned, lit, doused,
+  });
+  s.week++;
+  const stars = sc.stars ?? CRISIS.stars;
+  if (s.order <= 0) s.outcome = { kind: 'revolt' };
+  else if (s.week >= sc.weeks || s.burning === 0) {
+    s.burned += s.burning; // what still burns at dawn is lost
+    s.burning = 0;
+    const saved = housesSaved(s);
+    s.outcome = { kind: 'won', stars: stars.filter((t) => saved >= t).length };
+  } else openPetition(s);
 }
 
 function openPetition(s: CrisisState): void {

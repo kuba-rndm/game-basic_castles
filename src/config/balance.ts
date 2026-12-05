@@ -238,6 +238,8 @@ export const CRISIS = {
   plague: { beta: 1.7, death: 0.3, recover: 0.22, fleeAtSickShare: 0.01, fleeRate: 0.012 },
   /** Frost: fuel (cords) per 1000 people per week per degree below +5 °C; cold deaths when short. */
   frost: { fuelPerDegree: 0.09, coldDeathRate: 0.006, coldSickOrder: 4, freezeBelow: -8, frozenMillShare: 0.55 },
+  /** Fire (one turn = one hour): new fires per burning house, share doused unaided, share of burning houses that burn out, deaths per newly lit house, order lost per 1 % of the town burned in an hour. */
+  fire: { spread: 0.95, douse: 0.13, burnout: 0.45, deathsPerHouse: 0.3, orderPerPercent: 0.55, orderPerDeath: 0.06 },
   /** Survivor share (of the starting population) for 3, 2 and 1 star. */
   stars: [0.9, 0.8, 0.65],
 } as const;

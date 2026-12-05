@@ -11,7 +11,10 @@ export const PANO_W = 256;
 export const PANO_H = 120;
 
 export interface PanoState {
-  kind: 'plague' | 'frost' | 'famine';
+  kind: 'plague' | 'frost' | 'famine' | 'fire';
+  /** Fire: share of houses alight and share already lost (0..1). */
+  burning?: number;
+  burned?: number;
   /** 0..1 share of sick people (plague). */
   sick: number;
   /** 0..1 share of the population that died so far. */
@@ -31,6 +34,7 @@ const SKY: Record<PanoState['kind'], RGB[]> = {
   plague: [[58, 52, 98], [104, 78, 118], [170, 108, 112], [222, 150, 112], [246, 196, 136]],
   frost: [[64, 92, 150], [104, 138, 190], [152, 184, 222], [196, 218, 238], [236, 244, 250]],
   famine: [[58, 62, 82], [86, 92, 110], [118, 124, 138], [150, 154, 162], [184, 186, 188]],
+  fire: [[46, 34, 52], [92, 52, 58], [156, 78, 56], [214, 122, 62], [246, 180, 96]],
 };
 
 interface House {
@@ -59,6 +63,8 @@ function layout(): House[] {
   return out;
 }
 const HOUSES = layout();
+const CHAR: RGB[] = [[30, 24, 34], [48, 38, 48], [66, 54, 62], [84, 70, 76], [104, 88, 90]];
+const haze = vnoise(5, 14);
 const GROUND_Y = 96;
 const WALL_TOP = 82;
 
@@ -99,12 +105,19 @@ export function drawPanorama(st: PanoState): HTMLCanvasElement {
   windowAt(g, 46, 56, true);
 
   // Houses behind the wall.
-  for (const h of HOUSES) {
+  const lostHouses = st.kind === 'fire' ? Math.round(Math.min(1, st.burned ?? 0) * HOUSES.length) : 0;
+  HOUSES.forEach((h, i) => {
     const yb = WALL_TOP + 2;
+    if ((i * 7) % HOUSES.length < lostHouses) {
+      // Burned out: charred walls and a few roof beams.
+      wall(g, h.x, yb - h.h + 2, h.w, h.h - 2, CHAR);
+      for (let k = 0; k < h.roofH; k += 2) { g.set(h.x + k, yb - h.h - k, CHAR[0]); g.set(h.x + h.w - 1 - k, yb - h.h - k, CHAR[0]); }
+      return;
+    }
     wall(g, h.x, yb - h.h, h.w, h.h, h.wallR);
     roof(g, h.x, yb - h.h, h.w, h.roofH, h.roofR);
     if (h.w > 13) windowAt(g, h.x + 3, yb - h.h + 3, st.order > 30 || r() < 0.4);
-  }
+  });
   // Church with spire in the middle.
   wall(g, 140, 56, 18, 28, R.wall);
   roof(g, 140, 56, 18, 8, R.slate, 2);
@@ -157,6 +170,18 @@ export function drawPanorama(st: PanoState): HTMLCanvasElement {
   for (let y = GROUND_Y; y < PANO_H; y++) for (let x = gx + 1 - (y - GROUND_Y); x < gx + 9 + (y - GROUND_Y) / 2; x++) if (!(winter && y > 104 && y < 114)) g.set(x, y, pick(winter ? R.pathSnow : R.path, 0.5, x, y));
   if (!st.gatesClosed) for (let i = 0; i < 4; i++) person(g, gx + 2 + i * 5 - i * 2, GROUND_Y + 4 + i * 4, i % 2 ? R.red : R.slate);
 
+  if (st.kind === 'fire') {
+    // Burned-out houses go dark, burning ones carry flames; smoke hangs over the town.
+    const lost = Math.round(Math.min(1, st.burned ?? 0) * HOUSES.length);
+    const alight = Math.min(HOUSES.length - lost, Math.max(st.burning ? 1 : 0, Math.round((st.burning ?? 0) * HOUSES.length * 2.2)));
+    HOUSES.forEach((h, i) => {
+      const order = (i * 7) % HOUSES.length;
+      const yb = WALL_TOP + 2;
+      if (order >= lost && order < lost + alight) bigFlames(g, h.x, yb - h.h - h.roofH, h.w, h.roofH + 4, r);
+    });
+    const smoke = Math.min(1, (st.burning ?? 0) * 3 + (st.burned ?? 0));
+    for (let y = 0; y < 60; y++) for (let x = 56; x < PANO_W; x++) if (dith(x, y, smoke * haze(x, y * 1.6) * (1.1 - y / 70))) { const c = g.get(x, y); if (c && c[2] < 140 && c[0] > 40 && y < 58) g.set(x, y, [62, 50, 62]); }
+  }
   if (st.kind === 'plague') {
     // Doors marked with a cross: more as the sickness spreads.
     const marked = Math.round(Math.min(1, st.sick * 12) * HOUSES.length);
@@ -179,7 +204,7 @@ export function drawPanorama(st: PanoState): HTMLCanvasElement {
       for (let k = 0; k < 3; k++) g.set(x0 + k, y0 + k * 2, [176, 188, 210]);
     }
     if (st.dead > 0.02) cart(g, 106, GROUND_Y + 10);
-  } else {
+  } else if (winter) {
     // Icicles under the wall top, deeper snow on every roof.
     snowCap(g, 2);
     for (let x = 64; x < PANO_W; x += 3) for (let k = 0; k < 1 + (x % 7) % 3; k++) g.set(x, WALL_TOP + 1 + k, R.ice[5]);
@@ -199,6 +224,17 @@ function person(g: Px, x: number, y: number, body: RGB[]): void {
   for (let k = -4; k < -1; k++) g.set(x, y + k, body[2]);
   g.set(x - 1, y - 1, DOOR);
   g.set(x + 1, y - 1, DOOR);
+}
+
+/** A roof on fire: tongues of flame rising from the whole width of the house. */
+function bigFlames(g: Px, x: number, y: number, w: number, h: number, r: () => number): void {
+  for (let i = 0; i < w; i++) {
+    const tall = 3 + Math.floor(r() * (h + 3));
+    for (let k = 0; k < tall; k++) {
+      const t = k / tall;
+      g.set(x + i + Math.round(Math.sin(k * 0.9 + i) * 0.8), y + h - k, t > 0.75 ? [255, 236, 150] : t > 0.4 ? [255, 160, 60] : [226, 84, 46]);
+    }
+  }
 }
 
 function flames(g: Px, x: number, y: number, r: () => number): void {
