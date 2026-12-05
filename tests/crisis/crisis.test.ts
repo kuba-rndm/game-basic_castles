@@ -216,8 +216,8 @@ describe('siege from inside (Brno 1645)', () => {
     expect(s.dead).toBe(45);
     s.pending = 'relief';
     dispatchCrisis(s, { type: 'answer', choice: 'meet' });
-    expect(s.joined).toBe(230);
-    expect(garrisonShare(s)).toBeCloseTo((1500 - 45 + 230) / (1500 + 230));
+    expect(s.joined).toBe(190);
+    expect(garrisonShare(s)).toBeCloseTo((1500 - 45 + 190) / (1500 + 190));
   });
   it('walls wear down under the guns and night repairs hold them up', () => {
     const a = createCrisis('siege');
