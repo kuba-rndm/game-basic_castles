@@ -297,7 +297,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       .join('');
     const cardsEl = q('cards');
     if (cardsEl.dataset.html !== cards) { cardsEl.innerHTML = cards; cardsEl.dataset.html = cards; }
-    const tk = events.slice(-2).join(' · ');
+    const tk = events.slice(-3).join(' · ');
     if (q('ticker').textContent !== tk) q('ticker').textContent = tk;
     const big = q('bigturn') as HTMLButtonElement;
     big.hidden = !(turnMode && started && !s.outcome);
@@ -415,11 +415,16 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       known.delete(id2);
       if (k.routed && k.side !== sc.player) continue; // fled off the field, already announced
       events.push((k.side === sc.player ? U.evOwnDead : U.evFoeDead)(name(k.name)));
+      if (k.side === sc.player) toast(U.evOwnDead(name(k.name)));
       const r = roster.find((q2) => q2.id === id2);
       if (r) r.fate = 'dead';
     }
     const br = s.tiles.filter((t) => t === Tile.Rubble || t === Tile.BrokenGate).length;
-    if (br > breaches) events.push(s.tiles.filter((t) => t === Tile.BrokenGate).length && br - breaches === 1 && s.opened.length ? U.evGateOpen : U.evBreach);
+    if (br > breaches) {
+      const msg = s.opened.length && s.tiles.includes(Tile.BrokenGate) && breaches === 0 ? U.evGateOpen : U.evBreach;
+      events.push(msg);
+      toast(msg);
+    }
     breaches = br;
     if (s.ladders.length > ladderCount) events.push(U.evLadder);
     ladderCount = s.ladders.length;

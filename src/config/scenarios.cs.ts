@@ -82,6 +82,10 @@ export const SC = {
     orderHintSiege: 'na nule město otevře brány',
     whyLast: 'minulé kolo',
     moved: { petition: 'prosba', decrees: 'vyhlášky', deaths: 'mrtví', hunger: 'hlad', cold: 'zima', houses: 'shořelé domy', walls: 'hradby v troskách', unpaid: 'nezaplacené mzdy', calm: 'návrat k běžnému stavu', repelled: 'odražený útok' },
+    effect: {
+      order: 'klid', food: 'obilí', fuel: 'dříví', powder: 'prach', men: 'obránci', walls: 'hradby', enemy: 'nepřátel', sick: 'nemocných', seed: 'osivo', leave: 'část lidí odejde',
+      later: (n: number, hours: boolean) => (n === 0 ? 'trvalé následky' : `následky na ${n} ${hours ? 'hod.' : 'týd.'}`),
+    },
     foodGrowing: 'zásoby rostou',
     millsFrozen: 'zbytek obilí nejde semlít',
     goldNet: (net: number, income: number, upkeep: number) => `${net >= 0 ? '+' : '−'}${Math.abs(net)} za kolo${income || upkeep ? ` (příjem ${income}, vyhlášky −${upkeep})` : ''}`,

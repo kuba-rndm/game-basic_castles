@@ -2,7 +2,7 @@
 // Reads CrisisState and sends commands through dispatchCrisis; no game logic here.
 
 import { CRISIS } from '../../config/balance';
-import { crisisById } from '../../config/crisis';
+import { crisisById, type PetitionChoice } from '../../config/crisis';
 import { SC } from '../../config/scenarios.cs';
 import { BT } from '../../config/battles.cs';
 import { canEnact, choiceAllowed, combinedEffects, createCrisis, dispatchCrisis, garrisonShare, housesSaved, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
@@ -94,7 +94,10 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
         [L.petition, prev!.petition ?? 0], [L.decrees, w.decrees], [L.deaths, w.deaths], [L.hunger, w.hunger],
         [sc.fire ? L.houses : sc.siege ? L.walls : L.cold, w.cold], [L.unpaid, w.unpaid], [sc.siege && prev!.assault !== undefined && prev!.assault <= 1 ? L.repelled : L.calm, w.calm],
       ];
-      const txt = parts.filter(([, v]) => Math.abs(v) >= 0.5).map(([k, v]) => `${k} ${v > 0 ? '+' : '−'}${Math.abs(Math.round(v))}`).join(', ');
+      // Round each part, then put the rounding remainder into the last item so the line always adds up.
+      const rounded = parts.map(([k, v]) => [k, Math.round(v)] as [string, number]);
+      rounded[rounded.length - 1][1] += total - rounded.reduce((a, [, v]) => a + v, 0);
+      const txt = rounded.filter(([, v]) => v !== 0).map(([k, v]) => `${k} ${v > 0 ? '+' : '−'}${Math.abs(v)}`).join(', ');
       if (txt) why = `<small class="sc-why"><b class="${total < 0 ? 'neg' : 'pos'}">${total > 0 ? '+' : total < 0 ? '−' : ''}${Math.abs(total)}</b> ${C.whyLast}: ${txt}</small>`;
     }
     return `<div class="sc-stat sc-order ${ord < 25 ? 'warn' : ''}"><span>${C.stats.order}</span><b>${ord}</b><div class="sc-bar danger"><i style="width:${ord}%"></i></div>${why}</div>`;
@@ -111,6 +114,25 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
         return `<i class="sc-chip ${up === moreIsGood ? 'good' : 'bad'}">${label} ${up ? '↑' : '↓'}</i>`;
       })
       .join('');
+  }
+
+  /** What a petition choice does, in numbers, so no cost is hidden behind the wording. */
+  function effectNote(c: PetitionChoice, label: string): string {
+    const E = C.effect;
+    const sign = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
+    const out: string[] = [];
+    if (c.order) out.push(`${E.order} ${sign(c.order)}`);
+    if (c.gold && !label.includes('kop')) out.push(`${sign(c.gold)} kop`);
+    if (c.food) out.push(`${E.food} ${sign(c.food)}`);
+    if (c.fuel) out.push(`${sc.siege ? E.powder : E.fuel} ${sign(c.fuel)}`);
+    if (c.men) out.push(`${E.men} ${sign(c.men)}`);
+    if (c.walls) out.push(`${E.walls} ${sign(c.walls)}`);
+    if (c.enemy) out.push(`${E.enemy} ${sign(c.enemy)}`);
+    if (c.sick) out.push(`${E.sick} +${c.sick}`);
+    if (c.seedGrain) out.push(`${E.seed} ${sign(c.seedGrain)}`);
+    if (c.leave) out.push(E.leave);
+    if (c.mod) out.push(E.later(c.mod.weeks >= 90 ? 0 : c.mod.weeks, !!sc.fire));
+    return out.length ? ` <small class="sc-eff">${out.join(' · ')}</small>` : '';
   }
 
   function renderStats(prev: WeekLog | undefined): string {
@@ -227,7 +249,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const p = sc.petitions.find((x) => x.id === s.pending)!;
     const t = T.petitions[p.id];
     const btns = p.choices
-      .map((c) => `<button data-choice="${c.id}" ${choiceAllowed(s, c) ? '' : 'disabled'}>${t.choices[c.id]}</button>`)
+      .map((c) => `<button data-choice="${c.id}" ${choiceAllowed(s, c) ? '' : 'disabled'}>${t.choices[c.id]}${effectNote(c, t.choices[c.id])}</button>`)
       .join('');
     return `<div class="sc-plabel">${C.petition} · ${t.who}</div><h3>${t.title}</h3><p>${t.body}</p><div class="sc-choices">${btns}</div>`;
   }

@@ -217,7 +217,7 @@ export const BT = {
       place: 'Trója, podle Homéra a Vergilia',
       tag: 'myth',
       intro: 'Po deseti letech Achájci zdánlivě odpluli a před branou nechali dřevěného koně. Trójané ho vtáhli do města a slavili. Teď je noc. Z koně slezl Odysseus se svými muži a město spí.',
-      goal: 'Nejdřív přiveď vojsko potichu k bráně (ne blíž než tři pole k hlídkám). Pak Odysseovým oddílem otevři bránu zevnitř (vyber ho a ťukni na bránu), vpusť vojsko a obsaď palác u vlajky, než se rozední. Jakmile se brána otevře, Trója se probudí.',
+      goal: 'Odysseovým oddílem otevři bránu zevnitř (vyber ho a ťukni na bránu). Jakmile se otevře, Trója se začne budit: hned pošli vojsko dovnitř (karta Všichni, pak ťukni k vlajce) a obsaď palác, než se rozední.',
       units: {
         odysseus: 'Odysseus a muži z koně',
         achaeans: 'Achájci od lodí',
