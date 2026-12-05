@@ -398,8 +398,9 @@ function actSquad(s: BattleState, q: Squad): void {
       q.order = { t: 'hold' };
     }
     if (target && dist(q, target) > range) {
-      if (moveTo(s, q, tileIndexAt(s, target.x, target.y), range - 0.5)) return;
-      target = undefined; // cannot get closer: shoot whoever is in range instead
+      // Shooters on a wall keep their post: they fire at whoever comes into range instead of climbing down.
+      if (!(q.side === 'def' && onWall(s, q)) && moveTo(s, q, tileIndexAt(s, target.x, target.y), range - 0.5)) return;
+      target = undefined; // cannot or should not get closer: shoot whoever is in range instead
     }
     if (!target || dist(q, target) > range) target = nearestEnemy(s, q, range);
     if (!target) return;
@@ -475,6 +476,8 @@ function actSquad(s: BattleState, q: Squad): void {
   // The ordered target is out of reach (behind a wall): at least fight whoever stands next to us.
   for (const t of Object.values(s.squads))
     if (t.side !== q.side && dist(q, t) <= BATTLE.meleeRange && canMelee(s, q, t)) return void meleeHit(s, q, t);
+  // Nobody to hit and no way to the target: stop staring at the wall, so the player or the AI gives a new order.
+  if (o.t === 'attack') q.order = { t: 'hold' };
 }
 
 function becomeInfantry(s: BattleState, q: Squad, tile: number): void {
@@ -750,7 +753,8 @@ function nudge(s: BattleState, q: Squad, dx: number, dy: number): void {
 }
 
 function checkOutcome(s: BattleState, sc: BattleScenario): void {
-  const atk = alive(s, 'atk').filter((q) => !q.routed);
+  // Only squads that can fight keep an attack alive: guns and engines left alone on the field do not.
+  const atk = alive(s, 'atk').filter((q) => !q.routed && (U[q.kind].melee > 0 || U[q.kind].ranged > 0));
   const def = alive(s, 'def').filter((q) => !q.routed);
   // Reinforcements still on their way keep the battle open.
   const coming = (side: Side) => sc.events.some((e, i) => e.kind === 'spawn' && !s.eventsDone.includes(i) && e.squads.some((q) => q.side === side));

@@ -131,8 +131,8 @@ export const CRISES: CrisisScenario[] = [
       { id: 'gates', cost: 0, upkeep: 0, effects: { outside: -0.9, income: -0.55, trade: -1, flee: -0.8, order: -3 }, excludes: ['quarantine'] },
       { id: 'quarantine', cost: 120, upkeep: 22, effects: { outside: -0.75, spread: -0.25, income: -0.1, order: -1 }, excludes: ['gates'] },
       { id: 'burials', cost: 20, upkeep: 10, effects: { spread: -0.2, order: 1 } },
-      { id: 'physicians', cost: 80, upkeep: 25, effects: { lethality: -0.18, order: 2 } },
-      { id: 'taverns', cost: 0, upkeep: 0, effects: { spread: -0.3, income: -0.3, order: -4 } },
+      { id: 'physicians', cost: 80, upkeep: 25, effects: { lethality: -0.18, spread: -0.15, order: 2 } },
+      { id: 'taverns', cost: 0, upkeep: 0, effects: { spread: -0.3, income: -0.3, order: -2 } },
       { id: 'procession', cost: 30, upkeep: 0, effects: { spread: 0.5, order: 7 } },
       { id: 'bread', cost: 0, upkeep: 6, effects: { eat: 0.15, order: 4 } },
       { id: 'burnhouses', cost: 0, upkeep: 0, effects: { spread: -0.35, order: -9 } },
@@ -218,7 +218,7 @@ export const CRISES: CrisisScenario[] = [
     decrees: [
       { id: 'nobeer', cost: 0, upkeep: 0, effects: { eat: -0.12, order: -3, income: -0.1 } },
       { id: 'export', cost: 0, upkeep: 0, effects: { trade: 0.5, income: -0.15, order: 1 } },
-      { id: 'buygrain', cost: 0, upkeep: 40, effects: { foodIn: 4 } },
+      { id: 'buygrain', cost: 0, upkeep: 40, effects: { foodIn: 2.5 } },
       { id: 'pricecap', cost: 0, upkeep: 0, effects: { order: 6, trade: -0.6 } },
       { id: 'soup', cost: 0, upkeep: 8, effects: { eat: 0.08, order: 5 } },
       { id: 'ponds', cost: 60, upkeep: 6, effects: { foodIn: 1.5 } },
@@ -253,7 +253,7 @@ export const CRISES: CrisisScenario[] = [
   {
     id: 'fire',
     weeks: 12,
-    stars: [0.7, 0.55, 0.4],
+    stars: [0.65, 0.5, 0.35],
     start: { pop: 6000, sick: 0, food: 0, fuel: 0, gold: 300, order: 60 },
     trade: { food: 0, fuel: 0 },
     fire: { houses: 240, burning: 16, wind: [1, 1.25, 1.5, 1.6, 1.4, 1.2, 1.3, 1, 0.9, 0.8, 0.7, 0.6] },
@@ -286,7 +286,7 @@ export const CRISES: CrisisScenario[] = [
     weeks: 16,
     stars: [0.85, 0.76, 0.62],
     // pop = defenders under arms, fuel = gunpowder barrels.
-    start: { pop: 1500, sick: 0, food: 68, fuel: 26, gold: 280, order: 62 },
+    start: { pop: 1500, sick: 0, food: 80, fuel: 36, gold: 280, order: 62 },
     trade: { food: 0, fuel: 0 },
     siege: { walls: 88, enemy: 28000, assaults: [10, 15], bombard: 7, attrition: [150, 150, 200, 250, 300, 350, 400, 450, 500], mouths: 5 },
     decrees: [

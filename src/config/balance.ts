@@ -235,13 +235,13 @@ export const CRISIS = {
   orderRest: 50,
   orderDrift: 0.08,
   /** Plague: weekly infections per sick person in a fully susceptible town, then deaths and recoveries per sick. */
-  plague: { beta: 1.7, death: 0.3, recover: 0.22, fleeAtSickShare: 0.01, fleeRate: 0.012 },
+  plague: { beta: 1.2, death: 0.3, recover: 0.22, fleeAtSickShare: 0.01, fleeRate: 0.012 },
   /** Frost: fuel (cords) per 1000 people per week per degree below +5 °C; cold deaths when short. */
   frost: { fuelPerDegree: 0.09, coldDeathRate: 0.006, coldSickOrder: 4, freezeBelow: -8, frozenMillShare: 0.55 },
   /** Fire (one turn = one hour): new fires per burning house, share doused unaided, share of burning houses that burn out, deaths per newly lit house, order lost per 1 % of the town burned in an hour. */
-  fire: { spread: 0.95, douse: 0.13, burnout: 0.45, deathsPerHouse: 0.3, orderPerPercent: 0.55, orderPerDeath: 0.06 },
+  fire: { spread: 0.8, douse: 0.13, burnout: 0.45, deathsPerHouse: 0.3, orderPerPercent: 0.55, orderPerDeath: 0.06 },
   /** Siege: powder barrels burned per week, defenders lost per wall point shot away, defenders lost per 100 enemies hit in a sortie, assault strength per enemy soldier, share of defenders lost in an assault fought on even terms, share of the enemy lost in a failed assault. */
-  siege: { powderPerWeek: 2.6, powderPerAssault: 6, lossPerWallPoint: 1.2, sortieCost: 3.5, assaultPerEnemy: 0.047, assaultLoss: 0.1, enemyAssaultLoss: 0.1, hungerDefense: 0.4 },
+  siege: { powderPerWeek: 2.6, powderPerAssault: 6, lossPerWallPoint: 0.9, sortieCost: 1.5, assaultPerEnemy: 0.034, assaultLoss: 0.06, enemyAssaultLoss: 0.1, hungerDefense: 0.4 },
   /** Survivor share (of the starting population) for 3, 2 and 1 star. */
   stars: [0.9, 0.8, 0.65],
 } as const;
@@ -251,7 +251,7 @@ export const BATTLE = {
   /** Ticks per turn in turn-based mode (4 s). */
   turnTicks: 40,
   /** Seconds of uncontested presence near the flag needed to take it (in ticks). */
-  captureTicks: 100,
+  captureTicks: 300,
   /** A defender closer than this to the flag (tiles) blocks the capture. */
   captureRadius: 3,
   /** Melee reach between squad centres (tiles). */

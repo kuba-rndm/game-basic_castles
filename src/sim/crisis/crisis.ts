@@ -5,6 +5,17 @@ import { CRISIS } from '../../config/balance';
 import { crisisById, type CrisisScenario, type Decree, type Effects, type PetitionChoice } from '../../config/crisis';
 import { createRng, nextFloat, type RngState } from '../rng';
 
+/** What moved the town's order this turn (points). `cold` doubles as "houses lost" in a fire and "walls in ruins" in a siege. */
+export interface OrderWhy {
+  decrees: number;
+  deaths: number;
+  hunger: number;
+  cold: number;
+  unpaid: number;
+  /** Drift back toward everyday calm (and relief after a repelled assault). */
+  calm: number;
+}
+
 export interface WeekLog {
   week: number;
   pop: number;
@@ -36,6 +47,7 @@ export interface WeekLog {
   enemy?: number;
   assault?: number;
   enemyLost?: number;
+  why?: OrderWhy;
 }
 
 export type CrisisOutcome = null | { kind: 'won'; stars: number } | { kind: 'revolt' } | { kind: 'empty' } | { kind: 'fallen' };
@@ -312,18 +324,23 @@ export function stepWeek(s: CrisisState): void {
   s.fled += fled;
 
   // Order: decrees, fear of death, hunger, cold, unpaid wages, slow drift back toward calm.
-  let order = s.order + e.order;
-  order -= (died / Math.max(1, popStart)) * 100 * CRISIS.fearPerPercentDead;
-  order -= hunger * CRISIS.starveOrder;
-  order -= cold * CRISIS.frost.coldSickOrder;
-  if (unpaid) order -= CRISIS.unpaidOrder;
-  order += (CRISIS.orderRest - order) * CRISIS.orderDrift;
+  const why: OrderWhy = {
+    decrees: e.order,
+    deaths: -(died / Math.max(1, popStart)) * 100 * CRISIS.fearPerPercentDead,
+    hunger: -hunger * CRISIS.starveOrder,
+    cold: -cold * CRISIS.frost.coldSickOrder,
+    unpaid: unpaid ? -CRISIS.unpaidOrder : 0,
+    calm: 0,
+  };
+  let order = s.order + why.decrees + why.deaths + why.hunger + why.cold + why.unpaid;
+  why.calm = (CRISIS.orderRest - order) * CRISIS.orderDrift;
+  order += why.calm;
   s.order = clamp(order, 0, 100);
 
   s.mods = s.mods.map((m) => ({ ...m, weeks: m.weeks - 1 })).filter((m) => m.weeks > 0);
   s.history.push({
     week: s.week, pop: s.pop, sick: Math.round(s.sick), died, starved, froze, fled,
-    food: s.food, fuel: s.fuel, gold: s.gold, order: s.order, hunger, cold, milled, temp, unpaid, harvested,
+    food: s.food, fuel: s.fuel, gold: s.gold, order: s.order, hunger, cold, milled, temp, unpaid, harvested, why,
   });
   s.week++;
 
@@ -382,18 +399,23 @@ function stepSiegeWeek(s: CrisisState, sc: CrisisScenario): void {
   s.pop -= died;
   s.dead += died;
   s.enemy = Math.max(0, s.enemy - enemyLost);
-  let order = s.order + e.order;
-  order -= (died / Math.max(1, popStart)) * 100 * 0.9;
-  order -= hunger * CRISIS.starveOrder;
-  if (s.walls < 30) order -= 3;
-  if (unpaid) order -= CRISIS.unpaidOrder;
-  if (assault !== undefined && assault <= 1) order += 6;
-  order += (CRISIS.orderRest - order) * CRISIS.orderDrift;
+  const why: OrderWhy = {
+    decrees: e.order,
+    deaths: -(died / Math.max(1, popStart)) * 100 * 0.9,
+    hunger: -hunger * CRISIS.starveOrder,
+    cold: s.walls < 30 ? -3 : 0, // walls in ruins
+    unpaid: unpaid ? -CRISIS.unpaidOrder : 0,
+    calm: assault !== undefined && assault <= 1 ? 6 : 0, // a repelled assault lifts the town
+  };
+  let order = s.order + why.decrees + why.deaths + why.hunger + why.cold + why.unpaid + why.calm;
+  const drift = (CRISIS.orderRest - order) * CRISIS.orderDrift;
+  why.calm += drift;
+  order += drift;
   s.order = clamp(order, 0, 100);
   s.mods = s.mods.map((m) => ({ ...m, weeks: m.weeks - 1 })).filter((m) => m.weeks > 0);
   s.history.push({
     week: s.week, pop: s.pop, sick: 0, died, starved: 0, froze: 0, fled: 0, food: s.food, fuel: s.fuel, gold: s.gold, order: s.order,
-    hunger, cold: powder < 1 ? 1 - powder : 0, milled: 1, unpaid, harvested: 0, walls: s.walls, enemy: s.enemy, assault, enemyLost,
+    hunger, cold: powder < 1 ? 1 - powder : 0, milled: 1, unpaid, harvested: 0, walls: s.walls, enemy: s.enemy, assault, enemyLost, why,
   });
   s.week++;
   const stars = sc.stars ?? CRISIS.stars;
@@ -432,7 +454,9 @@ function stepFireHour(s: CrisisState, sc: CrisisScenario): void {
   const standing = Math.max(0, fire.houses - s.burned - s.burning);
   // Firebreak: houses pulled down ahead of the flames are lost, but they do not burn.
   const pulled = Math.min(standing, e.demolish);
-  const doused = Math.min(s.burning, s.burning * Math.min(0.9, F.douse * e.douse) * (unpaid ? 0.6 : 1));
+  // A town that trusts its council passes buckets; an angry one saves its own goods (order 60 = full effort).
+  const will = Math.min(1.15, 0.55 + 0.75 * (s.order / 100));
+  const doused = Math.min(s.burning, s.burning * Math.min(0.9, F.douse * e.douse * will) * (unpaid ? 0.6 : 1));
   // Only what keeps burning throws sparks onto the neighbours.
   const lit = Math.min(standing - pulled, (s.burning - doused) * F.spread * wind * e.spread * noise() * (standing / fire.houses + 0.25));
   const burnedOut = (s.burning - doused) * F.burnout;
@@ -442,14 +466,21 @@ function stepFireHour(s: CrisisState, sc: CrisisScenario): void {
   const died = Math.min(s.pop, Math.round(lit * F.deathsPerHouse * e.lethality * noise()));
   s.pop -= died;
   s.dead += died;
-  let order = s.order + e.order - ((burnedOut + pulled) / fire.houses) * 100 * F.orderPerPercent - died * F.orderPerDeath;
-  if (unpaid) order -= CRISIS.unpaidOrder;
+  const why: OrderWhy = {
+    decrees: e.order,
+    deaths: -died * F.orderPerDeath,
+    hunger: 0,
+    cold: -((burnedOut + pulled) / fire.houses) * 100 * F.orderPerPercent, // houses lost
+    unpaid: unpaid ? -CRISIS.unpaidOrder : 0,
+    calm: 0,
+  };
+  const order = s.order + why.decrees + why.deaths + why.cold + why.unpaid;
   // A fire does not end in a revolt: however angry the town is, the night is judged by what still stands.
   s.order = clamp(order, 1, 100);
   s.mods = s.mods.map((m) => ({ ...m, weeks: m.weeks - 1 })).filter((m) => m.weeks > 0);
   s.history.push({
     week: s.week, pop: s.pop, sick: 0, died, starved: 0, froze: 0, fled: 0, food: 0, fuel: 0, gold: s.gold, order: s.order,
-    hunger: 0, cold: 0, milled: 1, unpaid, harvested: 0, burning: s.burning, burned: s.burned, lit, doused,
+    hunger: 0, cold: 0, milled: 1, unpaid, harvested: 0, burning: s.burning, burned: s.burned, lit, doused, why,
   });
   s.week++;
   const stars = sc.stars ?? CRISIS.stars;

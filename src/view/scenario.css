@@ -133,6 +133,10 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-ucard b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff3d6; }
 .sc-ucard small { font-size: 11.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-ucard.routed { opacity: 0.55; }
+.sc-ucard.gone { opacity: 0.35; cursor: default; }
+.sc-ucard.hit { border-color: var(--neg); box-shadow: inset 0 0 0 1px rgba(240, 138, 106, 0.6); }
+.sc-ticker { min-height: 18px; font-size: 13px; font-weight: 600; color: #ffd9a8; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-bigturn { display: none; }
 .sc-ucard.sc-all { width: 112px; border-style: dashed; }
 .sc-hp, .sc-mor { display: block; height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; overflow: hidden; }
 .sc-hp i { display: block; height: 100%; background: #88a6d6; }
@@ -145,6 +149,10 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
   .sc-city { grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {
+  .sc-bigturn:not([hidden]) { display: block; width: 100%; margin-top: 6px; padding: 12px; font-size: 17px; font-weight: 700; background: #6b4a22; border-color: var(--gold); color: #fff3d6; }
+  .sc-battle .sc-speed .sc-turn { display: none; }
+  .sc-battle .sc-top button, .sc-battle .sc-top .sc-btn { min-height: 40px; }
+  .sc-hint button { min-height: 36px; padding: 4px 16px; }
   .sc-cgrid { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
   .sc-top { gap: 8px; padding: 6px 10px; }
   .sc-ttl b { font-size: 17px; }
