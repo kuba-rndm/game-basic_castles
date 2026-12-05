@@ -50,6 +50,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         <div class="sc-speed" data-k="speed"></div>
       </header>
       <div class="sc-field" data-k="field"><canvas data-k="cv"></canvas><div class="sc-toast" data-k="toast" hidden></div></div>
+      <button class="sc-zoom" data-zoom="1" data-k="zoom" hidden></button>
       <footer class="sc-units">
         <div class="sc-cardsb" data-k="cards"></div>
         <div class="sc-hint" data-k="hint"></div>
@@ -65,16 +66,23 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
 
   // Fit the whole map; on a narrow portrait screen fill the height instead and let the map pan sideways.
   let fitted = false;
+  /** Narrow screens: true = close-up that pans sideways, false = the whole map at once. */
+  let closeUp = true;
   const fit = () => {
     const r = field.getBoundingClientRect();
     let k = Math.min(r.width / cv.width, r.height / cv.height);
-    const narrow = r.width / cv.width < 1.6 && r.height / cv.height > (r.width / cv.width) * 1.4;
+    const canZoom = r.width / cv.width < 1.6 && r.height / cv.height > (r.width / cv.width) * 1.4;
+    const narrow = canZoom && closeUp;
     if (narrow) k = Math.min(r.height / cv.height, 2.4);
+    const zb = q('zoom');
+    zb.hidden = !canZoom;
+    zb.textContent = closeUp ? U.wholeMap : U.closeUp;
     const scale = k >= 2 && !narrow ? Math.floor(k) : k;
     cv.style.width = `${Math.floor(cv.width * scale)}px`;
     cv.style.height = `${Math.floor(cv.height * scale)}px`;
     field.classList.toggle('pan', narrow);
     if (narrow && !fitted) field.scrollLeft = (cv.width * scale - r.width) / 2;
+    if (!narrow) field.scrollLeft = 0;
     fitted = true;
   };
   new ResizeObserver(fit).observe(field);
@@ -137,6 +145,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     else if (b.dataset.hold) for (const m of selectAll ? mine() : selected !== null && s.squads[selected] ? [s.squads[selected]] : []) dispatchBattle(s, { type: 'order', id: m.id, order: { t: 'hold' } });
     else if (b.dataset.start) { started = true; q('modal').hidden = true; speed = turnMode ? 0 : 1; }
     else if (b.dataset.again) restart();
+    else if (b.dataset.zoom) { closeUp = !closeUp; fitted = false; fit(); }
     renderUi();
   });
   // Cards are re-rendered while hp changes, so select on press, not on click (a click can straddle a re-render).

@@ -37,6 +37,8 @@ export const BT = {
     helpShort: 'Ťukni, kam má jít, nebo na nepřítele.',
     orders: { hold: 'stojí', move: 'jde', attack: 'útočí', siege: 'ostřeluje', ram: 'bije do brány', ladder: 'staví žebříky', open: 'otevírá bránu' } as Record<string, string>,
     hold: 'Stůj',
+    wholeMap: 'Celá mapa',
+    closeUp: 'Přiblížit',
     all: 'Všichni',
     allHint: 'rozkaz celému vojsku',
     enemy: 'Nepřítel',
