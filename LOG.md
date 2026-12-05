@@ -13,11 +13,13 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
-### 2026-12-05 odpoledne, smyčka hratelnosti (kolo 1 hotové, kolo 2 přerušené limitem)
-- **Kolo 1 (dva čerství kritici, oba FIX):** bitvy mají ticker událostí, karty padlých, kameru na vlastní vojsko, čitelné noční mapy, jméno a ikonu druhu u oddílu; krize ukazují cíl a prohru v úvodu, čistý příjem, důvod změny klidu a štítky účinků vyhlášek. Balanc podle skriptů: mor a obležení vyhratelné víc způsoby, požár mírnější, hlad bez výhry jednou vyhláškou, bitva nekončí čekáním na děla, vlajka se obsazuje 30 s.
-- **Kolo 2 (rozdělané):** upravené ceny a dopady proseb, aby byly rozhodnutím. Měření po úpravě: pořád jednostranné jsou hlavně mráz (rašelina, sady), klášter v hladu, posily a síra v obležení. Neprošlo kritikem.
-- **Zbývá:** druhá fáze Tróje (je krátká, 70 až 90 s), prosby doladit, čitelnost druhů jednotek (mušketýři), mobil znovu projít, hromadění zlata. Stav běhu: `runs/2026-12-05-hratelnost/stav.md`.
-- **Ověřeno:** testy 124/124. Neověřeno: kolo 2 v prohlížeči, obtížnost pro člověka.
+### 2026-12-05 odpoledne a večer, smyčka hratelnosti (2 kola, 3 čerství kritici, všichni FIX)
+- **Zadání (Kuba přes hlavní session):** do 21:00 vylepšovat po kolech, hloubka a hratelnost před novými scénáři.
+- **Kolo 1:** kritik v prohlížeči (srozumitelnost 6, zpětná vazba 5, mobil 5) a kritik se skripty (balanc krizí 4, bitev 6). Opraveno: bitvy mají ticker událostí, karty padlých zůstávají, kamera začíná na vlastním vojsku, noční mapy jsou čitelné, vybraný oddíl má jméno a výrazný kroužek, u oddílů ikona druhu, na mobilu velké tlačítko kola. Krize: cíl a prohra v úvodu, čistý příjem pokladny, zásoby podle skutečné spotřeby, řádek „proč se změnil klid“, štítky účinků u vyhlášek. Balanc: mor a obležení jdou vyhrát víc způsoby (77 % a 82 % proher přes všechny sady vyhlášek místo 98 %), požár mírnější a klid ovlivňuje hašení, hlad nejde vyhrát jednou vyhláškou a snědené osivo bolí, bitva nekončí čekáním na děla, vlajka se obsazuje 30 s, zaseknuté oddíly dostanou „stůj“, střelci neslézají z hradeb, Konstantinopol kratší.
+- **Kolo 2:** přeladěné prosby, Trója má druhou fázi (Aeneás se zálohou), čitelnější mušketa. Kritik (srozumitelnost 7, zpětná vazba 6, mobil 4): na mobilu byla mapa vycentrovaná prohlížečem a nešla posunout k vlastní pevnosti (opraveno, ověřeno na 375 px), prosby chyběly v rozpisu klidu (opraveno), pokladna v obležení bez příjmu (opraveno), ikony druhů malé (zvětšeny), zadání Tróje vedlo k prohře (přepsáno: nejdřív vojsko k bráně).
+- **Chyba procesu:** před limitem jsem pushnul stav s jedním padajícím testem (řetěz příkazů test nehlídal), nasazení se zastavilo; opraveno hned po obnovení.
+- **Ověřeno:** testy 124/124, mobil Vítkov po opravě kamery. **Neověřeno:** žádné kolo neskončilo PASS; opravy po posledním kritikovi už nikdo čerstvý nehrál; délka Tróje s druhou fází; obtížnost pro člověka.
+- **Kde pokračovat:** `runs/2026-12-05-hratelnost/stav.md` (Trója, prosby v mrazu, hromadění zlata, prázdné týdny v krizích).
 
 ### 2026-12-05, bitvy: podrobnější grafika (Kuba: „ty bitvy chci podrobnější, detailnější design těch jednotek atd“)
 - **Rozhodnuto (Claude):** směr G5 zůstává (je vybraný), mění se rozlišení a míra detailu, nové směry nenavrhuju. Bitvy jedou v rozlišení kampaně (32 px na dlaždici místo 16) a berou z kampaně terén a stromy podle ročního období.

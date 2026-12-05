@@ -1,3 +1,4 @@
 kolo,kritik,skore,verdikt,zmena
 1,novy hrac v prohlizeci,5.4,FIX,ticker a karty padlych; kamera; nocni citelnost; cil a duvod klidu v krizi; cista cisla
 1,balanc skripty,5,FIX,obleženi a mor vyhratelne; pozar mirnejsi; hlad bez vyhry jednou vyhlaskou; konec bitvy bez cekani; captureTicks 300
+2,novy hrac kratke prehrani,5.75,FIX,mobilni kamera opravena; prosby v rozpisu klidu; pokladna v oblezeni; vetsi ikony; zadani Troje

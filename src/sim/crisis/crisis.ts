@@ -48,6 +48,8 @@ export interface WeekLog {
   assault?: number;
   enemyLost?: number;
   why?: OrderWhy;
+  /** Order moved by petitions answered before this turn. */
+  petition?: number;
 }
 
 export type CrisisOutcome = null | { kind: 'won'; stars: number } | { kind: 'revolt' } | { kind: 'empty' } | { kind: 'fallen' };
@@ -84,6 +86,8 @@ export interface CrisisState {
   pending: string | null;
   /** Petition id -> choice id. */
   answers: Record<string, string>;
+  /** Order gained or lost through petitions since the last turn (shown in the next turn's breakdown). */
+  petitionOrder: number;
   history: WeekLog[];
   outcome: CrisisOutcome;
 }
@@ -124,6 +128,7 @@ export function createCrisis(id: string, seed = 1): CrisisState {
     mods: [],
     pending: null,
     answers: {},
+    petitionOrder: 0,
     history: [],
     outcome: null,
   };
@@ -189,6 +194,7 @@ export function dispatchCrisis(s: CrisisState, cmd: CrisisCommand): CrisisResult
 
 function applyChoice(s: CrisisState, c: PetitionChoice): void {
   s.gold = Math.max(0, s.gold + (c.gold ?? 0));
+  s.petitionOrder += c.order ?? 0;
   s.order = clamp(s.order + (c.order ?? 0), 0, 100);
   s.food = Math.max(0, s.food + (c.food ?? 0));
   s.fuel = Math.max(0, s.fuel + (c.fuel ?? 0));
@@ -340,7 +346,10 @@ export function stepWeek(s: CrisisState): void {
   s.order = clamp(order, 0, 100);
 
   s.mods = s.mods.map((m) => ({ ...m, weeks: m.weeks - 1 })).filter((m) => m.weeks > 0);
+  const petition = s.petitionOrder;
+  s.petitionOrder = 0;
   s.history.push({
+    petition,
     week: s.week, pop: s.pop, sick: Math.round(s.sick), died, starved, froze, fled,
     food: s.food, fuel: s.fuel, gold: s.gold, order: s.order, hunger, cold, milled, temp, unpaid, harvested, why,
   });
@@ -415,7 +424,10 @@ function stepSiegeWeek(s: CrisisState, sc: CrisisScenario): void {
   order += drift;
   s.order = clamp(order, 0, 100);
   s.mods = s.mods.map((m) => ({ ...m, weeks: m.weeks - 1 })).filter((m) => m.weeks > 0);
+  const petition = s.petitionOrder;
+  s.petitionOrder = 0;
   s.history.push({
+    petition,
     week: s.week, pop: s.pop, sick: 0, died, starved: 0, froze: 0, fled: 0, food: s.food, fuel: s.fuel, gold: s.gold, order: s.order,
     hunger, cold: powder < 1 ? 1 - powder : 0, milled: 1, unpaid, harvested: 0, walls: s.walls, enemy: s.enemy, assault, enemyLost, why,
   });
@@ -480,7 +492,10 @@ function stepFireHour(s: CrisisState, sc: CrisisScenario): void {
   // A fire does not end in a revolt: however angry the town is, the night is judged by what still stands.
   s.order = clamp(order, 1, 100);
   s.mods = s.mods.map((m) => ({ ...m, weeks: m.weeks - 1 })).filter((m) => m.weeks > 0);
+  const petition = s.petitionOrder;
+  s.petitionOrder = 0;
   s.history.push({
+    petition,
     week: s.week, pop: s.pop, sick: 0, died, starved: 0, froze: 0, fled: 0, food: 0, fuel: 0, gold: s.gold, order: s.order,
     hunger: 0, cold: 0, milled: 1, unpaid, harvested: 0, burning: s.burning, burned: s.burned, lit, doused, why,
   });

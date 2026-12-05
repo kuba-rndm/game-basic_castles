@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 1 | nový hráč v prohlížeči | srozumitelnost 6, zpětná vazba 5, mobil 5, čitelnost bitvy 5, zábava 6 | FIX | bitvy: ticker událostí, karty padlých zůstávají, kamera na vlastní vojsko a na vybraný oddíl, noční mapy čitelné, jméno a ikona druhu u oddílu, velké tlačítko kola na mobilu; krize: cíl a prohra v úvodu, čistý příjem, zásoby podle skutečné spotřeby, řádek „proč se změnil klid“, štítky účinků u vyhlášek, tlačítko dalšího kola pořád na očích |
 | 1 | balanc skripty | krize 4, bitvy 6 | FIX | obležení a mor vyhratelné víc způsoby, požár mírnější a klid ovlivňuje hašení, hlad: nákup obilí sám nestačí a snědené osivo bolí, bitva nekončí čekáním na děla, vlajka se obsazuje 30 s, zaseknuté oddíly dostanou „stůj“, střelci neslézají z hradeb, Konstantinopol kratší |
-| 2 | (kritik běží) | | | prosby: ceny a dopady přeladěné (měření: mor, požár a obležení mají víc skutečných voleb; mráz zůstává jednostranný); Trója má druhou fázi (Aeneás se zálohou v 42. sekundě); mušketa má čitelnou siluetu |
+| 2 | nový hráč, krátké přehrání | srozumitelnost 7, zpětná vazba 6, mobil 4, čitelnost bitvy 6 | FIX | opraveno po něm: mobilní kamera (mapa byla vycentrovaná prohlížečem a nešla posunout k vlastní pevnosti), prosby v rozpisu klidu, pokladna v obležení, větší ikony druhů, zadání Tróje (nejdřív vojsko k bráně), text porážky. Před tím v kole: prosby: ceny a dopady přeladěné (měření: mor, požár a obležení mají víc skutečných voleb; mráz zůstává jednostranný); Trója má druhou fázi (Aeneás se zálohou v 42. sekundě); mušketa má čitelnou siluetu |
 
 ## Ověřený postup
 - Kolo 1: testy 124/124 po všech změnách; krize přepočítané přes všechny sady 0 až 3 vyhlášek (mor 77 % vzpour místo 98 %, obležení 82 % pádů místo 99 %, požár 49 % bez hvězd místo 77 %, hlad bez výhry jednou vyhláškou).
@@ -22,5 +22,12 @@
 
 ## Rozhodnutí pro Kubu
 - Zvuky ano, nebo ne (v „Nedělat“).
+
+## Kde pokračovat
+- Trója: po přesném splnění zadání Odysseus padne asi 12 s po otevření brány; teď to řeší jen text zadání. Zvážit, že se obránci budí postupně.
+- Prosby v mrazu jsou pořád jednostranné (rašelina, sady, vlci).
+- Zlato se hromadí, placené volby skoro nebolí.
+- Krize: v týdnech bez prosby není co dělat (3 ze 4 kol jen klik na další týden).
+- Žádné kolo zatím neskončilo verdiktem PASS.
 
 Další: pokračuj

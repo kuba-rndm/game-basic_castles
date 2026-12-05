@@ -439,10 +439,10 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     cannon: ['.......', '.......', '.#####.', '######.', '.##.##.', '.#...#.', '.......'],
   };
   function drawIcon(kind: string, x: number, y: number, color: string): void {
-    ctx.fillStyle = 'rgba(20,16,30,0.75)';
-    ctx.fillRect(x - 1, y - 1, 9, 9);
+    ctx.fillStyle = 'rgba(20,16,30,0.8)';
+    ctx.fillRect(x - 2, y - 2, 18, 18);
     ctx.fillStyle = color;
-    ICON[kind]?.forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === '#') ctx.fillRect(x + i, y + j, 1, 1); });
+    ICON[kind]?.forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === '#') ctx.fillRect(x + i * 2, y + j * 2, 2, 2); });
   }
 
   function draw(now: number): void {
@@ -519,7 +519,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       ctx.fillRect(bx - 1, by - 1, w + 2, 5);
       ctx.fillStyle = x.routed ? '#aaa6bc' : x.side === sc.player ? '#88a6d6' : '#ec6a45';
       ctx.fillRect(bx, by, Math.max(1, Math.round((w * x.hp) / x.maxHp)), 3);
-      drawIcon(x.kind, bx - 10, by - 3, x.side === sc.player ? '#cfe0ff' : '#ffc9b0');
+      drawIcon(x.kind, bx - 19, by - 6, x.side === sc.player ? '#cfe0ff' : '#ffc9b0');
       if (x.id === selected) {
         // Name of the selected squad right above it.
         const label = T.units[x.name] ?? x.name;

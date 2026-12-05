@@ -63,7 +63,7 @@ export const BT = {
     reason: {
       flag: 'Vlajka padla do rukou útočníků.',
       routed: 'Nepřítel se rozprchl.',
-      time: 'Obránci vydrželi.',
+      time: 'Čas vypršel, obránci vydrželi.',
     } as Record<string, string>,
     reasonOwnRouted: 'Tvoje vojsko se rozprchlo.',
     really: 'Jak to bylo doopravdy',
@@ -217,7 +217,7 @@ export const BT = {
       place: 'Trója, podle Homéra a Vergilia',
       tag: 'myth',
       intro: 'Po deseti letech Achájci zdánlivě odpluli a před branou nechali dřevěného koně. Trójané ho vtáhli do města a slavili. Teď je noc. Z koně slezl Odysseus se svými muži a město spí.',
-      goal: 'Odysseovým oddílem otevři bránu zevnitř (vyber ho a ťukni na bránu). Pak vpusť vojsko a obsaď palác u vlajky, než se rozední.',
+      goal: 'Nejdřív přiveď vojsko potichu k bráně (ne blíž než tři pole k hlídkám). Pak Odysseovým oddílem otevři bránu zevnitř (vyber ho a ťukni na bránu), vpusť vojsko a obsaď palác u vlajky, než se rozední. Jakmile se brána otevře, Trója se probudí.',
       units: {
         odysseus: 'Odysseus a muži z koně',
         achaeans: 'Achájci od lodí',
@@ -235,7 +235,7 @@ export const BT = {
       },
       events: ['Trójané spí po oslavách. Hlídky si všimnou jen toho, kdo přijde blízko.', 'Z horního města přibíhá Aeneás se zálohou.'],
       win: 'Trója padla.',
-      lose: 'Svítá a Trójané se vzpamatovali.',
+      lose: 'Trója se ubránila.',
       history: 'Trójský kůň je mýtus: v Homérově Odysseji se o něm jen vypráví, celý příběh líčí až Vergiliova Aeneis. Trója sama existovala (Hisarlık v dnešním Turecku) a v pozdní době bronzové několikrát vyhořela, ale lest s koněm doložená není. Mapa i vojska jsou vymyšlené.',
     },
     orleans: {

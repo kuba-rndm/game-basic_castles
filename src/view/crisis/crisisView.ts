@@ -91,7 +91,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       const total = Math.round(prev!.order - before);
       const L = C.moved;
       const parts: [string, number][] = [
-        [L.decrees, w.decrees], [L.deaths, w.deaths], [L.hunger, w.hunger],
+        [L.petition, prev!.petition ?? 0], [L.decrees, w.decrees], [L.deaths, w.deaths], [L.hunger, w.hunger],
         [sc.fire ? L.houses : sc.siege ? L.walls : L.cold, w.cold], [L.unpaid, w.unpaid], [sc.siege && prev!.assault !== undefined && prev!.assault <= 1 ? L.repelled : L.calm, w.calm],
       ];
       const txt = parts.filter(([, v]) => Math.abs(v) >= 0.5).map(([k, v]) => `${k} ${v > 0 ? '+' : '−'}${Math.abs(Math.round(v))}`).join(', ');
@@ -124,7 +124,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
         statTile(C.stats.enemy, fmt(s.enemy), nextAssault !== undefined ? C.assaultSoon(nextAssault - s.week) : '', nextAssault !== undefined && nextAssault - s.week <= 1 ? 'warn' : ''),
         statTile(C.stats.powder, C.barrels(s.fuel), '', s.fuel < 8 ? 'warn' : ''),
         statTile(C.stats.food, C.amount.food(s.food), C.foodWeeks(foodWeeks), foodWeeks < 3 ? 'warn' : ''),
-        statTile(C.stats.gold, C.amount.gold(s.gold), upkeepOf(s) ? C.upkeepShort(upkeepOf(s)) : ''),
+        statTile(C.stats.gold, C.amount.gold(s.gold), (() => { const inc = Math.round((s.pop / 1000) * CRISIS.incomePer1000 * combinedEffects(s).income); return C.goldNet(inc - upkeepOf(s), inc, upkeepOf(s)); })()),
         orderTile(ord, prev),
       ].join('');
     }
