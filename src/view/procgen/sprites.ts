@@ -388,7 +388,7 @@ function campfire(s: number): Px {
 }
 
 // ---------- terrain ----------
-function terrainTile(kind: string, variant: number, s: number): Px {
+export function terrainTile(kind: string, variant: number, s: number): Px {
   const g = new Px(32, 32);
   const r = rng(`${kind}${variant}`);
   for (let y = 0; y < 32; y++)

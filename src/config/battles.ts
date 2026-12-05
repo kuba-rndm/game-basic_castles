@@ -6,6 +6,8 @@
 //             ^ steep slope or cliff (impassable)
 
 export type Side = 'atk' | 'def';
+/** How a side's soldiers are dressed and armed (view only). */
+export type Look = 'roman' | 'gaul' | 'greek' | 'trojan' | 'medieval' | 'saxon' | 'hussite' | 'pikeshot' | 'ottoman' | 'byzantine';
 export type UnitKind = 'infantry' | 'militia' | 'knights' | 'archers' | 'gunners' | 'ladders' | 'ram' | 'catapult' | 'cannon';
 
 export interface SquadSpec {
@@ -54,6 +56,10 @@ export interface BattleScenario {
   night?: boolean;
   /** Walls are timber and earth (log forts, palisades), not stone (view only). */
   wood?: boolean;
+  /** Dress of the two sides (view only; default medieval). */
+  look?: { atk: Look; def: Look };
+  /** Season of the map art: 0 spring, 1 summer (default), 2 autumn, 3 winter. */
+  season?: number;
   /** Clock shown in the HUD: hour at tick 0 and at the time limit (purely cosmetic). */
   clock?: [number, number];
 }
@@ -61,6 +67,8 @@ export interface BattleScenario {
 export const BATTLES: BattleScenario[] = [
   {
     id: 'brno',
+    look: { atk: 'pikeshot', def: 'pikeshot' },
+    season: 1,
     player: 'def',
     timeLimit: 3600,
     stormAfter: 300,
@@ -120,6 +128,8 @@ export const BATTLES: BattleScenario[] = [
   },
   {
     id: 'torquilstone',
+    look: { atk: 'saxon', def: 'medieval' },
+    season: 2,
     player: 'atk',
     timeLimit: 4800,
     stormAfter: 0,
@@ -166,6 +176,8 @@ export const BATTLES: BattleScenario[] = [
   },
   {
     id: 'karlstejn',
+    look: { atk: 'hussite', def: 'medieval' },
+    season: 1,
     player: 'def',
     timeLimit: 3600,
     stormAfter: 1500,
@@ -215,6 +227,8 @@ export const BATTLES: BattleScenario[] = [
   },
   {
     id: 'gaillard',
+    look: { atk: 'medieval', def: 'medieval' },
+    season: 3,
     player: 'atk',
     timeLimit: 5400,
     stormAfter: 0,
@@ -263,6 +277,8 @@ export const BATTLES: BattleScenario[] = [
   },
   {
     id: 'troja',
+    look: { atk: 'greek', def: 'trojan' },
+    season: 1,
     player: 'atk',
     timeLimit: 3600,
     stormAfter: 0,
@@ -309,6 +325,8 @@ export const BATTLES: BattleScenario[] = [
   },
   {
     id: 'orleans',
+    look: { atk: 'medieval', def: 'medieval' },
+    season: 0,
     player: 'atk',
     timeLimit: 4200,
     stormAfter: 0,
@@ -364,6 +382,8 @@ export const BATTLES: BattleScenario[] = [
   },
   {
     id: 'alesia',
+    look: { atk: 'gaul', def: 'roman' },
+    season: 2,
     player: 'def',
     wood: true,
     timeLimit: 3600,
@@ -427,6 +447,8 @@ export const BATTLES: BattleScenario[] = [
   },
   {
     id: 'konstantinopol',
+    look: { atk: 'ottoman', def: 'byzantine' },
+    season: 0,
     player: 'def',
     timeLimit: 3600,
     stormAfter: 200,
@@ -490,6 +512,8 @@ export const BATTLES: BattleScenario[] = [
   },
   {
     id: 'vitkov',
+    look: { atk: 'medieval', def: 'hussite' },
+    season: 1,
     player: 'def',
     wood: true,
     timeLimit: 2400,
