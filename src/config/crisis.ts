@@ -305,6 +305,15 @@ export const CRISES: CrisisScenario[] = [
         { id: 'stall', order: -9, mod: { effects: { bombard: -0.6 }, weeks: 1 } },
         { id: 'refuse', order: 3 },
       ] },
+      { id: 'deserter', week: 2, choices: [
+        { id: 'pay', gold: -50, mod: { effects: { bombard: -0.3 }, weeks: 3 } },
+        { id: 'spy', order: 3 },
+      ] },
+      { id: 'hoard', week: 4, choices: [
+        { id: 'seize', food: 6, order: -5 },
+        { id: 'buy', gold: -70, food: 6 },
+        { id: 'leave' },
+      ] },
       { id: 'mines', week: 6, choices: [
         { id: 'barrier', gold: -40, men: -15, walls: 6 },
         { id: 'hold', walls: -10 },

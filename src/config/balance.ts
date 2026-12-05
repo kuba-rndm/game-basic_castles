@@ -281,6 +281,8 @@ export const BATTLE = {
   routedTaken: 1.6,
   /** Placing a ladder takes this many ticks. */
   ladderTicks: 30,
+  /** After a night alarm the garrison's AI needs this long before it reacts (ticks). */
+  wakeTicks: 150,
   /** Unbarring a gate from inside takes this many ticks. */
   openTicks: 40,
   /** Movement cost multipliers. */

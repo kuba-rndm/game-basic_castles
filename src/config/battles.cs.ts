@@ -231,7 +231,6 @@ export const BT = {
         palaceGuard: 'Palácová stráž',
         citizens: 'Měšťané',
         aeneas: 'Aeneás s palácovou zálohou',
-        citizens2: 'Trójané z horního města',
       },
       events: ['Trójané spí po oslavách. Hlídky si všimnou jen toho, kdo přijde blízko.', 'Z horního města přibíhá Aeneás se zálohou.'],
       win: 'Trója padla.',

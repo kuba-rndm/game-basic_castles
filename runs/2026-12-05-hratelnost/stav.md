@@ -24,7 +24,7 @@
 - Zvuky ano, nebo ne (v „Nedělat“).
 
 ## Kde pokračovat
-- Trója: po přesném splnění zadání Odysseus padne asi 12 s po otevření brány; teď to řeší jen text zadání. Zvážit, že se obránci budí postupně.
+- Trója: vyřešeno (obránci se budí 15 s, skript „splň zadání“ vyhraje za 96 až 98 s). Čerstvý kritik to ještě nehrál.
 - Prosby v mrazu jsou pořád jednostranné (rašelina, sady, vlci).
 - Zlato se hromadí, placené volby skoro nebolí.
 - Krize: v týdnech bez prosby není co dělat (3 ze 4 kol jen klik na další týden).

@@ -436,6 +436,20 @@ export const SC = {
           choices: { stall: 'Protahovat jednání a získat týden', refuse: 'Odmítnout hned' },
           results: { stall: 'Týden se děla skoro neozvala. Ve městě se ale šušká, že velitel vyjednává.', refuse: 'Trubač odjel s prázdnou. Hradby jásaly.' },
         },
+        deserter: {
+          title: 'Švédský zběh',
+          who: 'hlásí stráž od Brněnské brány',
+          body: 'V noci přeběhl švédský dělostřelec. Za peníze prý ukáže, kde stojí baterie a kam míří. Může to být i vyzvědač.',
+          choices: { pay: 'Zaplatit mu a střílet podle něj (−50 kop)', spy: 'Zavřít ho jako vyzvědače' },
+          results: { pay: 'Naše děla tři týdny trefují švédské baterie dřív, než stačí vystřelit.', spy: 'Zběh sedí ve věži. Lidem se ulevilo, že velitel nikomu nevěří.' },
+        },
+        hoard: {
+          title: 'Schované obilí',
+          who: 'hlásí rychtář',
+          body: 'Několik bohatých měšťanů má ve sklepech obilí, o kterém radě neřekli. Město bude brzy hladovět.',
+          choices: { seize: 'Zabavit ho', buy: 'Vykoupit ho (−70 kop)', leave: 'Nechat být' },
+          results: { seize: 'Obilí je v městské sýpce. Jeho majitelé o tobě mluví jako o tyranovi.', buy: 'Obilí je v městské sýpce a nikdo nereptá.', leave: 'Sklepy zůstaly zamčené.' },
+        },
         mines: {
           title: 'Miny pod Špilberkem',
           who: 'hlásí velitel Špilberku Ogilvy',
@@ -472,7 +486,7 @@ export const SC = {
           results: { pay: 'Prachárna zase pracuje.', refuse: 'Síra leží ve sklepě radnice.' },
         },
       },
-      history: 'Brno obléhali Švédové od 3. května do 23. srpna 1645. Obránců bylo asi 1500, z toho jen asi 430 vojáků. Před obléháním dal de Souches strhnout stavby do 600 kroků od hradeb, vyčistit studny, strhat šindele a postavit volský mlýn a krytou cestu na Špilberk. Koncem června se na Špilberk probily posily a do města přišlo asi 3,5 tuny prachu, 30. července vedl de Souches výpad a 15. srpna obránci odrazili generální útok na šesti místech. Padlo jich asi 250. Císař pak městu na šest let odpustil daně. Ve hře domyšleno: noční opravy hradeb, počty zásob a první velký útok v 11. týdnu (ve skutečnosti tehdy Švédové dobyli jen část bastionu na Špilberku; generální útok byl jediný, 15. srpna).',
+      history: 'Brno obléhali Švédové od 3. května do 23. srpna 1645. Obránců bylo asi 1500, z toho jen asi 430 vojáků. Před obléháním dal de Souches strhnout stavby do 600 kroků od hradeb, vyčistit studny, strhat šindele a postavit volský mlýn a krytou cestu na Špilberk. Koncem června se na Špilberk probily posily a do města přišlo asi 3,5 tuny prachu, 30. července vedl de Souches výpad a 15. srpna obránci odrazili generální útok na šesti místech. Padlo jich asi 250. Císař pak městu na šest let odpustil daně. Ve hře domyšleno: noční opravy hradeb, počty zásob, prosby o zběhovi a schovaném obilí a první velký útok v 11. týdnu (ve skutečnosti tehdy Švédové dobyli jen část bastionu na Špilberku; generální útok byl jediný, 15. srpna).',
     },
   } as Record<string, CrisisText>,
 };

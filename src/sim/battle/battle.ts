@@ -94,6 +94,8 @@ export interface BattleState {
   opened: number[];
   /** Defenders are awake (always, unless the scenario starts at night; set when they are attacked or see an enemy). */
   alarm: boolean;
+  /** Tick when the alarm was raised (-1 = not yet, or never asleep). A surprised garrison needs a while to arm. */
+  alarmTick: number;
   outcome: BattleOutcome;
 }
 
@@ -127,7 +129,7 @@ export function createBattle(id: string, seed = 1): BattleState {
   }
   const s: BattleState = {
     version: 1, scenario: id, seed, rng: createRng(seed), tick: 0, w, h, tiles, hp, ladders: [], squads: {}, nextId: 1,
-    flag, capture: 0, mapVersion: 0, fx: [], fires: [], notes: [], eventsDone: [], opened: [], alarm: !sc.asleep, outcome: null,
+    flag, capture: 0, mapVersion: 0, fx: [], fires: [], notes: [], eventsDone: [], opened: [], alarm: !sc.asleep, alarmTick: -1, outcome: null,
   };
   for (const q of sc.squads) addSquad(s, q);
   return s;
@@ -946,6 +948,11 @@ function defendAi(s: BattleState, mine: Squad[]): void {
     // Night: the garrison sleeps until someone fights or an enemy comes close to a sentry.
     if (atk.some((a) => mine.some((d) => dist(a, d) < 3)) || s.opened.length) s.alarm = true;
     else return;
+  }
+  // Woken in the night: men grab their weapons first, only then do they move as a body.
+  if (scenarioOf(s).asleep) {
+    if (s.alarmTick < 0) s.alarmTick = s.tick;
+    if (s.tick < s.alarmTick + BATTLE.wakeTicks) return;
   }
   const intruders = atk.filter((q) => inside[tileIndexAt(s, q.x, q.y)] || onWall(s, q));
   const posts = new Set<number>();
