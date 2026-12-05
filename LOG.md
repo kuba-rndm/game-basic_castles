@@ -13,6 +13,9 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-06 00:50, z dotazníku (Ke schválení #vysledky a #zapadle)
+- **Kuba v dotazníku:** co dál = „Přidat zvuky“. Další krok: zvuky do bitev a krizí (jemné, s vypínačem).
+
 ### 2026-12-05 odpoledne a večer, smyčka hratelnosti (4 kola, 5 čerstvých kritiků, žádný PASS)
 - **Zadání (Kuba přes hlavní session):** do 21:00 vylepšovat po kolech, hloubka a hratelnost před novými scénáři.
 - **Kolo 1:** kritik v prohlížeči (srozumitelnost 6, zpětná vazba 5, mobil 5) a kritik se skripty (balanc krizí 4, bitev 6). Opraveno: bitvy mají ticker událostí, karty padlých zůstávají, kamera začíná na vlastním vojsku, noční mapy jsou čitelné, vybraný oddíl má jméno a výrazný kroužek, u oddílů ikona druhu, na mobilu velké tlačítko kola. Krize: cíl a prohra v úvodu, čistý příjem pokladny, zásoby podle skutečné spotřeby, řádek „proč se změnil klid“, štítky účinků u vyhlášek. Balanc: mor a obležení jdou vyhrát víc způsoby (77 % a 82 % proher přes všechny sady vyhlášek místo 98 %), požár mírnější a klid ovlivňuje hašení, hlad nejde vyhrát jednou vyhláškou a snědené osivo bolí, bitva nekončí čekáním na děla, vlajka se obsazuje 30 s, zaseknuté oddíly dostanou „stůj“, střelci neslézají z hradeb, Konstantinopol kratší.
