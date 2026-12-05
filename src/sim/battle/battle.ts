@@ -770,7 +770,7 @@ function checkOutcome(s: BattleState, sc: BattleScenario): void {
   else if (!def.length && !coming('def')) s.outcome = { winner: 'atk', reason: 'routed' };
   if (s.outcome) return;
   // Standing near the flag is enough (squads drift while they fight); defenders block from the same distance.
-  const holding = atk.some((q) => dist(q, s.flag) <= 2.0 && q.kind !== 'ram');
+  const holding = atk.some((q) => dist(q, s.flag) <= BATTLE.holdRadius && q.kind !== 'ram');
   const blocked = def.some((q) => dist(q, s.flag) <= BATTLE.captureRadius);
   s.capture = holding && !blocked ? s.capture + 1 : Math.max(0, s.capture - 2);
   if (s.capture >= BATTLE.captureTicks) s.outcome = { winner: 'atk', reason: 'flag' };

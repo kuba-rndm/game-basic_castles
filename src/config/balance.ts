@@ -255,6 +255,8 @@ export const BATTLE = {
   turnTicks: 40,
   /** Seconds of uncontested presence near the flag needed to take it (in ticks). */
   captureTicks: 300,
+  /** An attacker within this distance of the flag (tiles) is taking it. */
+  holdRadius: 2,
   /** A defender closer than this to the flag (tiles) blocks the capture. */
   captureRadius: 3,
   /** Melee reach between squad centres (tiles). */
