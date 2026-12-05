@@ -342,12 +342,12 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   let uiTimer = 0;
   function frame(now: number): void {
     if (!cv.isConnected) return;
-    const dt = Math.min(250, now - last);
+    const dt = Math.min(1000, now - last); // catch up after slow frames (background tab, weak phone)
     last = now;
     if (speed > 0 && !s.outcome) {
       acc += dt * speed;
       let n = 0;
-      while (acc >= TICK_MS && n < 8) {
+      while (acc >= TICK_MS && n < 24) {
         prev = new Map(Object.values(s.squads).map((x) => [x.id, { x: x.x, y: x.y }]));
         tickBattle(s);
         trackFallen();

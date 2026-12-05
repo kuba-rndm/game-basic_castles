@@ -82,6 +82,37 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     return `<div class="sc-stat ${cls}"><span>${label}</span><b>${value}</b>${delta ? `<em>${delta}</em>` : ''}</div>`;
   }
 
+  /** Order bar with a danger zone and one line saying what moved it this turn. */
+  function orderTile(ord: number, prev: WeekLog | undefined): string {
+    const w = prev?.why;
+    let why = `<small class="sc-why">${sc.fire ? C.orderHintFire : sc.siege ? C.orderHintSiege : C.orderHint}</small>`;
+    if (w) {
+      const before = s.history.length > 1 ? s.history[s.history.length - 2].order : sc.start.order;
+      const total = Math.round(prev!.order - before);
+      const L = C.moved;
+      const parts: [string, number][] = [
+        [L.decrees, w.decrees], [L.deaths, w.deaths], [L.hunger, w.hunger],
+        [sc.fire ? L.houses : sc.siege ? L.walls : L.cold, w.cold], [L.unpaid, w.unpaid], [sc.siege && prev!.assault !== undefined && prev!.assault <= 1 ? L.repelled : L.calm, w.calm],
+      ];
+      const txt = parts.filter(([, v]) => Math.abs(v) >= 0.5).map(([k, v]) => `${k} ${v > 0 ? '+' : '−'}${Math.abs(Math.round(v))}`).join(', ');
+      if (txt) why = `<small class="sc-why"><b class="${total < 0 ? 'neg' : 'pos'}">${total > 0 ? '+' : total < 0 ? '−' : ''}${Math.abs(total)}</b> ${C.whyLast}: ${txt}</small>`;
+    }
+    return `<div class="sc-stat sc-order ${ord < 25 ? 'warn' : ''}"><span>${C.stats.order}</span><b>${ord}</b><div class="sc-bar danger"><i style="width:${ord}%"></i></div>${why}</div>`;
+  }
+
+  /** Effect chips of a decree, derived from its numbers (so the card says what it does, not only prose). */
+  function chips(d: { effects: object }): string {
+    const K = C.chip;
+    return Object.entries(d.effects)
+      .filter(([k, v]) => v && K[k])
+      .map(([k, v]) => {
+        const [label, moreIsGood] = K[k];
+        const up = (v as number) > 0;
+        return `<i class="sc-chip ${up === moreIsGood ? 'good' : 'bad'}">${label} ${up ? '↑' : '↓'}</i>`;
+      })
+      .join('');
+  }
+
   function renderStats(prev: WeekLog | undefined): string {
     if (sc.siege) {
       const ord = Math.round(s.order);
@@ -94,7 +125,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
         statTile(C.stats.powder, C.barrels(s.fuel), '', s.fuel < 8 ? 'warn' : ''),
         statTile(C.stats.food, C.amount.food(s.food), C.foodWeeks(foodWeeks), foodWeeks < 3 ? 'warn' : ''),
         statTile(C.stats.gold, C.amount.gold(s.gold), upkeepOf(s) ? C.upkeepShort(upkeepOf(s)) : ''),
-        `<div class="sc-stat sc-order ${ord < 25 ? 'warn' : ''}"><span>${C.stats.order}</span><b>${ord}</b><div class="sc-bar"><i style="width:${ord}%"></i></div></div>`,
+        orderTile(ord, prev),
       ].join('');
     }
     if (sc.fire) {
@@ -103,12 +134,12 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       const ord = Math.round(s.order);
       return [
         statTile(C.stats.standing, fmt(standing), `z ${sc.fire.houses}`),
-        statTile(C.stats.burning, fmt(s.burning), prev?.lit ? `<i class="neg">+${fmt(prev.lit)}</i>` : '', s.burning > 20 ? 'warn' : ''),
+        statTile(C.stats.burning, fmt(s.burning), prev ? (() => { const b0 = s.history.length > 1 ? s.history[s.history.length - 2].burning! : sc.fire!.burning; const dd = Math.round(s.burning - b0); return dd ? `<i class="${dd > 0 ? 'neg' : 'pos'}">${dd > 0 ? '+' : '−'}${Math.abs(dd)}</i>` : ''; })() : '', s.burning > 20 ? 'warn' : ''),
         statTile(C.stats.burned, fmt(s.burned)),
         statTile(C.stats.dead, fmt(s.dead), prev?.died ? `<i class="neg">+${fmt(prev.died)}</i>` : ''),
         statTile(C.stats.wind, C.wind(wind)),
         statTile(C.stats.gold, C.amount.gold(s.gold), upkeepOf(s) ? C.upkeepHour(upkeepOf(s)) : ''),
-        `<div class="sc-stat sc-order ${ord < 25 ? 'warn' : ''}"><span>${C.stats.order}</span><b>${ord}</b><div class="sc-bar"><i style="width:${ord}%"></i></div></div>`,
+        orderTile(ord, prev),
       ].join('');
     }
     const k = s.pop / 1000;
@@ -120,23 +151,32 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       const good = invert ? diff < 0 : diff > 0;
       return `<i class="${good ? 'pos' : 'neg'}">${diff > 0 ? '+' : ''}${fmt(diff)}</i>`;
     };
+    const eff = combinedEffects(s);
+    const income = Math.round(k * CRISIS.incomePer1000 * eff.income);
+    const net = income - upkeepOf(s);
+    const inflow = sc.trade.food * eff.trade + eff.foodIn;
+    const eaten = k * CRISIS.eatPer1000 * eff.eat;
+    const drain = eaten - inflow;
+    const foodLeft = drain <= 0.05 ? 99 : s.food / drain;
+    const milledNow = prev && prev.milled < 0.95 ? Math.round(prev.milled * 100) : 100;
     const tiles = [
       statTile(C.stats.pop, fmt(s.pop), d(s.pop, prev && s.history.length > 1 ? s.history[s.history.length - 2].pop : sc.start.pop)),
       sc.plague ? statTile(C.stats.sick, fmt(s.sick), '', s.sick > s.pop * 0.03 ? 'warn' : '') : '',
       sc.frost ? statTile(C.stats.temp, `${sc.frost.temp[Math.min(s.week, sc.frost.temp.length - 1)]} °C`.replace('-', '−'), '', 'cold') : '',
       statTile(C.stats.dead, fmt(s.dead), prev?.died ? `<i class="neg">+${fmt(prev.died)}</i>` : ''),
-      statTile(C.stats.food, C.amount.food(s.food), C.foodWeeks(foodWeeks), foodWeeks < 3 ? 'warn' : ''),
+      statTile(C.stats.food, C.amount.food(s.food), drain <= 0.05 ? C.foodGrowing : C.foodWeeks(foodLeft), foodLeft < 3 ? 'warn' : ''),
+      sc.frost && milledNow < 100 ? statTile(C.stats.mills, `${milledNow} %`, C.millsFrozen, 'warn') : '',
       sc.harvest ? statTile(C.stats.seed, C.amount.food(s.seedGrain), s.week <= sc.harvest.week ? C.harvestIn(sc.harvest.yieldPerSeed, sc.harvest.week + 1) : '') : '',
       sc.frost ? statTile(C.stats.fuel, C.amount.fuel(s.fuel), '', s.fuel < 10 ? 'warn' : '') : '',
-      statTile(C.stats.gold, C.amount.gold(s.gold), upkeepOf(s) ? C.upkeepShort(upkeepOf(s)) : ''),
+      statTile(C.stats.gold, C.amount.gold(s.gold), C.goldNet(net, income, upkeepOf(s)), net < 0 && s.gold < -net * 3 ? 'warn' : ''),
     ];
     const ord = Math.round(s.order);
-    tiles.push(`<div class="sc-stat sc-order ${ord < 25 ? 'warn' : ''}"><span>${C.stats.order}</span><b>${ord}</b><div class="sc-bar"><i style="width:${ord}%"></i></div></div>`);
+    tiles.push(orderTile(ord, prev));
     return tiles.join('');
   }
 
   function renderLetter(prev: WeekLog | undefined): string {
-    if (!prev) return `<h3>${T.name}</h3><p class="sc-intro">${T.intro}</p><p class="sc-sign">${esc(T.mayor)}</p>`;
+    if (!prev) return `<h3>${T.name}</h3><p class="sc-intro">${T.intro}</p><p class="sc-goal">${sc.fire ? C.goalFire : sc.siege ? C.goalSiege : C.goal(sc.weeks)}</p><p class="sc-how">${C.how}</p><p class="sc-sign">${esc(T.mayor)}</p>`;
     const R = C.report;
     const lines: string[] = [];
     if (sc.siege) {
@@ -202,7 +242,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
         const btn = on
           ? `<button data-repeal="${d.id}">${C.repeal}</button>`
           : `<button data-enact="${d.id}" class="${r.ok ? '' : 'dim'}">${C.enact}</button>`;
-        return `<div class="sc-decree ${on ? 'on' : ''}"><div><b>${t.name}</b>${on ? `<span class="sc-tag">${C.inForce}</span>` : ''}<p>${t.desc}</p><small>${price}</small></div>${btn}</div>`;
+        return `<div class="sc-decree ${on ? 'on' : ''}"><div><b>${t.name}</b>${on ? `<span class="sc-tag">${C.inForce}</span>` : ''}<p>${t.desc}</p><div class="sc-chips">${chips(d)}</div><small>${price}</small></div>${btn}</div>`;
       })
       .join('');
   }

@@ -65,6 +65,15 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-bar { height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; overflow: hidden; margin-top: 4px; }
 .sc-bar i { display: block; height: 100%; background: var(--gold); transition: width 0.4s; }
 .sc-order.warn .sc-bar i { background: var(--neg); }
+.sc-bar.danger { background: linear-gradient(90deg, rgba(240, 138, 106, 0.55) 0 25%, rgba(255, 255, 255, 0.1) 25%); }
+.sc-why { display: block; margin-top: 4px; font-size: 12px; color: var(--ink2); }
+.sc-why b { font-size: 13px; }
+.sc-goal { font-weight: 700; }
+.sc-how { font-size: 14px; color: #6b4a22; }
+.sc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
+.sc-chip { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 0 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
+.sc-chip.good { color: var(--pos); }
+.sc-chip.bad { color: var(--neg); }
 .sc-chart { padding: 8px 12px 10px; }
 .sc-chart svg { width: 100%; height: 60px; display: block; }
 .sc-chart polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -100,6 +109,9 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-tag { margin-left: 8px; font-size: 11px; font-weight: 700; color: #1d2a1a; background: var(--gold); border-radius: 4px; padding: 1px 6px; vertical-align: 2px; }
 .sc-decree button { flex: none; }
 .sc-flash { min-height: 18px; color: var(--neg); font-size: 13px; margin: 8px 0 4px; }
+.sc-decrees .sc-flash, .sc-decrees .sc-next { position: sticky; bottom: 10px; z-index: 4; }
+.sc-decrees .sc-flash { bottom: 62px; background: var(--bg); border-radius: 6px; padding: 0 6px; }
+.sc-decrees .sc-flash:empty { display: none; }
 .sc-next { width: 100%; padding: 12px; font-size: 18px; font-weight: 700; background: #6b4a22; border-color: var(--gold); color: #fff3d6; }
 
 .sc-modal { position: fixed; inset: 0; background: rgba(15, 12, 8, 0.66); display: grid; place-items: center; padding: 16px; z-index: 10; }

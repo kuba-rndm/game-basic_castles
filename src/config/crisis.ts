@@ -212,13 +212,13 @@ export const CRISES: CrisisScenario[] = [
   {
     id: 'famine',
     weeks: 20,
-    start: { pop: 12000, sick: 0, food: 30, fuel: 30, gold: 260, order: 55, seedGrain: 30 },
+    start: { pop: 12000, sick: 0, food: 40, fuel: 30, gold: 260, order: 55, seedGrain: 30 },
     trade: { food: 3, fuel: 0 },
     harvest: { week: 15, yieldPerSeed: 5 },
     decrees: [
       { id: 'nobeer', cost: 0, upkeep: 0, effects: { eat: -0.12, order: -3, income: -0.1 } },
       { id: 'export', cost: 0, upkeep: 0, effects: { trade: 0.5, income: -0.15, order: 1 } },
-      { id: 'buygrain', cost: 0, upkeep: 40, effects: { foodIn: 2.5 } },
+      { id: 'buygrain', cost: 0, upkeep: 40, effects: { foodIn: 2 } },
       { id: 'pricecap', cost: 0, upkeep: 0, effects: { order: 6, trade: -0.6 } },
       { id: 'soup', cost: 0, upkeep: 8, effects: { eat: 0.08, order: 5 } },
       { id: 'ponds', cost: 60, upkeep: 6, effects: { foodIn: 1.5 } },
@@ -228,13 +228,13 @@ export const CRISES: CrisisScenario[] = [
     ],
     petitions: [
       { id: 'speculator', week: 2, choices: [
-        { id: 'buy', gold: -150, food: 20 },
+        { id: 'buy', gold: -150, food: 14 },
         { id: 'jail', order: 5, food: 8, mod: { effects: { trade: -0.4 }, weeks: 4 } },
         { id: 'refuse' },
       ] },
       { id: 'monastery', week: 5, choices: [
-        { id: 'confiscate', food: 18, order: -6 },
-        { id: 'ask', food: 6, order: 2 },
+        { id: 'confiscate', food: 12, order: -8 },
+        { id: 'ask', food: 6, order: 3 },
       ] },
       { id: 'rain', week: 8, choices: [
         { id: 'drain', gold: -100, mod: { effects: { harvest: 0.15 }, weeks: 99 } },

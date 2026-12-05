@@ -133,7 +133,7 @@ describe('siege mechanics', () => {
   });
   it('a siege engine that was moved goes back to firing on its own', () => {
     const s = createBattle('gaillard');
-    only(s, (n) => n === 'petraries' || n === 'lacy');
+    only(s, (n) => n === 'petraries' || n === 'sergeants' || n === 'lacy');
     const c = byName(s, 'petraries');
     dispatchBattle(s, { type: 'order', id: c.id, order: { t: 'move', x: c.x + 2, y: c.y } });
     run(s, 400);

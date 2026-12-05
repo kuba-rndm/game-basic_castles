@@ -229,6 +229,9 @@ export const CRISIS = {
   starveOrder: 14,
   /** Order lost per 1 % of the population that died this week (fear). */
   fearPerPercentDead: 3.5,
+  /** Famine: a harvest below this many weeks of food costs up to this much order at once (empty fields). */
+  thinHarvestWeeks: 8,
+  thinHarvestOrder: 30,
   /** Order lost per week when the treasury cannot pay the decrees' upkeep. */
   unpaidOrder: 6,
   /** Order drifts toward this value by `orderDrift` of the gap each week. */

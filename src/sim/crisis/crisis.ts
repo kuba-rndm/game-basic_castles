@@ -332,6 +332,8 @@ export function stepWeek(s: CrisisState): void {
     unpaid: unpaid ? -CRISIS.unpaidOrder : 0,
     calm: 0,
   };
+  // Empty fields at harvest time: people see there will be nothing to eat next winter either.
+  if (sc.harvest && s.week === sc.harvest.week && harvested < need * CRISIS.thinHarvestWeeks) why.hunger -= CRISIS.thinHarvestOrder * (1 - harvested / (need * CRISIS.thinHarvestWeeks));
   let order = s.order + why.decrees + why.deaths + why.hunger + why.cold + why.unpaid;
   why.calm = (CRISIS.orderRest - order) * CRISIS.orderDrift;
   order += why.calm;

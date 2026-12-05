@@ -130,15 +130,17 @@ describe('famine balance', () => {
   it('doing nothing ends in revolt', () => {
     expect(play('famine', () => {}).outcome?.kind).toBe('revolt');
   });
-  it('banning beer, buying grain and opening the ponds gives three stars', () => {
-    expect(play('famine', keep(['nobeer', 'buygrain', 'ponds'])).outcome).toEqual({ kind: 'won', stars: 3 });
+  it('banning beer and exports and buying grain gives three stars; buying grain alone does not', () => {
+    expect(play('famine', keep(['nobeer', 'export', 'buygrain'])).outcome).toEqual({ kind: 'won', stars: 3 });
+    const alone = play('famine', keep(['buygrain'])).outcome;
+    expect(alone?.kind === 'won' && alone.stars === 3).toBe(false);
   });
   it('eating the seed grain helps now but shrinks the harvest', () => {
     const eat = play('famine', keep(['eatseed', 'soup', 'guards']));
     const harvest = (s: CrisisState) => s.history.reduce((a, h) => a + h.harvested, 0);
-    const save = play('famine', keep(['nobeer', 'buygrain', 'ponds']));
+    const save = play('famine', keep(['nobeer', 'export', 'buygrain']));
     expect(harvest(eat)).toBeLessThan(harvest(save) * 0.2);
-    expect(eat.outcome?.kind === 'won' && eat.outcome.stars).toBeLessThan(3);
+    expect(eat.outcome?.kind === 'won' && eat.outcome.stars === 3).toBe(false);
   });
 });
 
