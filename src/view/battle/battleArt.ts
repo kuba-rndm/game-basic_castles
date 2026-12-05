@@ -157,6 +157,9 @@ function canopy(g: Px, cx: number, cy: number, rad: number, r: () => number): vo
 }
 
 function drawWall(g: Px, s: BattleState, tx: number, ty: number, v: number, r: () => number): void {
+  const timber = !!battleById(s.scenario)?.wood;
+  // Log forts and palisades are drawn in timber, everything else in stone.
+  const W = timber ? R.wood : R.stone;
   const ox = tx * TS;
   const oy = ty * TS;
   const wallAt = (x: number, y: number) => {
@@ -169,17 +172,17 @@ function drawWall(g: Px, s: BattleState, tx: number, ty: number, v: number, r: (
     for (let x = 0; x < TS; x++) {
       const px = ox + x;
       const py = oy + y;
-      const brick = (Math.floor((x + (Math.floor(y / 4) % 2) * 3) / 6) + Math.floor(y / 4)) % 3;
-      g.set(px, py, pick(R.stone, 0.62 + brick * 0.06 - y * 0.008 + (r() - 0.5) * 0.08, px, py));
+      const brick = timber ? (x % 4 === 0 ? -2 : (x >> 2) % 2) : (Math.floor((x + (Math.floor(y / 4) % 2) * 3) / 6) + Math.floor(y / 4)) % 3;
+      g.set(px, py, pick(W, 0.62 + brick * 0.06 - y * 0.008 + (r() - 0.5) * 0.08, px, py));
     }
   // Crenellations along edges that face away from other wall pieces.
   const edge = (dx: number, dy: number) => !wallAt(tx + dx, ty + dy);
   for (let i = 0; i < TS; i++) {
     const m = Math.floor(i / 3) % 2 === 0;
-    if (edge(0, -1)) { g.set(ox + i, oy, m ? R.stone[4] : R.stone[1]); g.set(ox + i, oy + 1, m ? R.stone[3] : R.stone[1]); }
-    if (edge(0, 1)) { g.set(ox + i, oy + TS - 1, m ? R.stone[2] : R.stone[0]); g.set(ox + i, oy + TS - 2, m ? R.stone[3] : R.stone[1]); }
-    if (edge(-1, 0)) { g.set(ox, oy + i, m ? R.stone[4] : R.stone[1]); g.set(ox + 1, oy + i, m ? R.stone[3] : R.stone[1]); }
-    if (edge(1, 0)) { g.set(ox + TS - 1, oy + i, m ? R.stone[2] : R.stone[0]); g.set(ox + TS - 2, oy + i, m ? R.stone[3] : R.stone[1]); }
+    if (edge(0, -1)) { g.set(ox + i, oy, m ? W[4] : W[1]); g.set(ox + i, oy + 1, m ? W[3] : W[1]); }
+    if (edge(0, 1)) { g.set(ox + i, oy + TS - 1, m ? W[2] : W[0]); g.set(ox + i, oy + TS - 2, m ? W[3] : W[1]); }
+    if (edge(-1, 0)) { g.set(ox, oy + i, m ? W[4] : W[1]); g.set(ox + 1, oy + i, m ? W[3] : W[1]); }
+    if (edge(1, 0)) { g.set(ox + TS - 1, oy + i, m ? W[2] : W[0]); g.set(ox + TS - 2, oy + i, m ? W[3] : W[1]); }
   }
   if (v === Tile.Tower) {
     for (let y = -7; y <= 7; y++)
@@ -188,7 +191,7 @@ function drawWall(g: Px, s: BattleState, tx: number, ty: number, v: number, r: (
         if (d > 7.5) continue;
         const px = ox + 8 + x;
         const py = oy + 8 + y;
-        g.set(px, py, d > 6 ? (Math.floor(Math.atan2(y, x) * 4) % 2 ? R.stone[4] : R.stone[1]) : pick(R.red, 0.8 - (x + y) / 20 - d / 30, px, py));
+        g.set(px, py, d > 6 ? (Math.floor(Math.atan2(y, x) * 4) % 2 ? W[4] : W[1]) : pick(timber ? R.thatch : R.red, 0.8 - (x + y) / 20 - d / 30, px, py));
       }
     g.set(ox + 8, oy + 8, GOLD);
   }
@@ -200,7 +203,7 @@ function drawWall(g: Px, s: BattleState, tx: number, ty: number, v: number, r: (
         if (v === Tile.BrokenGate) {
           if (r() < 0.35) g.set(px, py, pick(R.wood, 0.3 + r() * 0.4, px, py));
           else g.set(px, py, pick(R.path, 0.35, px, py));
-        } else g.set(px, py, y === 5 || y === 10 ? R.stone[1] : pick(R.wood, x % 3 === 0 ? 0.3 : 0.65, px, py));
+        } else g.set(px, py, y === 5 || y === 10 ? W[1] : pick(R.wood, x % 3 === 0 ? 0.3 : 0.65, px, py));
       }
   }
   if (v === Tile.Hidden) {
@@ -214,7 +217,7 @@ function drawWall(g: Px, s: BattleState, tx: number, ty: number, v: number, r: (
     let cx = ox + 4 + Math.floor(r() * 8);
     let cy = oy + 2;
     for (let k = 0; k < n * 2; k++) {
-      g.set(cx, cy, R.stone[0]);
+      g.set(cx, cy, W[0]);
       cy++;
       cx += Math.floor(r() * 3) - 1;
     }

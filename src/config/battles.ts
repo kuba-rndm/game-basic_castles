@@ -52,6 +52,8 @@ export interface BattleScenario {
   asleep?: boolean;
   /** Fought in the dark (view only: night overlay fading into dawn). */
   night?: boolean;
+  /** Walls are timber and earth (log forts, palisades), not stone (view only). */
+  wood?: boolean;
   /** Clock shown in the HUD: hour at tick 0 and at the time limit (purely cosmetic). */
   clock?: [number, number];
 }
@@ -363,6 +365,7 @@ export const BATTLES: BattleScenario[] = [
   {
     id: 'alesia',
     player: 'def',
+    wood: true,
     timeLimit: 3600,
     stormAfter: 200,
     map: [
@@ -488,6 +491,7 @@ export const BATTLES: BattleScenario[] = [
   {
     id: 'vitkov',
     player: 'def',
+    wood: true,
     timeLimit: 2400,
     stormAfter: 0,
     map: [
