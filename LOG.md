@@ -4,14 +4,21 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Stav teď
 - Děláme: kampaň podle dokumentu Příběh a úkoly (5 kapitol); hotové fáze 1 a 2 a kapitoly 1 až 3 (30. 11.).
-- Poslední hotové (a kde): scénáře 4. 12.: menu, 3 krize (mor, mráz, hlad), 6 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans), testy 111/111, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
+- Poslední hotové (a kde): scénáře 4. a 5. 12.: menu, 4 krize (mor, mráz, hlad, požár 1541), 8 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans, Alesie, Konstantinopol), testy 117/117, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
 - Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
-- Další krok: Kubovo hraní scénářů a doladění obtížnosti; pak krize Požár 1541 a další bitvy (Konstantinopol, Alesie); kampaň fáze 3 a kapitola 4.
+- Další krok: Kubovo hraní scénářů a doladění obtížnosti; pak zvuky a ovládání bitev; kampaň fáze 3 a kapitola 4.
 - Nově (4. 12.): scénáře vedle kampaně: krize (jen vyhlášky) a bitvy (obléhání, reálný čas nebo tahy), návrh `docs/scenare.md`. Boj už není mimo rozsah.
 - Nedělat: izometrický renderer, ukládání, zvuky.
 - (Stav teď obnovil večerní správce 30. 11. podle záznamů níže.)
 
 ## Záznamy
+
+### 2026-12-05, scénáře kolo 4 (Kuba: „go again“)
+- **Uděláno:** krize Požár 1541 (Malá Strana a Hradčany, tahy po hodinách, vítr, strhávání domů, vozy se sudy; prosba o desky zemské: zachránit je stojí domy; hořící panorama). Bitvy Alesie (bráníš dva valy proti útoku zvenku i z města, tři vlny, Caesar s aurou, Labienus přijde s posilou) a Konstantinopol 1453 (noční poslední útok ve třech vlnách, dvě zdi, Kerkoporta jako sporná pověst).
+- **Rozhodnuto (Claude):** čas dne požáru rešerše nemá, proto v textech není; počet domů ve hře (240) je domyšlený a karta to říká. Výhra v Konstantinopoli je označená jako změna dějin.
+- **Ověřeno:** testy 117/117 (požár: nečinnost zničí skoro vše, vědra + zvony + sudy dají 3 hvězdy, desky stojí domy; obě nové bitvy v testu „kdo jedná, vyhraje; kdo nic nedělá, prohraje“), prohlížeč desktop. Konstantinopol je těžký: AI obrana vydrží ve 2 ze 3 seedů.
+- **Neověřeno:** obtížnost pro člověka pořád jen odhad z AI; mobil u nových scénářů jsem nezkoušel (stejné obrazovky jako dřív).
+- **Další krok:** Kubovo hraní a dojmy; pak zvuky a výběr víc oddílů tažením, případně krize + bitva dohromady (obležené město zevnitř).
 
 ### 2026-12-04 večer, scénáře: krize a bitvy (boční session)
 - **Kuba:** „seš vládce nějak velkýho města a přichází mor, nebo zima… nebo seš uprostřed obléhání a máš ready armádu“; „quickplay bitvy (ideálně zjednodušené historické, nebo z filmů/knih, klidně z různých období)“; módy s různou hloubkou „od realtime/tahového ovládání po jen rozhodování (vyhlášky a zprávy od starosty…)“. Ruší „Nedělat: boj“.

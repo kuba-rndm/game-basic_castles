@@ -48,6 +48,8 @@ Fakta a zdroje: [scenare-fakta.md](scenare-fakta.md). Počty jsou v rozsazích, 
 | `orleans` | Orléans 1429, Les Tourelles | útočí | historická | bulvár a pevnost na mostě; Johanka jako vůdkyně (aura morálky), zranění a návrat, posily přes most, hořící člun | hra |
 | `torquilstone` | Torquilstone | útočí | kniha (Ivanhoe, W. Scott 1819, volné dílo) | lapkové a Černý rytíř proti hradu, uvnitř požár | hra |
 | `troja` | Trója | útočí | mýtus (Odyssea, Aeneis) | noc, Trójané spí; Odysseus z koně otevře bránu zevnitř | hra |
+| `alesia` | Alesie 52 př. n. l. | brání | historická | Římané mezi dvěma valy, Galové útočí zvenku i z města ve třech vlnách; Caesar s aurou, Labienus jako posila | hra |
+| `konstantinopol` | Konstantinopol 1453 | brání | historická | poslední noční útok ve třech vlnách (bašibozuci, Anatolci, janičáři), dvě zdi, Urbanovo dělo; Kerkoporta jen jako sporná pověst; výhra mění dějiny | hra |
 
 ## Pravidla
 - Žádná jména, grafika ani texty z chráněných filmů a her. Knihy a mýty jen volná díla (Scott, Homér, Vergilius); filmové scénáře jen jako „volně podle typu situace“, bez jmen.

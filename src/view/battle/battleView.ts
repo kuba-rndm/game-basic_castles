@@ -335,7 +335,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       }
     }
     for (const f of s.fx) drawFx(ctx, f, s.tick, alpha);
-    if (sc.asleep) {
+    if (sc.asleep || sc.night) {
       // Night fading into dawn toward the time limit; torches stay warm.
       const night = Math.max(0, 0.55 * (1 - s.tick / sc.timeLimit));
       ctx.fillStyle = `rgba(16, 20, 58, ${night.toFixed(3)})`;
