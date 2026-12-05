@@ -547,8 +547,16 @@ function soldier(kind: UnitKind, look: Look, pal: RGB[], frame: number, act: boo
     g.set(12, 10, SKIN);
   } else if (kind === 'gunners') {
     // Musket: shouldered while marching, levelled on a fork rest when firing.
-    if (act) { for (let x = 8; x < 18; x++) g.set(x, 9, x < 11 ? LEATHER[2] : STEEL[1]); g.set(8, 10, LEATHER[2]); for (let y = 10; y < 19; y++) g.set(15, y, LEATHER[1]); }
-    else for (let i = 0; i < 12; i++) g.set(6 + Math.floor(i / 2), 12 - i, i < 4 ? LEATHER[2] : STEEL[1]);
+    if (act) {
+      for (let x = 7; x < 18; x++) { g.set(x, 9, x < 11 ? LEATHER[3] : STEEL[0]); if (x < 11) g.set(x, 10, LEATHER[1]); }
+      g.set(11, 8, STEEL[3]); g.set(17, 8, [255, 220, 120]); g.set(17, 9, [255, 160, 60]);
+      for (let y = 10; y < 19; y++) g.set(15, y, LEATHER[1]);
+    } else {
+      // Upright on the shoulder: dark barrel well above the hat, wooden stock at the hip.
+      for (let y = -3; y < 9; y++) g.set(13, y, STEEL[0]);
+      g.set(14, -3, STEEL[2]);
+      for (let y = 9; y < 14; y++) { g.set(13, y, LEATHER[3]); g.set(12, y + 1, LEATHER[1]); }
+    }
     g.set(12, 10, SKIN);
     for (let i = 0; i < 6; i++) g.set(11 - i, 9 + i, LEATHER[3]); // bandolier
   }

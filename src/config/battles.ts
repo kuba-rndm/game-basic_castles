@@ -321,7 +321,13 @@ export const BATTLES: BattleScenario[] = [
       { side: 'def', kind: 'knights', name: 'palaceGuard', x: 18, y: 7, men: 10 },
       { side: 'def', kind: 'militia', name: 'citizens', x: 24, y: 10, men: 24 },
     ],
-    events: [{ kind: 'note', tick: 1 }],
+    events: [
+      { kind: 'note', tick: 1 },
+      { kind: 'spawn', tick: 420, squads: [
+        { side: 'def', kind: 'infantry', name: 'aeneas', x: 17, y: 3, men: 24, morale: 120 },
+        { side: 'def', kind: 'militia', name: 'citizens2', x: 20, y: 3, men: 20 },
+      ] },
+    ],
   },
   {
     id: 'orleans',
