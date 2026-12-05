@@ -782,6 +782,8 @@ export function insideMask(s: BattleState): Uint8Array {
   const orig = sc.map;
   const solid = (i: number) => '#OGLH'.includes(orig[Math.floor(i / s.w)][i % s.w]);
   const outside = new Uint8Array(s.w * s.h);
+  // Seeds are the attackers present at the start only. A scenario with attackers on two sides of a wall (Alesia)
+  // must start with at least one squad on each side; squads that arrive by a spawn event are not counted.
   const stack = sc.squads.filter((q) => q.side === 'atk' && !q.inside).map((q) => q.y * s.w + q.x);
   while (stack.length) {
     const i = stack.pop()!;

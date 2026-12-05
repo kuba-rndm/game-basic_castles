@@ -4,14 +4,22 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Stav teď
 - Děláme: kampaň podle dokumentu Příběh a úkoly (5 kapitol); hotové fáze 1 a 2 a kapitoly 1 až 3 (30. 11.).
-- Poslední hotové (a kde): scénáře 4. a 5. 12.: menu, 4 krize (mor, mráz, hlad, požár 1541), 8 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans, Alesie, Konstantinopol), testy 117/117, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
+- Poslední hotové (a kde): scénáře 4. a 5. 12.: menu, 5 krizí (mor, mráz, hlad, požár 1541, obležené Brno), 9 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans, Alesie, Konstantinopol, Vítkov), testy 124/124, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
 - Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
-- Další krok: Kubovo hraní scénářů a doladění obtížnosti; pak zvuky a ovládání bitev; kampaň fáze 3 a kapitola 4.
+- Další krok: Kubovo hraní scénářů a doladění obtížnosti; rozhodnutí o zvucích je na Kubovi; kampaň fáze 3 a kapitola 4.
 - Nově (4. 12.): scénáře vedle kampaně: krize (jen vyhlášky) a bitvy (obléhání, reálný čas nebo tahy), návrh `docs/scenare.md`. Boj už není mimo rozsah.
 - Nedělat: izometrický renderer, ukládání, zvuky.
 - (Stav teď obnovil večerní správce 30. 11. podle záznamů níže.)
 
 ## Záznamy
+
+### 2026-12-05, scénáře kolo 5 (Kuba: „jeď dál“)
+- **Uděláno:** krize Obležené Brno (obléhání 1645 zevnitř po týdnech: hradby, prach, obilí, výpady, posily, dva velké útoky, nový konec „město padlo“). Bitva Vítkov 1420 (srub s 26 muži a 3 ženami, sráz jako neprůchodná dlaždice, posila přes vinice). Na mobilu přepínač Celá mapa / Přiblížit. Sruby a valy se kreslí dřevěné (Vítkov, Alesie).
+- **Rozhodnuto (Claude):** zvuky nedělám, v „Nedělat“ pořád jsou a je to Kubovo rozhodnutí. První velký útok v 11. týdnu obležení je domyšlený (skutečný generální útok byl jeden, 15. 8.) a karta to říká. Žižka na Vítkově jen jako tradice.
+- **Nezávislá kontrola kol 4 a 5, opraveno:** požár končil skoro vždy „vzpourou“ místo spáleništěm (teď rozhoduje jen to, co stojí); oheň nešel uhasit před 12. hodinou; padlí z proseb se nepočítali mezi mrtvé; hvězdy obležení se počítaly z posádky bez posil; chybějící prach neměl mimo útok žádný účinek; texty: „krále Zikmunda“ (císař až 1433), Torstensson bez hodnosti, Vercingetoriga, se žebříky, vlastní hlášky pro požár a obležení místo morových, „3 ženy“ místo „3 muži“.
+- **Ověřeno:** testy 124/124, prohlížeč desktop, mobil 375 px (požár, Alesie, Vítkov). Simulace bitvy stojí pod 0,3 ms na tick; pomalý běh v náhledu byl přiškrcený panel.
+- **Neověřeno:** obtížnost pro člověka; část faktů u Alesie a Konstantinopole je z obecné znalosti, ne z rešerše (označeno [K] v `docs/scenare-fakta.md`).
+- **Další krok:** Kubovo hraní. Otevřené rozhodnutí pro Kubu: zvuky ano, nebo ne.
 
 ### 2026-12-05, scénáře kolo 4 (Kuba: „go again“)
 - **Uděláno:** krize Požár 1541 (Malá Strana a Hradčany, tahy po hodinách, vítr, strhávání domů, vozy se sudy; prosba o desky zemské: zachránit je stojí domy; hořící panorama). Bitvy Alesie (bráníš dva valy proti útoku zvenku i z města, tři vlny, Caesar s aurou, Labienus přijde s posilou) a Konstantinopol 1453 (noční poslední útok ve třech vlnách, dvě zdi, Kerkoporta jako sporná pověst).

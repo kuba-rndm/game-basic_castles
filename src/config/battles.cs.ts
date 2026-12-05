@@ -15,6 +15,8 @@ export interface BattleText {
   win: string;
   lose: string;
   history: string;
+  /** Squads that are not counted as "muži" (unit name -> count with its noun). */
+  count?: Record<string, (n: number) => string>;
 }
 
 export const BT = {
@@ -247,7 +249,7 @@ export const BT = {
       name: 'Alesie',
       place: 'Galie, 52 př. n. l.',
       tag: 'history',
-      intro: 'Caesar oblehl Vercingetorika v Alesii a obehnal město valem. Pak postavil druhý val, čelem ven, protože Galům jde na pomoc obrovské vojsko. Teď stojíš mezi dvěma valy a útok přijde z obou stran najednou.',
+      intro: 'Caesar oblehl Vercingetoriga v Alesii a obehnal město valem. Pak postavil druhý val, čelem ven, protože Galům jde na pomoc obrovské vojsko. Teď stojíš mezi dvěma valy a útok přijde z obou stran najednou.',
       goal: 'Udrž oba valy šest minut a nepusť Galy k orlu v táboře. Caesar v rudém plášti (zlatá aura) drží blízké kohorty v boji, pošli ho tam, kde se val láme.',
       units: {
         legion1: 'Kohorta na vnějším valu',
@@ -263,8 +265,8 @@ export const BT = {
         relief: 'Galové z pomocného vojska',
         relief2: 'Galové z pomocného vojska',
         relief3: 'Další galský kmen',
-        reliefHurdles: 'Galové s žebříky a háky',
-        reliefHurdles2: 'Galové s žebříky a háky',
+        reliefHurdles: 'Galové se žebříky a háky',
+        reliefHurdles2: 'Galové se žebříky a háky',
         reliefArchers: 'Galští lučištníci',
         gallicHorse: 'Galská jízda',
         chosen: 'Vybraní bojovníci Vercassivellaunovi',
@@ -272,8 +274,8 @@ export const BT = {
         vercingetorix: 'Vercingetorix',
         sally: 'Obležení z Alesie',
         sally2: 'Obležení z Alesie',
-        sallyHurdles: 'Obležení s žebříky',
-        sallyHurdles2: 'Obležení s žebříky',
+        sallyHurdles: 'Obležení se žebříky',
+        sallyHurdles2: 'Obležení se žebříky',
       },
       events: [
         'Na pomoc Galům přichází další kmen a jízda.',
@@ -281,13 +283,13 @@ export const BT = {
       ],
       win: 'Galové se stáhli. Vercingetorix se zítra vzdá.',
       lose: 'Galové jsou v táboře. Takhle to doopravdy nedopadlo.',
-      history: 'Roku 52 př. n. l. oblehl Caesar galského vůdce Vercingetoriga v Alesii (dnes Alise-Sainte-Reine). Postavil dvě linie opevnění: vnitřní proti městu, asi 16 km, a vnější proti pomocnému vojsku, asi 21 km, s příkopy, kůly a vlčími jámami. Poslední den útočili Galové z obou stran a Caesar sám vedl zálohy. Vercingetorix se vzdal a po šesti letech byl v Římě popraven. Počty u Caesara (80 tisíc v městě, 250 tisíc na pomoc) historici považují za přehnané.',
+      history: 'Roku 52 př. n. l. oblehl Caesar galského vůdce Vercingetoriga v Alesii (dnes Alise-Sainte-Reine). Postavil dvě linie opevnění: vnitřní proti městu, asi 16 km, a vnější proti pomocnému vojsku, asi 21 km, s příkopy, kůly a vlčími jámami. Poslední den útočili Galové z obou stran a Caesar sám vedl zálohy. Vercingetorix se vzdal a po šesti letech byl v Římě popraven. Počty u Caesara (80 tisíc ve městě, 250 tisíc na pomoc) historici považují za přehnané.',
     },
     konstantinopol: {
       name: 'Konstantinopol',
       place: 'Konstantinopol, noc na 29. května 1453',
       tag: 'history',
-      intro: 'Sultán Mehmed II. obléhá město už osm týdnů. Obránců je sotva osm tisíc na hradby dlouhé přes pět kilometrů. Děla rozbila vnější zeď a dnes v noci přijde poslední útok: nejdřív nepravidelní bojovníci, pak Anatolci, nakonec janičáři.',
+      intro: 'Sultán Mehmed II. obléhá město už osm týdnů. Obránců je sotva osm tisíc na hradby dlouhé přes pět kilometrů. Děla týdny buší do vnější zdi a dnes v noci přijde poslední útok: nejdřív nepravidelní bojovníci, pak Anatolci, nakonec janičáři.',
       goal: 'Udrž obě zdi do svítání a nepusť útočníky na náměstí k vlajce. Janovan Giustiniani (zlatá aura) drží blízké oddíly v boji.',
       units: {
         giustiniani: 'Giovanni Giustiniani',
@@ -316,7 +318,7 @@ export const BT = {
       events: [
         'Druhá vlna: sultán posílá anatolskou pěchotu.',
         'Třetí vlna: janičáři. Bubny jsou slyšet až v přístavu.',
-        'Podle sporné pověsti zůstala otevřená branka Kerkoporta ve vnitřní zdi. Útočníci mají cestu dovnitř!',
+        'Podle sporné pověsti zůstala otevřená branka Kerkoporta. Kdo se dostal mezi zdi, má cestu dál do města!',
       ],
       win: 'Svítá a hradby drží. Tady se dějiny změnily: ve skutečnosti město toho rána padlo.',
       lose: 'Osmané jsou ve městě. Tak to dopadlo i doopravdy.',
@@ -326,11 +328,11 @@ export const BT = {
       name: 'Vítkov',
       place: 'Praha, 14. července 1420',
       tag: 'history',
-      intro: 'Křižáci císaře Zikmunda obléhají Prahu. Hřeben Vítkova hlídá cestu, po které do města proudí zásoby, a Žižka tu dal narychlo postavit sruby s příkopy. Teď po hřebeni od východu útočí míšeňská a rakouská jízda. Ve srubu je podle kroniky šestadvacet mužů a tři ženy.',
+      intro: 'Křižáci krále Zikmunda obléhají Prahu. Hřeben Vítkova hlídá cestu, po které do města proudí zásoby, a Žižka tu dal narychlo postavit sruby s příkopy. Teď po hřebeni od východu útočí míšeňská a rakouská jízda. Ve srubu je podle tradice šestadvacet mužů a tři ženy.',
       goal: 'Udrž srub čtyři minuty. Na severu je sráz, útok jde jen po hřebeni od východu. Z Prahy přijdou přes vinice cepníci a střelci, vydrž do té doby.',
       units: {
         bulwark: 'Obránci srubu',
-        women: 'Tři ženy ze srubu',
+        women: 'Ženy ze srubu',
         zizka: 'Jan Žižka s druhy',
         priest: 'Kněz se svátostí',
         shooters: 'Pražští střelci',
@@ -348,9 +350,10 @@ export const BT = {
         'Od Horské brány jde přes vinice posila: kněz se svátostí, střelci a cepníci!',
         'Jindřich z Isenburgu vede poslední nápor.',
       ],
+      count: { women: (n: number) => plural(n, 'žena', 'ženy', 'žen') },
       win: 'Křižáci prchají po strmém svahu. Vrchu se od té doby říká Žižkov.',
       lose: 'Srub padl a cesta do Prahy je zavřená. Takhle to doopravdy nedopadlo.',
-      history: 'Dne 14. července 1420 zaútočila na Vítkov část Zikmundovy křížové výpravy: míšeňská a rakouská jízda pod Jindřichem z Isenburgu. Srub podle Vavřince z Březové hájilo 26 mužů a 3 ženy (jiné odhady mluví o desítkách až osmdesáti). Že u toho byl Žižka a málem padl, je kronikářská tradice a historici se neshodnou. Rozhodla posila z Prahy, která přišla přes vinice. Útočníci prchali po strmém svahu a mnozí se zřítili; odhady ztrát jdou od stovky do pěti set. Zikmund pak výpravu rozpustil, i když Vítkov nebyl jediný důvod. Počty a průběh ve hře jsou zjednodušené.',
+      history: 'Dne 14. července 1420 zaútočila na Vítkov část Zikmundovy křížové výpravy: míšeňská a rakouská jízda pod Jindřichem z Isenburgu. Srub podle tradice hájilo 26 mužů a 3 ženy (jiné odhady mluví o šedesáti až osmdesáti). Že u toho byl Žižka a málem padl, je kronikářská tradice a historici se neshodnou. Rozhodla posila z Prahy, která přišla přes vinice. Útočníci prchali po strmém svahu a mnozí se zřítili; odhady ztrát jdou od stovky do pěti set. Zikmund pak výpravu rozpustil, i když Vítkov nebyl jediný důvod. Počty a průběh ve hře jsou zjednodušené.',
     },
   } as Record<string, BattleText>,
 };

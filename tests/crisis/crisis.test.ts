@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRISES } from '../../src/config/crisis';
-import { combinedEffects, createCrisis, dispatchCrisis, housesSaved, stepWeek, type CrisisState } from '../../src/sim/crisis/crisis';
+import { combinedEffects, createCrisis, dispatchCrisis, garrisonShare, housesSaved, stepWeek, type CrisisState } from '../../src/sim/crisis/crisis';
 
 type Policy = (s: CrisisState) => void;
 /** Keeps exactly these decrees in force (repeals the rest first). */
@@ -143,9 +143,21 @@ describe('famine balance', () => {
 });
 
 describe('fire (turns are hours)', () => {
-  it('doing nothing loses nearly everything, as in 1541', () => {
+  it('doing nothing loses nearly everything, as in 1541, and ends in ashes, not in a revolt', () => {
     const s = play('fire', () => {});
     expect(housesSaved(s)).toBeLessThan(0.2);
+    expect(s.outcome).toEqual({ kind: 'won', stars: 0 });
+  });
+  it('a fire fought hard enough is put out before the twelfth hour', () => {
+    const s = createCrisis('fire');
+    s.burning = 3;
+    keep(['buckets', 'barrels', 'firebreak'])(s);
+    while (!s.outcome) {
+      s.pending = null;
+      stepWeek(s);
+    }
+    expect(s.outcome?.kind).toBe('won');
+    expect(s.week).toBeLessThan(12);
   });
   it('buckets, bells and water carts save most of the town', () => {
     const s = play('fire', keep(['buckets', 'bells', 'barrels']));
@@ -194,6 +206,16 @@ describe('siege from inside (Brno 1645)', () => {
     }
     expect(s.outcome?.kind).toBe('won');
     expect(s.enemy).toBeLessThan(22000);
+  });
+  it('men lost or gained through petitions are counted', () => {
+    const s = createCrisis('siege');
+    s.pending = 'bigsortie';
+    dispatchCrisis(s, { type: 'answer', choice: 'lead' });
+    expect(s.dead).toBe(45);
+    s.pending = 'relief';
+    dispatchCrisis(s, { type: 'answer', choice: 'meet' });
+    expect(s.joined).toBe(230);
+    expect(garrisonShare(s)).toBeCloseTo((1500 - 45 + 230) / (1500 + 230));
   });
   it('walls wear down under the guns and night repairs hold them up', () => {
     const a = createCrisis('siege');

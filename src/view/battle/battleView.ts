@@ -50,8 +50,8 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         <div class="sc-speed" data-k="speed"></div>
       </header>
       <div class="sc-field" data-k="field"><canvas data-k="cv"></canvas><div class="sc-toast" data-k="toast" hidden></div></div>
-      <button class="sc-zoom" data-zoom="1" data-k="zoom" hidden></button>
       <footer class="sc-units">
+        <button class="sc-zoom" data-zoom="1" data-k="zoom" hidden></button>
         <div class="sc-cardsb" data-k="cards"></div>
         <div class="sc-hint" data-k="hint"></div>
       </footer>
@@ -209,7 +209,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         const mor = Math.max(0, Math.round(Math.min(100, x.morale)));
         const status = x.routed ? U.routed : U.orders[x.kind === 'ram' && x.order.t === 'siege' ? 'ram' : x.order.t];
         return `<button class="sc-ucard ${x.id === selected || (selectAll && !x.routed) ? 'on' : ''} ${x.routed ? 'routed' : ''}" data-sel="${x.id}">
-          <b>${T.units[x.name] ?? x.name}</b><small>${BT.kind[x.kind]} · ${U.men(m)} · ${status}</small>
+          <b>${T.units[x.name] ?? x.name}</b><small>${BT.kind[x.kind]} · ${(T.count?.[x.name] ?? U.men)(m)} · ${status}</small>
           <span class="sc-hp"><i style="width:${pct}%"></i></span><span class="sc-mor"><i style="width:${mor}%"></i></span></button>`;
       })
       .join('');

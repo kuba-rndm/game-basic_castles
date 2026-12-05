@@ -117,7 +117,8 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-field canvas { display: block; touch-action: manipulation; cursor: crosshair; }
 .sc-toast { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: min(520px, calc(100% - 24px)); background: #5a1f18; border: 1px solid var(--neg); padding: 8px 14px; border-radius: 8px; text-align: center; pointer-events: none; }
 .sc-battle { position: relative; }
-.sc-zoom { position: absolute; right: 10px; bottom: 132px; z-index: 3; padding: 6px 12px; background: var(--bg); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.sc-units { position: relative; }
+.sc-zoom { position: absolute; right: 10px; bottom: calc(100% + 10px); z-index: 3; padding: 6px 12px; background: var(--bg); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
 .sc-units { background: var(--bg); border-top: 1px solid var(--line); padding: 8px 10px 8px; }
 .sc-cardsb { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
 .sc-ucard { flex: none; width: 168px; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 6px 8px; }

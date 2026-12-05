@@ -5,7 +5,7 @@ import { CRISIS } from '../../config/balance';
 import { crisisById } from '../../config/crisis';
 import { SC } from '../../config/scenarios.cs';
 import { BT } from '../../config/battles.cs';
-import { canEnact, choiceAllowed, createCrisis, dispatchCrisis, housesSaved, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
+import { canEnact, choiceAllowed, combinedEffects, createCrisis, dispatchCrisis, garrisonShare, housesSaved, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
 import { drawPanorama } from '../procgen/panorama';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('cs-CZ');
@@ -86,7 +86,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     if (sc.siege) {
       const ord = Math.round(s.order);
       const nextAssault = sc.siege.assaults.find((w) => w >= s.week);
-      const foodWeeks = s.food / Math.max(0.01, sc.siege.mouths);
+      const foodWeeks = s.food / Math.max(0.01, sc.siege.mouths * combinedEffects(s).eat);
       return [
         statTile(C.stats.defenders, fmt(s.pop), prev?.died ? `<i class="neg">−${fmt(prev.died)}</i>` : C.outOf(sc.start.pop)),
         statTile(C.stats.walls, `${Math.round(s.walls)} %`, C.wallState(s.walls), s.walls < 50 ? 'warn' : ''),
@@ -140,7 +140,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const R = C.report;
     const lines: string[] = [];
     if (sc.siege) {
-      if (prev.assault !== undefined) lines.push(prev.assault > 0.85 ? R.siegeClose : R.siegeRepelled);
+      if (prev.assault !== undefined) lines.push(prev.assault > 1 ? R.siegeBroken : prev.assault > 0.85 ? R.siegeClose : R.siegeRepelled);
       const shot = Math.round((s.history.length > 1 ? s.history[s.history.length - 2].walls! : sc.siege.walls) - prev.walls!);
       if (shot > 0) lines.push(R.siegeShot(shot));
       else if (shot < 0) lines.push(R.siegeFixed(-shot));
@@ -149,8 +149,8 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       if (prev.cold > 0.05) lines.push(R.siegeNoPowder);
       if (prev.hunger > 0.02) lines.push(R.siegeHunger);
       if (s.walls < 35) lines.push(R.siegeWallsLow);
-      if (prev.unpaid) lines.push(R.unpaid);
-      const m = s.order >= 50 ? R.calm : s.order >= 25 ? R.uneasy : R.angry;
+      if (prev.unpaid) lines.push(R.siegeUnpaid);
+      const m = s.order >= 50 ? R.siegeMood.calm : s.order >= 25 ? R.siegeMood.uneasy : R.siegeMood.angry;
       lines.push(m[s.week % m.length]);
       return `<div class="sc-lhead">${C.reportSiege} · ${C.week(s.week, sc.weeks)}</div><p>${C.letterOpenSiege}</p>${lines.map((l) => `<p>${l}</p>`).join('')}<p class="sc-sign">${R.sign(esc(T.mayor))}</p>`;
     }
@@ -160,7 +160,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       lines.push(R.fireBurning(Math.round(s.burning)));
       if (prev.died) lines.push(R.fireDied(prev.died));
       lines.push(R.fireWind(C.wind(sc.fire.wind[Math.min(s.week, sc.fire.wind.length - 1)])));
-      if (prev.unpaid) lines.push(R.unpaid);
+      if (prev.unpaid) lines.push(R.fireUnpaid);
       const m = s.order >= 50 ? R.fireMood.calm : s.order >= 25 ? R.fireMood.uneasy : R.fireMood.angry;
       lines.push(m[s.week % m.length]);
       return `<div class="sc-lhead">${C.reportHour} · ${C.hour(s.week, sc.weeks)}</div>${lines.map((l) => `<p>${l}</p>`).join('')}<p class="sc-sign">${R.sign(esc(T.mayor))}</p>`;
@@ -234,10 +234,10 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
         <h3>${O.really}</h3><p class="sc-hist">${T.history}</p>
         <div class="sc-mbtns"><button data-again="1">${O.again}</button><a class="sc-btn" href="?">${SC.menu.menu}</a></div></div>`;
     }
-    const body = o.kind === 'fallen' ? O.fallenBody : o.kind === 'won' ? (sc.siege ? O.siegeBody(BT.ui.men(s.pop), pct) : O.wonBody(pct) + mood) : o.kind === 'revolt' ? O.revoltBody : O.emptyBody;
-    const stars = o.kind === 'won' ? `<div class="sc-stars">${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}</div><p class="sc-stitle">${O.stars[o.stars]}</p>` : '';
+    const body = o.kind === 'fallen' ? O.fallenBody : o.kind === 'won' ? (sc.siege ? O.siegeBody(BT.ui.men(s.pop), Math.round(garrisonShare(s) * 100)) : O.wonBody(pct) + mood) : o.kind === 'revolt' ? (sc.siege ? O.siegeRevolt : O.revoltBody) : O.emptyBody;
+    const stars = o.kind === 'won' ? `<div class="sc-stars">${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}</div><p class="sc-stitle">${(sc.siege ? O.siegeStars : O.stars)[o.stars]}</p>` : '';
     return `<div class="sc-mcard"><h2>${head}</h2>${stars}<p>${body}</p>
-      <p class="sc-msum">${C.stats.dead}: ${fmt(s.dead)} · ${C.stats.fled}: ${fmt(s.fled)} · ${C.week(s.week, sc.weeks)}</p>
+      <p class="sc-msum">${C.stats.dead}: ${fmt(s.dead)}${sc.siege || sc.fire ? '' : ` · ${C.stats.fled}: ${fmt(s.fled)}`} · ${(sc.fire ? C.hour : C.week)(s.week, sc.weeks)}</p>
       <h3>${O.really}</h3><p class="sc-hist">${T.history}</p>
       <div class="sc-mbtns"><button data-again="1">${O.again}</button><a class="sc-btn" href="?">${SC.menu.menu}</a></div></div>`;
   }

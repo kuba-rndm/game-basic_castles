@@ -63,6 +63,8 @@ export interface CrisisState {
   /** Siege: wall strength 0..100 and enemy soldiers left. */
   walls: number;
   enemy: number;
+  /** Siege: reinforcements that joined the garrison (stars count losses against start + joined). */
+  joined: number;
   decrees: string[];
   /** Temporary effects from petitions. */
   mods: { effects: Effects; weeks: number }[];
@@ -103,6 +105,7 @@ export function createCrisis(id: string, seed = 1): CrisisState {
     burned: 0,
     walls: sc.siege?.walls ?? 0,
     enemy: sc.siege?.enemy ?? 0,
+    joined: 0,
     dead: 0,
     fled: 0,
     decrees: [],
@@ -180,7 +183,11 @@ function applyChoice(s: CrisisState, c: PetitionChoice): void {
   if (c.seedGrain) s.seedGrain = Math.max(0, s.seedGrain + c.seedGrain);
   if (c.walls) s.walls = clamp(s.walls + c.walls, 0, 100);
   if (c.enemy) s.enemy = Math.max(0, s.enemy + c.enemy);
-  if (c.men) s.pop = Math.max(0, s.pop + c.men);
+  if (c.men) {
+    if (c.men < 0) s.dead += Math.min(s.pop, -c.men);
+    else s.joined += c.men;
+    s.pop = Math.max(0, s.pop + c.men);
+  }
   if (c.sick) s.sick += c.sick;
   if (c.leave) {
     const n = Math.round(s.pop * c.leave);
@@ -356,7 +363,8 @@ function stepSiegeWeek(s: CrisisState, sc: CrisisScenario): void {
   s.fuel = Math.max(0, s.fuel - powderNeed);
   // Guns and mines against the walls, masons against the guns.
   const strength = s.enemy / siege.enemy;
-  const shot = siege.bombard * strength * e.bombard * noise();
+  // Without powder the town's guns are silent and the besiegers work undisturbed.
+  const shot = siege.bombard * strength * e.bombard * noise() * (1 + 0.35 * (1 - powder));
   s.walls = clamp(s.walls - shot + e.repair * (unpaid ? 0.5 : 1), 0, 100);
   let died = Math.round(shot * G.lossPerWallPoint * noise());
   // Sorties hurt the besiegers and cost blood; camp fever and desertion do the rest.
@@ -389,11 +397,16 @@ function stepSiegeWeek(s: CrisisState, sc: CrisisScenario): void {
   });
   s.week++;
   const stars = sc.stars ?? CRISIS.stars;
-  const share = s.pop / sc.start.pop;
+  const share = garrisonShare(s);
   if (assault !== undefined && assault > 1) s.outcome = { kind: 'fallen' };
   else if (s.order <= 0) s.outcome = { kind: 'revolt' };
   else if (s.week >= sc.weeks) s.outcome = { kind: 'won', stars: stars.filter((t) => share >= t).length };
   else openPetition(s);
+}
+
+/** Siege: share of the garrison still standing, counted against everyone who ever served (start + reinforcements). */
+export function garrisonShare(s: CrisisState): number {
+  return s.pop / Math.max(1, scenarioOf(s).start.pop + s.joined);
 }
 
 /** Share of the houses still standing (fire scenarios). */
@@ -424,14 +437,15 @@ function stepFireHour(s: CrisisState, sc: CrisisScenario): void {
   const lit = Math.min(standing - pulled, (s.burning - doused) * F.spread * wind * e.spread * noise() * (standing / fire.houses + 0.25));
   const burnedOut = (s.burning - doused) * F.burnout;
   s.burning = Math.max(0, s.burning - doused - burnedOut + lit);
-  if (s.burning < 0.5) s.burning = 0;
+  if (s.burning < 2) s.burning = 0; // the last embers are stamped out
   s.burned += burnedOut + pulled;
   const died = Math.min(s.pop, Math.round(lit * F.deathsPerHouse * e.lethality * noise()));
   s.pop -= died;
   s.dead += died;
   let order = s.order + e.order - ((burnedOut + pulled) / fire.houses) * 100 * F.orderPerPercent - died * F.orderPerDeath;
   if (unpaid) order -= CRISIS.unpaidOrder;
-  s.order = clamp(order, 0, 100);
+  // A fire does not end in a revolt: however angry the town is, the night is judged by what still stands.
+  s.order = clamp(order, 1, 100);
   s.mods = s.mods.map((m) => ({ ...m, weeks: m.weeks - 1 })).filter((m) => m.weeks > 0);
   s.history.push({
     week: s.week, pop: s.pop, sick: 0, died, starved: 0, froze: 0, fled: 0, food: 0, fuel: 0, gold: s.gold, order: s.order,
@@ -439,8 +453,7 @@ function stepFireHour(s: CrisisState, sc: CrisisScenario): void {
   });
   s.week++;
   const stars = sc.stars ?? CRISIS.stars;
-  if (s.order <= 0) s.outcome = { kind: 'revolt' };
-  else if (s.week >= sc.weeks || s.burning === 0) {
+  if (s.week >= sc.weeks || s.burning === 0) {
     s.burned += s.burning; // what still burns at dawn is lost
     s.burning = 0;
     const saved = housesSaved(s);
