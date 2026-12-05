@@ -460,10 +460,10 @@ function actSquad(s: BattleState, q: Squad): void {
 
   // Melee troops (also attackers coming off ladders).
   if (o.t === 'move') {
-    // The player's men on the march defend themselves: whoever blocks the way within reach is fought first.
-    // (Only the commanded side for now: the AI gives attack orders anyway, and making its marching squads fight too
-    // tipped three defence battles; rebalance before making this symmetric.)
-    if (q.side === scenarioOf(s).player)
+    // An attacking player's men on the march defend themselves: whoever blocks the way within reach is fought first.
+    // (Only in battles where the player attacks, for now: with this rule on for defenders or for the AI, three
+    // defence battles tipped over. Rebalance them before making it general.)
+    if (q.side === 'atk' && scenarioOf(s).player === 'atk')
       for (const t of Object.values(s.squads))
       if (t.side !== q.side && !t.routed && dist(q, t) <= BATTLE.meleeRange && canMelee(s, q, t)) return void meleeHit(s, q, t);
     if (moveTo(s, q, tileIndexAt(s, o.x, o.y))) {
@@ -769,7 +769,8 @@ function checkOutcome(s: BattleState, sc: BattleScenario): void {
   if (!atk.length && !coming('atk')) s.outcome = { winner: 'def', reason: 'routed' };
   else if (!def.length && !coming('def')) s.outcome = { winner: 'atk', reason: 'routed' };
   if (s.outcome) return;
-  const holding = atk.some((q) => dist(q, s.flag) <= 1.6 && q.kind !== 'ram');
+  // Standing near the flag is enough (squads drift while they fight); defenders block from the same distance.
+  const holding = atk.some((q) => dist(q, s.flag) <= 2.0 && q.kind !== 'ram');
   const blocked = def.some((q) => dist(q, s.flag) <= BATTLE.captureRadius);
   s.capture = holding && !blocked ? s.capture + 1 : Math.max(0, s.capture - 2);
   if (s.capture >= BATTLE.captureTicks) s.outcome = { winner: 'atk', reason: 'flag' };
