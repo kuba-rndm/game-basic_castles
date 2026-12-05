@@ -131,6 +131,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     if (c.sick) out.push(`${E.sick} +${c.sick}`);
     if (c.seedGrain) out.push(`${E.seed} ${sign(c.seedGrain)}`);
     if (c.leave) out.push(E.leave);
+    if (c.needs && !s.decrees.includes(c.needs)) out.push(E.needs(T.decrees[c.needs]?.name ?? c.needs));
     if (c.mod) out.push(E.later(c.mod.weeks >= 90 ? 0 : c.mod.weeks, !!sc.fire));
     return out.length ? ` <small class="sc-eff">${out.join(' · ')}</small>` : '';
   }

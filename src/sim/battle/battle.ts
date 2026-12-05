@@ -460,6 +460,12 @@ function actSquad(s: BattleState, q: Squad): void {
 
   // Melee troops (also attackers coming off ladders).
   if (o.t === 'move') {
+    // The player's men on the march defend themselves: whoever blocks the way within reach is fought first.
+    // (Only the commanded side for now: the AI gives attack orders anyway, and making its marching squads fight too
+    // tipped three defence battles; rebalance before making this symmetric.)
+    if (q.side === scenarioOf(s).player)
+      for (const t of Object.values(s.squads))
+      if (t.side !== q.side && !t.routed && dist(q, t) <= BATTLE.meleeRange && canMelee(s, q, t)) return void meleeHit(s, q, t);
     if (moveTo(s, q, tileIndexAt(s, o.x, o.y))) {
       dropStones(s, q);
       return;

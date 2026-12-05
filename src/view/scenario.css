@@ -138,6 +138,8 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-field.pan { place-items: start; }
 .sc-field.pan canvas { margin: 0; justify-self: start; align-self: start; }
 .sc-field canvas { display: block; touch-action: manipulation; cursor: crosshair; }
+.sc-toast { font-size: 17px; font-weight: 700; }
+.sc-decrees .sc-next.dim { opacity: 1; filter: saturate(0.35) brightness(0.8); }
 .sc-toast { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: min(520px, calc(100% - 24px)); background: #5a1f18; border: 1px solid var(--neg); padding: 8px 14px; border-radius: 8px; text-align: center; pointer-events: none; }
 .sc-battle { position: relative; }
 .sc-units { position: relative; }

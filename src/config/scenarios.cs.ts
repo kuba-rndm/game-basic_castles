@@ -84,6 +84,7 @@ export const SC = {
     moved: { petition: 'prosba', decrees: 'vyhlášky', deaths: 'mrtví', hunger: 'hlad', cold: 'zima', houses: 'shořelé domy', walls: 'hradby v troskách', unpaid: 'nezaplacené mzdy', calm: 'návrat k běžnému stavu', repelled: 'odražený útok' },
     effect: {
       order: 'klid', food: 'obilí', fuel: 'dříví', powder: 'prach', men: 'obránci', walls: 'hradby', enemy: 'nepřátel', sick: 'nemocných', seed: 'osivo', leave: 'část lidí odejde',
+      needs: (d: string) => `jen s vyhláškou „${d}“`,
       later: (n: number, hours: boolean) => (n === 0 ? 'trvalé následky' : `následky na ${n} ${hours ? 'hod.' : 'týd.'}`),
     },
     foodGrowing: 'zásoby rostou',
