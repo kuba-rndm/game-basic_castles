@@ -19,6 +19,8 @@ if (play === 'campaign') {
   void import('./crisis/crisisView').then((m) => m.mountCrisis(hud, play.slice(7), seed));
 } else if (play.startsWith('battle:') && known('battle')) {
   void import('./battle/battleView').then((m) => m.mountBattle(hud, play.slice(7), seed));
+} else if (play === 'units') {
+  void import('./battle/unitSheet').then((m) => m.mountUnitSheet(hud));
 } else {
   void import('./menu').then((m) => m.mountMenu(hud));
 }

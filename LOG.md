@@ -13,6 +13,15 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-05, bitvy: podrobnější grafika (Kuba: „ty bitvy chci podrobnější, detailnější design těch jednotek atd“)
+- **Rozhodnuto (Claude):** směr G5 zůstává (je vybraný), mění se rozlišení a míra detailu, nové směry nenavrhuju. Bitvy jedou v rozlišení kampaně (32 px na dlaždici místo 16) a berou z kampaně terén a stromy podle ročního období.
+- **Uděláno:** jednotky 18 × 26 px místo 5 × 8: výstroj podle strany a doby (`look`: Římané, Galové, Achájci, Trójané, středověk, Sasové, husité, Byzantinci, Osmané, třicetiletá válka), štíty, přilby, zbraně, krok a útok, natočení k nepříteli, jízda s čabrakami, korouhev u každého oddílu (velitelská se zlatým lemem), padlí zůstávají ležet. Stroje: beranidlo s kývajícím trámem, trebuchet s ramenem, dělo se zákluzem. Mapa: hradby s ochozem, cimbuřím a přední stěnou, kulaté věže, brány s kováním, palisády, šindelové střechy s komíny, vržené stíny, břehy, sráz, každá bitva má roční období (Gaillard v zimě). Efekty: salvy šípů, dým z mušket, dopady koulí.
+- **Kamera:** bitva se už nemusí vejít celá: přiblížení 1× a 2× v celých pixelech, posun tažením, šipkami nebo WASD, kolečko mění přiblížení, tlačítko Celá mapa. Výchozí je nejbližší přiblížení, při kterém je vidět slušný kus pole.
+- **Přehled jednotek:** `?play=units` (odkaz v menu pod bitvami): všechny výstroje a druhy zvětšené 4×, aby šly komentovat bez hraní.
+- **Ověřeno:** testy 124/124 (simulace se neměnila), prohlížeč desktop (Brno, Alesie v 1× a 2×), mobil 375 px (Konstantinopol), přehled jednotek. V náhledu 39 snímků za sekundu.
+- **Neověřeno:** jak detail působí na velkém monitoru a na skutečném telefonu; výkon na slabším stroji.
+- **Další krok:** Kubovy komentáře k jednotkám (nejlíp nad přehledem jednotek): co zvětšit, zjednodušit, která doba se nepovedla.
+
 ### 2026-12-05, scénáře kolo 5 (Kuba: „jeď dál“)
 - **Uděláno:** krize Obležené Brno (obléhání 1645 zevnitř po týdnech: hradby, prach, obilí, výpady, posily, dva velké útoky, nový konec „město padlo“). Bitva Vítkov 1420 (srub s 26 muži a 3 ženami, sráz jako neprůchodná dlaždice, posila přes vinice). Na mobilu přepínač Celá mapa / Přiblížit. Sruby a valy se kreslí dřevěné (Vítkov, Alesie).
 - **Rozhodnuto (Claude):** zvuky nedělám, v „Nedělat“ pořád jsou a je to Kubovo rozhodnutí. První velký útok v 11. týdnu obležení je domyšlený (skutečný generální útok byl jeden, 15. 8.) a karta to říká. Žižka na Vítkově jen jako tradice.

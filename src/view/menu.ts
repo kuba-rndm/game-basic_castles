@@ -46,6 +46,7 @@ export function mountMenu(root: HTMLElement): void {
       </section>
       ${modeHtml('crisis', M.crisis, crises)}
       ${modeHtml('battle', M.battle, battles)}
+      <p class="sc-sheetlink"><a class="sc-btn" href="?play=units">${BT.sheet.link}</a></p>
     </div>`;
   // Thumbnails are canvases: insert after the markup exists.
   for (const e of [...crises, ...battles]) {

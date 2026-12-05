@@ -8,7 +8,7 @@ import { SC } from '../../config/scenarios.cs';
 import {
   createBattle, dispatchBattle, insideMask, isBreakable, men, tickBattle, Tile, tileIndexAt, type BattleState, type Order, type Squad,
 } from '../../sim/battle/battle';
-import { drawFire, drawFlag, drawFx, drawSquad, renderMap, TS } from './battleArt';
+import { drawFire, drawFlag, drawFx, drawSquad, fallenSprite, renderMap, TS } from './battleArt';
 
 const TICK_MS = 1000 / TICKS_PER_SECOND;
 
@@ -64,27 +64,53 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   cv.height = s.h * TS;
   const field = q('field');
 
-  // Fit the whole map; on a narrow portrait screen fill the height instead and let the map pan sideways.
-  let fitted = false;
-  /** Narrow screens: true = close-up that pans sideways, false = the whole map at once. */
-  let closeUp = true;
+  // Zoom: 0 shows the whole map; 1 and 2 are whole-pixel close-ups that pan (drag, wheel, arrow keys).
+  // The default is the closest zoom that still shows a good part of the field.
+  let zoom = -1;
+  let lastZoom = -1;
   const fit = () => {
     const r = field.getBoundingClientRect();
-    let k = Math.min(r.width / cv.width, r.height / cv.height);
-    const canZoom = r.width / cv.width < 1.6 && r.height / cv.height > (r.width / cv.width) * 1.4;
-    const narrow = canZoom && closeUp;
-    if (narrow) k = Math.min(r.height / cv.height, 2.4);
-    const zb = q('zoom');
-    zb.hidden = !canZoom;
-    zb.textContent = closeUp ? U.wholeMap : U.closeUp;
-    const scale = k >= 2 && !narrow ? Math.floor(k) : k;
+    if (!r.width || !r.height) return;
+    const whole = Math.min(r.width / cv.width, r.height / cv.height);
+    if (zoom < 0) zoom = whole >= 1.9 ? 0 : r.width >= cv.width * 2 * 0.55 && r.height >= cv.height * 2 * 0.5 ? 2 : whole >= 0.95 ? 0 : 1;
+    const scale = zoom === 0 ? (whole >= 2 ? Math.floor(whole) : whole) : zoom;
+    const cx = (field.scrollLeft + r.width / 2) / Math.max(1, cv.clientWidth);
+    const cy = (field.scrollTop + r.height / 2) / Math.max(1, cv.clientHeight);
     cv.style.width = `${Math.floor(cv.width * scale)}px`;
     cv.style.height = `${Math.floor(cv.height * scale)}px`;
-    field.classList.toggle('pan', narrow);
-    if (narrow && !fitted) field.scrollLeft = (cv.width * scale - r.width) / 2;
-    if (!narrow) field.scrollLeft = 0;
-    fitted = true;
+    const pans = cv.width * scale > r.width + 1 || cv.height * scale > r.height + 1;
+    field.classList.toggle('pan', pans);
+    if (pans && zoom !== lastZoom) {
+      // Keep the same spot in the middle; the first time, start on the player's army.
+      const mineNow = Object.values(s.squads).filter((x) => x.side === sc.player);
+      const fx = lastZoom < 0 && mineNow.length ? mineNow.reduce((a, x) => a + x.x, 0) / mineNow.length / s.w : cx;
+      const fy = lastZoom < 0 && mineNow.length ? mineNow.reduce((a, x) => a + x.y, 0) / mineNow.length / s.h : cy;
+      field.scrollLeft = fx * cv.width * scale - r.width / 2;
+      field.scrollTop = fy * cv.height * scale - r.height / 2;
+    }
+    lastZoom = zoom;
+    const zb = q('zoom');
+    zb.hidden = whole >= 1.9;
+    zb.textContent = zoom === 0 ? U.closeUp : zoom === 1 && cv.width * 2 > r.width ? U.closer : U.wholeMap;
   };
+  const cycleZoom = (dir: number) => {
+    const r = field.getBoundingClientRect();
+    const whole = Math.min(r.width / cv.width, r.height / cv.height);
+    const steps = [0, ...(whole < 0.95 ? [1] : []), ...(whole < 1.9 ? [2] : [])];
+    const i = steps.indexOf(zoom);
+    zoom = dir === 0 ? steps[(i + 1) % steps.length] : steps[Math.max(0, Math.min(steps.length - 1, i + dir))];
+    fit();
+  };
+  field.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && Math.abs(e.deltaY) < 30) return; // small trackpad scrolls just pan
+    e.preventDefault();
+    cycleZoom(e.deltaY < 0 ? 1 : -1);
+  }, { passive: false });
+  // Drag with the mouse to pan (touch pans natively).
+  let drag: { x: number; y: number; sl: number; st: number } | null = null;
+  field.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') drag = { x: e.clientX, y: e.clientY, sl: field.scrollLeft, st: field.scrollTop }; });
+  window.addEventListener('pointermove', (e) => { if (drag && e.buttons) { field.scrollLeft = drag.sl - (e.clientX - drag.x); field.scrollTop = drag.st - (e.clientY - drag.y); } });
+  window.addEventListener('pointerup', () => { drag = null; });
   new ResizeObserver(fit).observe(field);
 
   const mine = () => Object.values(s.squads).filter((x) => x.side === sc.player);
@@ -93,11 +119,11 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   // ---------- input ----------
   // A tap gives orders; a drag pans the map on narrow screens, so act on release and only if the finger stayed put.
   let down: { x: number; y: number; scroll: number } | null = null;
-  cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, scroll: field.scrollLeft }; });
+  cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, scroll: field.scrollLeft + field.scrollTop }; });
   cv.addEventListener('pointerup', (e) => {
     const d0 = down;
     down = null;
-    if (!d0 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 8 || Math.abs(field.scrollLeft - d0.scroll) > 4) return;
+    if (!d0 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 8 || Math.abs(field.scrollLeft + field.scrollTop - d0.scroll) > 4) return;
     if (s.outcome) return;
     const r = cv.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * s.w;
@@ -105,7 +131,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     let hit: Squad | undefined;
     let bd = 0.9;
     for (const t of Object.values(s.squads)) {
-      const d = Math.hypot(t.x - x, t.y - y + 0.2);
+      const d = Math.hypot(t.x - x, t.y - y - 0.15);
       if (d < bd) { bd = d; hit = t; }
     }
     if (hit && hit.side === sc.player) {
@@ -145,7 +171,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     else if (b.dataset.hold) for (const m of selectAll ? mine() : selected !== null && s.squads[selected] ? [s.squads[selected]] : []) dispatchBattle(s, { type: 'order', id: m.id, order: { t: 'hold' } });
     else if (b.dataset.start) { started = true; q('modal').hidden = true; speed = turnMode ? 0 : 1; }
     else if (b.dataset.again) restart();
-    else if (b.dataset.zoom) { closeUp = !closeUp; fitted = false; fit(); }
+    else if (b.dataset.zoom) cycleZoom(0);
     renderUi();
   });
   // Cards are re-rendered while hp changes, so select on press, not on click (a click can straddle a re-render).
@@ -157,6 +183,8 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     renderUi();
   });
   window.addEventListener('keydown', (e) => {
+    const pan: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
+    if (pan[e.code]) { field.scrollLeft += pan[e.code][0] * 96; field.scrollTop += pan[e.code][1] * 96; e.preventDefault(); return; }
     if (e.code === 'Space' && started && !s.outcome) {
       e.preventDefault();
       if (!turnMode) speed = speed ? 0 : 1;
@@ -178,6 +206,9 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     inspect = null;
     marker = null;
     prev = new Map();
+    corpses = [];
+    lastMen.clear();
+    facing.clear();
     started = true;
     q('modal').hidden = true;
     speed = turnMode ? 0 : 1;
@@ -260,6 +291,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       while (acc >= TICK_MS && n < 8) {
         prev = new Map(Object.values(s.squads).map((x) => [x.id, { x: x.x, y: x.y }]));
         tickBattle(s);
+        trackFallen();
         acc -= TICK_MS;
         n++;
         if (turnMode && --turnLeft <= 0) { turnLeft = 0; speed = 0; acc = 0; break; }
@@ -291,15 +323,38 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     requestAnimationFrame(frame);
   }
 
+  /** Which way each squad last faced (kept while it stands still) and men lying where they fell. */
+  const facing = new Map<number, boolean>();
+  const lastMen = new Map<number, number>();
+  let corpses: { x: number; y: number; friend: boolean; v: number }[] = [];
+  function trackFallen(): void {
+    for (const x of Object.values(s.squads)) {
+      const m = men(x);
+      const before = lastMen.get(x.id);
+      if (before !== undefined && m < before && x.kind !== 'ram' && x.kind !== 'catapult' && x.kind !== 'cannon') {
+        const n = Math.min(3, Math.ceil((before - m) / 3));
+        for (let i = 0; i < n; i++) corpses.push({ x: x.x * TS + (((x.id * 37 + s.tick * 13 + i * 29) % 41) - 20), y: x.y * TS + (((x.id * 17 + s.tick * 7 + i * 11) % 21) - 6), friend: x.side === sc.player, v: s.tick + i });
+      }
+      lastMen.set(x.id, m);
+    }
+    if (corpses.length > 140) corpses = corpses.slice(-140);
+  }
+
   function draw(now: number): void {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(map, 0, 0);
+    for (const c of corpses) ctx.drawImage(fallenSprite(c.friend, c.v), Math.round(c.x) - 6, Math.round(c.y));
     for (const l of s.ladders) {
+      // Two ladders leaning on the wall piece.
       const lx = (l % s.w) * TS;
       const ly = Math.floor(l / s.w) * TS;
-      ctx.fillStyle = '#a7674b';
-      for (let k = 0; k < 2; k++) ctx.fillRect(lx + 5 + k * 5, ly - 4, 1, TS + 6);
-      for (let k = 0; k < 6; k++) ctx.fillRect(lx + 5, ly - 3 + k * 3, 6, 1);
+      for (const off of [8, 20]) {
+        ctx.fillStyle = '#77484c';
+        ctx.fillRect(lx + off, ly - 6, 1, TS + 10);
+        ctx.fillRect(lx + off + 4, ly - 6, 1, TS + 10);
+        ctx.fillStyle = '#d08f50';
+        for (let k = 0; k < 10; k++) ctx.fillRect(lx + off + 1, ly - 4 + k * 4, 3, 1);
+      }
     }
     for (const f of s.fires) drawFire(ctx, f.x + 0.5, f.y + 0.5, s.tick);
     drawFlag(ctx, s.flag.x, s.flag.y, s.tick, s.capture / BATTLE.captureTicks, sc.player === 'atk');
@@ -309,38 +364,49 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       const px = (p.x + (x.x - p.x) * alpha) * TS;
       const py = (p.y + (x.y - p.y) * alpha) * TS;
       const moving = Math.abs(p.x - x.x) + Math.abs(p.y - x.y) > 0.001;
-      if (x.id === selected || (selectAll && x.side === sc.player && !x.routed)) {
+      const acting = x.calm < 6 && !x.routed;
+      // Face the way we walk; when fighting, face the nearest enemy.
+      let left = facing.get(x.id) ?? x.side !== sc.player;
+      if (moving && Math.abs(x.x - p.x) > 0.004) left = x.x < p.x;
+      else if (acting || !facing.has(x.id)) {
+        let best = Infinity;
+        for (const e of list) if (e.side !== x.side) { const d = Math.hypot(e.x - x.x, e.y - x.y); if (d < best) { best = d; if (Math.abs(e.x - x.x) > 0.3) left = e.x < x.x; } }
+      }
+      facing.set(x.id, left);
+      const chosen = x.id === selected || (selectAll && x.side === sc.player && !x.routed);
+      if (chosen) {
         ctx.strokeStyle = '#ffd36b';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(Math.round(px) + 0.5, Math.round(py) + 2.5, 11, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(Math.round(px), Math.round(py) + 5, 26, 13, 0, 0, Math.PI * 2);
         ctx.stroke();
         const o = x.order;
         const goal = o.t === 'move' ? o : o.t === 'attack' && s.squads[o.id] ? s.squads[o.id] : o.t === 'siege' || o.t === 'ladder' || o.t === 'open' ? { x: (o.tile % s.w) + 0.5, y: Math.floor(o.tile / s.w) + 0.5 } : null;
         if (goal) {
           ctx.fillStyle = o.t === 'attack' ? '#ec6a45' : '#ffd36b';
-          const steps = Math.floor(Math.hypot(goal.x - x.x, goal.y - x.y) * 2);
-          for (let i = 1; i < steps; i++) ctx.fillRect(Math.round(px + ((goal.x * TS - px) * i) / steps), Math.round(py + ((goal.y * TS - py) * i) / steps), 1, 1);
+          const steps = Math.floor(Math.hypot(goal.x - x.x, goal.y - x.y) * 3);
+          for (let i = 1; i < steps; i++) ctx.fillRect(Math.round(px + ((goal.x * TS - px) * i) / steps), Math.round(py + ((goal.y * TS - py) * i) / steps), 2, 2);
         }
       }
       if (x.aura) {
-        ctx.strokeStyle = `rgba(255, 211, 107, ${(0.25 + 0.15 * Math.sin(s.tick / 5)).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(255, 211, 107, ${(0.3 + 0.18 * Math.sin(s.tick / 5)).toFixed(2)})`;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(Math.round(px) + 0.5, Math.round(py) + 2.5, 4 * TS - 8, 2 * TS, 0, 0, Math.PI * 2);
+        ctx.ellipse(Math.round(px), Math.round(py) + 5, 4 * TS - 10, 2 * TS, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
-      drawSquad(ctx, x, px, py, x.side === sc.player, moving, s.tick);
+      drawSquad(ctx, x, px, py, { friend: x.side === sc.player, look: sc.look?.[x.side] ?? 'medieval', moving, acting, left, tick: s.tick });
       // Strength bar above the squad.
-      const w = 14;
+      const w = 30;
       const bx = Math.round(px - w / 2);
-      const by = Math.round(py - 13);
-      ctx.fillStyle = 'rgba(20,16,30,0.7)';
-      ctx.fillRect(bx - 1, by - 1, w + 2, 3);
+      const by = Math.round(py - (x.kind === 'knights' ? 40 : x.kind === 'catapult' ? 34 : 32));
+      ctx.fillStyle = 'rgba(20,16,30,0.75)';
+      ctx.fillRect(bx - 1, by - 1, w + 2, 5);
       ctx.fillStyle = x.routed ? '#aaa6bc' : x.side === sc.player ? '#88a6d6' : '#ec6a45';
-      ctx.fillRect(bx, by, Math.max(1, Math.round((w * x.hp) / x.maxHp)), 1);
+      ctx.fillRect(bx, by, Math.max(1, Math.round((w * x.hp) / x.maxHp)), 3);
       if ((x.order.t === 'ladder' || x.order.t === 'open') && x.busy > 0) {
         ctx.fillStyle = '#ffd36b';
-        ctx.fillRect(bx, by + 2, Math.round((w * x.busy) / (x.order.t === 'open' ? BATTLE.openTicks : BATTLE.ladderTicks)), 1);
+        ctx.fillRect(bx, by + 5, Math.round((w * x.busy) / (x.order.t === 'open' ? BATTLE.openTicks : BATTLE.ladderTicks)), 2);
       }
     }
     for (const f of s.fx) drawFx(ctx, f, s.tick, alpha);
@@ -350,16 +416,17 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       ctx.fillStyle = `rgba(16, 20, 58, ${night.toFixed(3)})`;
       ctx.fillRect(0, 0, cv.width, cv.height);
       if (night > 0.1) for (const x of Object.values(s.squads)) {
-        ctx.fillStyle = 'rgba(255, 190, 90, 0.18)';
+        ctx.fillStyle = 'rgba(255, 190, 90, 0.16)';
         ctx.beginPath();
-        ctx.arc(x.x * TS, x.y * TS - 2, 9, 0, Math.PI * 2);
+        ctx.arc(x.x * TS, x.y * TS - 6, 20, 0, Math.PI * 2);
         ctx.fill();
       }
     }
     if (marker && now - marker.t < 600) {
-      const r = 2 + ((now - marker.t) / 600) * 5;
+      const r = 4 + ((now - marker.t) / 600) * 10;
       ctx.strokeStyle = '#ffd36b';
-      ctx.strokeRect(Math.round(marker.x * TS - r) + 0.5, Math.round(marker.y * TS - r) + 0.5, Math.round(r * 2), Math.round(r * 2));
+      ctx.lineWidth = 2;
+      ctx.strokeRect(Math.round(marker.x * TS - r), Math.round(marker.y * TS - r), Math.round(r * 2), Math.round(r * 2));
     }
   }
 
