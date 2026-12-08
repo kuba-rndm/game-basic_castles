@@ -4,7 +4,7 @@ import { BT } from '../../src/config/battles.cs';
 import { CRISES } from '../../src/config/crisis';
 import { SC } from '../../src/config/scenarios.cs';
 import { BATTLE } from '../../src/config/balance';
-import { breached, createBattle, dispatchBattle, insideMask, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
+import { breached, createBattle, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
 
 const run = (s: BattleState, ticks: number, ai: ('atk' | 'def')[] = []) => {
   for (let i = 0; i < ticks && !s.outcome; i++) tickBattle(s, { ai });
@@ -204,4 +204,26 @@ describe('battle balance', () => {
       expect(idleLosses).toBeGreaterThanOrEqual(2);
     });
   }
+});
+
+describe('skip to the next wave', () => {
+  const foeOf = (id: string) => (BATTLES.find((b) => b.id === id)!.player === 'atk' ? 'def' : 'atk');
+  const withWaves = BATTLES.filter((b) => b.events.some((e) => e.kind === 'spawn' && e.squads.some((q) => q.side !== b.player)));
+  it('some battles have enemy waves', () => expect(withWaves.length).toBeGreaterThan(0));
+  it('is offered only when no enemy can fight, and jumps to exactly the wave tick', () => {
+    for (const b of withWaves) {
+      const s = createBattle(b.id);
+      expect(nextEnemyWave(s), b.id).toBeNull(); // enemies on the field at the start
+      only(s, (n) => !b.squads.some((q) => q.name === n && q.side === foeOf(b.id)));
+      const wave = nextEnemyWave(s);
+      expect(wave, b.id).not.toBeNull();
+      const e = b.events[wave!];
+      const n = skipToNextWave(s);
+      expect(s.eventsDone, b.id).toContain(wave);
+      expect(s.tick, b.id).toBe(e.tick);
+      expect(n, b.id).toBeGreaterThan(0);
+      expect(s.outcome, b.id).toBeNull();
+      expect(nextEnemyWave(s), b.id).toBeNull(); // the new wave is on the field
+    }
+  });
 });

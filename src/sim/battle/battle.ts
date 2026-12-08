@@ -298,6 +298,33 @@ export function tickBattle(s: BattleState, opt: TickOptions = {}): void {
   checkOutcome(s, sc);
 }
 
+/**
+ * Index of the next enemy wave (a pending spawn event with squads of the side the player does not command),
+ * offered only while the field is clear: no enemy squad that can still fight. Null when there is nothing to skip to.
+ */
+export function nextEnemyWave(s: BattleState): number | null {
+  if (s.outcome) return null;
+  const sc = scenarioOf(s);
+  const foe: Side = sc.player === 'atk' ? 'def' : 'atk';
+  const fighting = alive(s, foe).some((q) => !q.routed && (U[q.kind].melee > 0 || U[q.kind].ranged > 0));
+  if (fighting) return null;
+  let best: number | null = null;
+  sc.events.forEach((e, i) => {
+    if (e.kind !== 'spawn' || s.eventsDone.includes(i) || !e.squads.some((q) => q.side === foe)) return;
+    if (best === null || e.tick < sc.events[best].tick) best = i;
+  });
+  return best;
+}
+
+/** Runs the battle until the next enemy wave arrives (the same ticks as normal play, just at once). Returns ticks run. */
+export function skipToNextWave(s: BattleState, opt: TickOptions = {}): number {
+  const wave = nextEnemyWave(s);
+  if (wave === null) return 0;
+  let n = 0;
+  while (!s.outcome && !s.eventsDone.includes(wave) && n < 20000) { tickBattle(s, opt); n++; }
+  return n;
+}
+
 function runEvents(s: BattleState, sc: BattleScenario): void {
   sc.events.forEach((e, i) => {
     if (s.eventsDone.includes(i) || s.tick < e.tick) return;

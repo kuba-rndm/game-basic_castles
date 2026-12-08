@@ -6,7 +6,7 @@ import { battleById } from '../../config/battles';
 import { BT } from '../../config/battles.cs';
 import { SC } from '../../config/scenarios.cs';
 import {
-  createBattle, dispatchBattle, insideMask, isBreakable, men, tickBattle, Tile, tileIndexAt, type BattleState, type Order, type Squad,
+  createBattle, dispatchBattle, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleState, type Order, type Squad,
 } from '../../sim/battle/battle';
 import { drawFire, drawFlag, drawFx, drawSquad, fallenSprite, renderMap, TS } from './battleArt';
 
@@ -51,6 +51,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       </header>
       <div class="sc-field" data-k="field"><canvas data-k="cv"></canvas><div class="sc-toast" data-k="toast" hidden></div></div>
       <footer class="sc-units">
+        <button class="sc-skip" data-skip="1" data-k="skip" hidden></button>
         <button class="sc-zoom" data-zoom="1" data-k="zoom" hidden></button>
         <div class="sc-ticker" data-k="ticker"></div>
         <div class="sc-cardsb" data-k="cards"></div>
@@ -196,6 +197,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     else if (b.dataset.turn) { if (turnLeft <= 0) { turnLeft = BATTLE.turnTicks; speed = 1; } }
     else if (b.dataset.hold) for (const m of selectAll ? mine() : selected !== null && s.squads[selected] ? [s.squads[selected]] : []) dispatchBattle(s, { type: 'order', id: m.id, order: { t: 'hold' } });
     else if (b.dataset.start) { started = true; q('modal').hidden = true; speed = turnMode ? 0 : 1; const f = focusPoint(); centerOn(f.x, f.y); }
+    else if (b.dataset.skip) skipWave();
     else if (b.dataset.again) restart();
     else if (b.dataset.zoom) cycleZoom(0);
     renderUi();
@@ -273,6 +275,19 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     return remain;
   }
 
+  /** Jumps over the quiet stretch after a beaten wave; the next round starts paused in turn mode. */
+  function skipWave(): void {
+    prev = new Map();
+    const n = skipToNextWave(s);
+    if (!n) return;
+    trackFallen();
+    trackEvents();
+    turnLeft = 0;
+    acc = 0;
+    if (turnMode) speed = 0;
+    if (s.outcome) showOutcome();
+  }
+
   function renderUi(): void {
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.classList.toggle('on', (b.dataset.mode === 'turn') === turnMode));
     const sp = q('speed');
@@ -299,6 +314,14 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     if (cardsEl.dataset.html !== cards) { cardsEl.innerHTML = cards; cardsEl.dataset.html = cards; }
     const tk = events.slice(-3).join(' · ');
     if (q('ticker').textContent !== tk) q('ticker').textContent = tk;
+    const wave = started ? nextEnemyWave(s) : null;
+    const skip = q('skip') as HTMLButtonElement;
+    skip.hidden = wave === null;
+    if (wave !== null) {
+      const sec = Math.max(0, Math.ceil((sc.events[wave].tick - s.tick) / TICKS_PER_SECOND));
+      const label = U.skipWave(`${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`);
+      if (skip.textContent !== label) skip.textContent = label;
+    }
     const big = q('bigturn') as HTMLButtonElement;
     big.hidden = !(turnMode && started && !s.outcome);
     big.textContent = turnLeft > 0 ? U.turnRunning : U.nextTurn;

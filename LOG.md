@@ -6,12 +6,19 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Děláme: kampaň podle dokumentu Příběh a úkoly (5 kapitol); hotové fáze 1 a 2 a kapitoly 1 až 3 (30. 11.).
 - Poslední hotové (a kde): scénáře 4. a 5. 12.: menu, 5 krizí (mor, mráz, hlad, požár 1541, obležené Brno), 9 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans, Alesie, Konstantinopol, Vítkov), testy 124/124, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
 - Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
-- Další krok: Kubovo hraní scénářů a doladění obtížnosti; rozhodnutí o zvucích je na Kubovi; kampaň fáze 3 a kapitola 4.
+- Další krok: sobotní plán `docs/plan-zpetna-vazba-2026-12-08.md` (nejdřív otázky Kubovi); Kubovo hraní scénářů a doladění obtížnosti; rozhodnutí o zvucích je na Kubovi; kampaň fáze 3 a kapitola 4.
 - Nově (4. 12.): scénáře vedle kampaně: krize (jen vyhlášky) a bitvy (obléhání, reálný čas nebo tahy), návrh `docs/scenare.md`. Boj už není mimo rozsah.
 - Nedělat: izometrický renderer, ukládání, zvuky.
 - (Stav teď obnovil večerní správce 30. 11. podle záznamů níže.)
 
 ## Záznamy
+
+### 2026-12-08, Kubova zpětná vazba: quick win + plán na sobotu (boční session)
+- **Kuba:** inspirace Reigns, bitvy víc promakat (detail, víc jako Stronghold), tahy s nabídkou přeskočit na další útok vs nepřetržitý reálný čas, vyhlášky jako 5 přepínačů + nenadálé události místo výběru 3, hezčí a edukativnější hlavní karta krize (mapka, postavy s proklikem). „Jen quick wins, zbytek sepiš.“
+- **Uděláno:** v bitvách, když na poli nezbude nepřítel schopný boje a další vlna teprve jde, tlačítko „Vlna odražena · Přeskočit k dalšímu útoku (za m:ss)“ (tahy i reálný čas; simulace proběhne naráz). Bitvy Brno, Trója, Alesie, Konstantinopol, Vítkov.
+- **Plán:** `docs/plan-zpetna-vazba-2026-12-08.md` (kroky S/M/L, otázky pro Kubu, pořadí pro sobotu).
+- **Rozhodnuto (Claude):** vyhlášky jako přepínače nejsou quick win (limit 3 nese balanc všech krizí), jdou do plánu.
+- **Ověřeno:** testy 126/126 (nový test: nabídka jen při prázdném poli, skok přesně na tick vlny), prohlížeč desktop (Alesie) a mobil 375 px (Konstantinopol). **Neověřeno:** na živé hře po nasazení Pages.
 
 ### 2026-12-06 00:50, z dotazníku (Ke schválení #vysledky a #zapadle)
 - **Kuba v dotazníku:** co dál = „Přidat zvuky“. Další krok: zvuky do bitev a krizí (jemné, s vypínačem).

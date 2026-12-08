@@ -29,6 +29,7 @@ export const BT = {
     play: 'Hrát',
     nextTurn: 'Další kolo',
     turnRunning: 'Kolo běží…',
+    skipWave: (t: string) => `Vlna odražena · Přeskočit k dalšímu útoku (za ${t})`,
     start: 'Do boje',
     timeLeft: 'Zbývá',
     capture: 'Vlajka',
