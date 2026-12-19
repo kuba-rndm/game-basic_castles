@@ -6,7 +6,7 @@ import { battleById } from '../../config/battles';
 import { BT } from '../../config/battles.cs';
 import { SC } from '../../config/scenarios.cs';
 import {
-  createBattle, dispatchBattle, hasEnemyWaves, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleMode, type BattleState, type Order, type Squad, type Stance,
+  createBattle, dispatchBattle, hasEnemyWaves, vetLevel, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleMode, type BattleState, type Order, type Squad, type Stance,
 } from '../../sim/battle/battle';
 import { drawFire, drawFlag, drawFx, drawSquad, fallenSprite, renderMap, TS } from './battleArt';
 
@@ -62,6 +62,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       <footer class="sc-units">
         <button class="sc-skip" data-skip="1" data-k="skip" hidden></button>
         <button class="sc-zoom" data-zoom="1" data-k="zoom" hidden></button>
+        <canvas class="sc-mini" data-k="mini" hidden></canvas>
         <div class="sc-ticker" data-k="ticker"></div>
         <div class="sc-cardsb" data-k="cards"></div>
         <button class="sc-bigturn" data-turn="1" data-k="bigturn" hidden></button>
@@ -69,6 +70,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         <div class="sc-hint" data-k="hint"></div>
       </footer>
       <div class="sc-modal" data-k="modal"></div>
+      <div class="sc-tip" data-k="tip" hidden></div>
     </div>`;
   const q = (k: string) => root.querySelector(`[data-k="${k}"]`) as HTMLElement;
   const cv = q('cv') as HTMLCanvasElement;
@@ -274,6 +276,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     else if (b.dataset.stance) for (const m of targetsNow()) dispatchBattle(s, { type: 'stance', id: m.id, stance: b.dataset.stance as Stance });
     else if (b.dataset.start) { started = true; q('modal').hidden = true; speed = turnMode ? 0 : 1; const f = focusPoint(); centerOn(f.x, f.y); }
     else if (b.dataset.skip) skipWave();
+    else if (b.dataset.help) { toast(U.help, 9000); }
     else if (b.dataset.again) restart();
     else if (b.dataset.zoom) cycleZoom(0);
     renderUi();
@@ -433,7 +436,8 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     const stanceNow = sel.length && sel.every((x) => (x.stance ?? 'guard') === (sel[0].stance ?? 'guard')) ? sel[0].stance ?? 'guard' : '';
     const stances = (['hold', 'guard', 'charge'] as Stance[]).map((k) => `<button data-stance="${k}" class="${stanceNow === k ? 'on' : ''}" title="${U.stanceHint[k]}">${U.stance[k]}</button>`).join('');
     const count = sel.length > 1 ? `<b>${U.picked(sel.length)}</b> · ` : '';
-    const hint = (sel.length ? `${count}${touch ? U.helpShort : U.helpMouse} <button data-hold="1">${U.hold}</button> <span class="sc-stances">${U.stanceLabel} ${stances}</span>` : ordersGiven > 0 ? U.helpPick : touch ? U.helpTouch : U.help) + foeText;
+    const helpBtn = ` <button data-help="1" aria-label="${U.helpTitle}">?</button>`;
+    const hint = (sel.length ? `${count}${touch ? U.helpShort : U.helpMouse} <button data-hold="1">${U.hold}</button> <span class="sc-stances">${U.stanceLabel} ${stances}</span>` : ordersGiven > 0 ? U.helpPick : touch ? U.helpTouch : U.helpMouseShort) + foeText + helpBtn;
     if (q('hint').dataset.html !== hint) { q('hint').innerHTML = hint; q('hint').dataset.html = hint; }
   }
 
@@ -509,16 +513,86 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       <div class="sc-mbtns"><button data-again="1" class="sc-primary">${U.again}</button><a class="sc-btn" href="?">${U.menu}</a></div></div>`;
   }
 
-  function toast(text: string): void {
+  function toast(text: string, ms = 6000): void {
     const t = q('toast');
     t.textContent = text;
     t.hidden = false;
-    toastUntil = performance.now() + 6000;
+    toastUntil = performance.now() + ms;
   }
 
   // ---------- loop ----------
   let last = performance.now();
   let uiTimer = 0;
+  // ---------- minimap and tooltip ----------
+  const mini = q('mini') as HTMLCanvasElement;
+  let miniFrame = 0;
+  let miniGround: HTMLCanvasElement | null = null;
+  let miniVersion = -1;
+  const MINI = 3; // pixels per tile
+  function drawMini(): void {
+    const show = field.classList.contains('pan') && started;
+    mini.hidden = !show;
+    if (!show) return;
+    if (!miniGround || miniVersion !== s.mapVersion) {
+      // The battle map shrunk to a few pixels per tile (smooth scaling is fine here).
+      miniGround = document.createElement('canvas');
+      miniGround.width = s.w * MINI;
+      miniGround.height = s.h * MINI;
+      const g = miniGround.getContext('2d')!;
+      g.imageSmoothingEnabled = true;
+      g.drawImage(map, 0, 0, miniGround.width, miniGround.height);
+      miniVersion = s.mapVersion;
+      mini.width = miniGround.width;
+      mini.height = miniGround.height;
+    }
+    const m = mini.getContext('2d')!;
+    m.drawImage(miniGround, 0, 0);
+    for (const x of Object.values(s.squads)) {
+      m.fillStyle = x.routed ? '#aaa6bc' : x.side === sc.player ? (isChosen(x) ? '#ffe27a' : '#5d8ae0') : x.held ? 'rgba(236,106,69,0.5)' : '#ec4a35';
+      m.fillRect(Math.round(x.x * MINI) - 2, Math.round(x.y * MINI) - 2, 4, 4);
+    }
+    m.fillStyle = '#fff3d6';
+    m.fillRect(Math.round(s.flag.x * MINI) - 1, Math.round(s.flag.y * MINI) - 4, 2, 6);
+    // The part of the field in view.
+    const r = cv.getBoundingClientRect();
+    const fr = field.getBoundingClientRect();
+    const vx = ((fr.left - r.left) / r.width) * s.w * MINI;
+    const vy = ((fr.top - r.top) / r.height) * s.h * MINI;
+    m.strokeStyle = '#fff3d6';
+    m.lineWidth = 1;
+    m.strokeRect(Math.round(vx) + 0.5, Math.round(vy) + 0.5, Math.round((fr.width / r.width) * s.w * MINI), Math.round((fr.height / r.height) * s.h * MINI));
+  }
+  mini.addEventListener('pointerdown', (e) => {
+    const r = mini.getBoundingClientRect();
+    centerOn(((e.clientX - r.left) / r.width) * s.w, ((e.clientY - r.top) / r.height) * s.h);
+    e.preventDefault();
+  });
+
+  // Hovering any squad with the mouse shows what it is and what it is good against.
+  const tip = q('tip');
+  cv.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || box) { tip.hidden = true; return; }
+    const { x, y } = toMap(e);
+    let hit: Squad | undefined;
+    let bd = 0.9;
+    for (const t of Object.values(s.squads)) {
+      const d = Math.hypot(t.x - x, t.y - y - 0.15);
+      if (d < bd) { bd = d; hit = t; }
+    }
+    if (!hit) { tip.hidden = true; return; }
+    const M = U.muster;
+    const vet = vetLevel(hit);
+    const stance = hit.side === sc.player ? ` · ${U.stanceLabel} ${U.stance[hit.stance ?? 'guard']}` : '';
+    const html = `<b>${unitName(hit.name)}</b> <span>${hit.side === sc.player ? U.yours : U.enemy}</span>${vet ? ` <i>${'★'.repeat(vet)} ${U.veteran}</i>` : ''}
+      <small>${BT.kind[hit.kind]} · ${U.men(men(hit))} · ${U.morale} ${Math.max(0, Math.round(hit.morale))}${hit.routed ? ` · ${U.routed}` : ''}${hit.held ? ` · ${U.inCamp}` : ''}${stance}</small>${kindInfo(hit.kind)}`;
+    if (tip.dataset.html !== html) { tip.innerHTML = html; tip.dataset.html = html; }
+    tip.hidden = false;
+    const fr = (root.firstElementChild as HTMLElement).getBoundingClientRect();
+    tip.style.left = `${Math.min(fr.width - 270, e.clientX - fr.left + 14)}px`;
+    tip.style.top = `${Math.max(4, e.clientY - fr.top - 90)}px`;
+  });
+  cv.addEventListener('pointerleave', () => { tip.hidden = true; });
+
   function frame(now: number): void {
     if (!cv.isConnected) return;
     const dt = Math.min(1000, now - last); // catch up after slow frames (background tab, weak phone)
@@ -551,6 +625,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       hpKey = key;
     }
     draw(now);
+    if (++miniFrame % 4 === 0) drawMini();
     uiTimer += dt;
     if (uiTimer > 200) {
       uiTimer = 0;
@@ -709,6 +784,12 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       ctx.fillStyle = x.routed ? '#aaa6bc' : x.side === sc.player ? '#88a6d6' : '#ec6a45';
       ctx.fillRect(bx, by, Math.max(1, Math.round((w * x.hp) / x.maxHp)), 3);
       drawIcon(x.kind, bx - 19, by - 6, x.side === sc.player ? '#cfe0ff' : '#ffc9b0');
+      const vet = vetLevel(x);
+      if (vet) {
+        // Veteran stars right of the strength bar.
+        ctx.fillStyle = '#ffd36b';
+        for (let k = 0; k < vet; k++) { const sx = bx + w + 4 + k * 6; ctx.fillRect(sx + 1, by - 2, 2, 6); ctx.fillRect(sx - 1, by, 6, 2); }
+      }
       if (x.id === selected) {
         // Name of the selected squad right above it.
         const label = unitName(x.name);

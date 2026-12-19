@@ -12,6 +12,10 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-19 noc, krok 3: přehlednost bitvy
+- **Uděláno:** minimapa vlevo dole (když je mapa větší než obrazovka): terén, tvoje oddíly modře (vybrané zlatě), nepřítel červeně, tábor průsvitně, korouhev, rámeček výřezu; klik na ni přesune pohled. Najetí myší na kterýkoli oddíl ukáže kartičku: jméno, čí, druh, muži, morálka, postoj, veteráni, silní a slabí proti komu. Veteráni mají hvězdy u pruhu síly. Dlouhá nápověda schovaná za „?“, dole jen jedna věta. Nováček za boje naskočí na nejbližší volné místo u korouhve, kde není boj (dřív se objevil v první linii).
+- **Ověřeno:** testy 149/149, build, prohlížeč (polní bitva: minimapa, kartička vévodovy pěchoty, nápověda).
+
 ### 2026-12-19 noc, krok 2: vévoda bojuje jako vojevůdce
 - **Uděláno:** útočník v polní bitvě má vlastní AI: pěchota postupuje v linii k tvé korouhvi (kdo předběhne, počká), střelci jdou za ní a střílí zpoza ní, jízda objíždí bokem (7 polí před korouhví, 9 do strany) a padne na tvé střelce, každý oddíl se pustí do nepřítele do 6 polí a přednostně do druhu, který porazí.
 - **Balanc polí:** střelba v polních bitvách ×2 (proti pěchotě na otevřeném poli; bez toho vyhrávala masa levné pěchoty), domobrana zdražena na 25, jízda ×1,6 na domobranu, vévodovi ubral jeden oddíl pěchoty. Měřeno AI proti AI na 3 seedech: smíšené vojsko, kopiníci, mečníci, domobrana i lučištníci vyhrají, samá jízda prohraje. Pro člověka spíš střední obtížnost; doladit hraním.

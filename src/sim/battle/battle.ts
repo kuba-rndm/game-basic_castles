@@ -214,7 +214,13 @@ function placeRecruit(s: BattleState, kind: UnitKind): void {
   const camp = sc.muster!.camp;
   const n = (s.raised = (s.raised ?? 0) + 1);
   const taken = (x: number, y: number) => Object.values(s.squads).some((q) => Math.floor(q.x) === x && Math.floor(q.y) === y);
-  const spot = camp.find(([x, y]) => !taken(x, y)) ?? camp[n % camp.length];
+  // Before the battle spots fill in order; during it a recruit appears at the free spot nearest the flag that is
+  // out of the fighting (no enemy within 4 tiles), else at the safest one.
+  const foes = alive(s, sc.player === 'atk' ? 'def' : 'atk');
+  const safety = ([x, y]: [number, number]) => Math.min(99, ...foes.map((f) => Math.hypot(f.x - x - 0.5, f.y - y - 0.5)));
+  const free = camp.filter(([x, y]) => !taken(x, y));
+  const calm = free.filter((p) => safety(p) >= 4).sort((a, b) => Math.hypot(a[0] - sc.muster!.camp[0][0], a[1] - sc.muster!.camp[0][1]) - Math.hypot(b[0] - sc.muster!.camp[0][0], b[1] - sc.muster!.camp[0][1]));
+  const spot = s.tick === 0 ? free[0] ?? camp[n % camp.length] : calm[0] ?? free.sort((a, b) => safety(b) - safety(a))[0] ?? camp[n % camp.length];
   addSquad(s, { side: sc.player, kind, name: `r_${kind}_${n}`, x: spot[0], y: spot[1] });
 }
 

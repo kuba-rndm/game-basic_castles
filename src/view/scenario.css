@@ -249,3 +249,14 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-rgold { color: #d9b24f; font-weight: 600; margin-right: 6px; }
 .sc-rlabel { color: var(--ink2); }
 .sc-recruit[hidden] { display: none; }
+
+/* Minimap (over the field, bottom left) and the squad tooltip. */
+.sc-mini { position: absolute; left: 10px; bottom: calc(100% + 10px); z-index: 3; border: 2px solid var(--bg); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); cursor: pointer; image-rendering: auto; max-width: 40vw; }
+.sc-mini[hidden] { display: none; }
+.sc-tip { position: absolute; z-index: 5; width: 260px; padding: 8px 10px; background: rgba(28, 22, 18, 0.95); border: 1px solid var(--line); border-radius: 6px; pointer-events: none; font-size: 13px; line-height: 1.35; }
+.sc-tip[hidden] { display: none; }
+.sc-tip span { color: var(--ink2); font-size: 12px; }
+.sc-tip i { color: #ffd36b; font-style: normal; font-size: 12px; }
+.sc-tip small { display: block; font-size: 12px; color: var(--ink2); }
+.sc-tip small.pos { color: #9fd07a; }
+.sc-tip small.neg { color: #e88a6a; }

@@ -43,6 +43,10 @@ export const BT = {
     help: 'Myší: levým tlačítkem vyber oddíl nebo táhni rámeček přes víc oddílů, pravým klikem je pošli na místo nebo na nepřítele, Ctrl a číslo uloží skupinu, číslo ji vybere. Prstem: ťukni na svůj oddíl, pak na místo (jdi) nebo na nepřítele (útoč). Beranidlo pošli na bránu, žebříky na hradbu, oddíl uvnitř hradeb na bránu (otevře ji). Mapu posouváš tažením pravým tlačítkem nebo šipkami, přibližuješ kolečkem. Modrý pruh na kartě jsou muži, zlatý morálka.',
     helpShort: 'Ťukni, kam má jít, nebo na nepřítele.',
     helpMouse: 'Pravým klikem pošli, kam má jít, nebo na nepřítele.',
+    helpMouseShort: 'Klikni na oddíl nebo táhni rámeček, pravým klikem pošli. Najetím myší uvidíš, co je zač.',
+    helpTitle: 'Nápověda',
+    yours: 'tvůj',
+    veteran: 'veteráni',
     muster: {
       title: 'Najmi vojsko',
       gold: (g: number) => `Pokladna: ${plural(Math.floor(g), 'zlatý', 'zlaté', 'zlatých')}`,
