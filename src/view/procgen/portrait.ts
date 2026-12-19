@@ -43,7 +43,6 @@ export function portrait(seed: string, look: PersonLook): string {
   // Neck and face.
   px(6, 10, 4, 2, skin);
   px(4, 4, 8, 7, skin);
-  px(5, 11, 6, 0, skin);
   // Hair or headgear.
   const bald = look === 'priest' && r() < 0.5;
   if (!bald) px(4, 3, 8, 2, hair);
@@ -57,9 +56,11 @@ export function portrait(seed: string, look: PersonLook): string {
   // Eyes, brows, mouth, beard.
   px(6, 6, 1, 1, '#2a1d14');
   px(9, 6, 1, 1, '#2a1d14');
-  px(6, 5, 1, 0.5, hair);
   px(7, 9, 2, 1, '#9a5a44');
-  if (r() < 0.5 && look !== 'priest') px(5, 8, 6, 2, hair), px(7, 9, 2, 1, '#9a5a44');
+  if (r() < 0.5 && look !== 'priest') {
+    px(5, 8, 6, 2, hair);
+    px(7, 9, 2, 1, '#9a5a44');
+  }
   const url = c.toDataURL();
   cache.set(key, url);
   return url;

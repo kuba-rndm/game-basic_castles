@@ -13,6 +13,10 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-19 podvečer, 3b hlavní postavy s proklikem
+- **Uděláno:** v každé krizi pod zprávou purkmistra „Hlavní postavy“ (3 až 4): generovaný pixelový portrét (`src/view/procgen/portrait.ts`), po kliknutí karta: co chce, jak to bylo (u vymyšlených měst skutečný úřad, u Brna skutečné osoby: de Souches, Středa, Ogilvy, Torstensson; jen z rešerše) a postoj k tobě podle toho, jak jsi odpověděl na jejich prosby (`src/config/people.cs.ts`, pole `likes`). Test hlídá, že `likes` míří na existující prosby a volby.
+- **Ověřeno:** testy 127/127, build, prohlížeč 375 px (mor) a desktop (obležené Brno, postoj se po odpovědi změnil). **Neověřeno:** jak portréty působí na Kubu; postavy zatím nemají vlastní prosby navíc (1c).
+
 ### 2026-12-19 odpoledne, 3c „Věděli jste?“
 - **Uděláno:** u 15 vyhlášek a 11 proseb ve všech 5 krizích rámeček „Věděli jste?“ s jednou větou reálie, jen z `docs/scenare-fakta.md` (`src/config/facts.cs.ts`; co rešerše nemá, nemá ani větu). Na mobilu se hlavička Vyhlášky zalamuje.
 - **Ověřeno:** testy 126/126, build, prohlížeč desktop a 375 px (obležené Brno).

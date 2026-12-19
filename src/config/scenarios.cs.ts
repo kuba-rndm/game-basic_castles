@@ -106,6 +106,12 @@ export const SC = {
     foodWeeks: (w: number) => (w >= 20 ? 'na dlouho' : w <= 0.02 ? 'došlo' : w < 1 ? 'na pár dní' : `na ${Math.floor(w)} týd.`),
     decreesTitle: 'Vyhlášky',
     didYouKnow: 'Věděli jste?',
+    people: {
+      title: 'Hlavní postavy',
+      wants: 'Co chce:',
+      real: 'Jak to bylo:',
+      mood: (a: number) => (a >= 2 ? 'Věří ti a stojí za tebou.' : a === 1 ? 'Zatím je s tebou spokojený.' : a === 0 ? 'Čeká, jak se rozhodneš.' : a === -1 ? 'Reptá na tvoje rozhodnutí.' : 'Má na tebe zlost a nahlas to říká.'),
+    },
     slots: (n: number, max: number, fatigue: number, hourly: boolean) =>
       `zapnuto ${n} z ${max}` + (fatigue > 0 ? ` · konšelé nestíhají: −${String(fatigue).replace('.', ',')} klidu ${hourly ? 'za hodinu' : 'týdně'}` : ''),
     enact: 'Vyhlásit',

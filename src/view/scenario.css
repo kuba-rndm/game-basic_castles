@@ -189,3 +189,22 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
   .sc-modes button, .sc-speed button { padding: 4px 8px; font-size: 13px; }
   .sc-ucard { width: 140px; }
 }
+
+/* Crisis characters: portrait chips, one opens a detail card. */
+.sc-people { margin-top: 12px; padding: 12px 14px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(201, 162, 74, 0.35); border-radius: 8px; }
+.sc-people h3 { margin: 0 0 8px; font-family: var(--head); font-size: 18px; color: #fff3d6; }
+.sc-pchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-pchip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; text-align: left; min-height: 44px; }
+.sc-pchip img, .sc-pdetail img { image-rendering: pixelated; border-radius: 4px; }
+.sc-pchip img { width: 36px; height: 36px; }
+.sc-pchip span { display: flex; flex-direction: column; line-height: 1.15; }
+.sc-pchip small { color: var(--ink2); font-size: 12px; }
+.sc-pchip.on { outline: 2px solid #d9b24f; }
+.sc-pdetail { display: flex; gap: 12px; margin-top: 10px; padding: 10px; background: rgba(0, 0, 0, 0.25); border-radius: 6px; font-size: 14px; line-height: 1.4; }
+.sc-pdetail img { width: 80px; height: 80px; flex: none; }
+.sc-pdetail h4 { margin: 0; font-size: 16px; color: #fff3d6; }
+.sc-pdetail p { margin: 4px 0; }
+.sc-prole { color: var(--ink2); font-size: 13px; }
+.sc-pmood { font-weight: 600; }
+.sc-pmood.up { color: #9fd07a; }
+.sc-pmood.down { color: #e88a6a; }

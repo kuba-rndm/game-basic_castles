@@ -5,6 +5,8 @@ import { CRISIS } from '../../config/balance';
 import { crisisById, type PetitionChoice } from '../../config/crisis';
 import { SC } from '../../config/scenarios.cs';
 import { FACTS } from '../../config/facts.cs';
+import { PEOPLE, type Person } from '../../config/people.cs';
+import { portrait } from '../procgen/portrait';
 import { BT } from '../../config/battles.cs';
 import { canEnact, choiceAllowed, combinedEffects, createCrisis, dispatchCrisis, fatigueOf, garrisonShare, housesSaved, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
 import { drawPanorama } from '../procgen/panorama';
@@ -19,6 +21,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
   let s: CrisisState = createCrisis(id, seed);
   let lastResult = '';
   let flash = '';
+  let person = '';
   (window as unknown as { crisis: unknown }).crisis = { get state() { return s; } };
 
   document.body.classList.add('sc-page');
@@ -38,6 +41,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
         <section class="sc-mid">
           <div class="sc-petition" data-k="petition" hidden></div>
           <article class="sc-letter" data-k="letter"></article>
+          <section class="sc-people" data-k="people"></section>
         </section>
         <section class="sc-decrees">
           <div class="sc-dhead"><h3>${C.decreesTitle}</h3><span data-k="slots"></span></div>
@@ -55,6 +59,11 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     flash = '';
+    if (b.dataset.person !== undefined) {
+      person = person === b.dataset.person ? '' : b.dataset.person;
+      q('people').innerHTML = renderPeople();
+      return;
+    }
     if (b.dataset.enact) {
       const r = dispatchCrisis(s, { type: 'enact', id: b.dataset.enact });
       if (!r.ok) flash = C.why[r.reason] ?? '';
@@ -261,6 +270,31 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     return fact ? `<p class="sc-fact"><b>${C.didYouKnow}</b> ${fact}</p>` : '';
   }
 
+  /** How a character stands toward you: +1 for every answer they wanted, -1 for every other answer to their petitions. */
+  function attitude(p: Person): number {
+    let n = 0;
+    for (const [pid, want] of Object.entries(p.likes)) if (s.answers[pid]) n += want.includes(s.answers[pid]) ? 1 : -1;
+    return n;
+  }
+
+  function renderPeople(): string {
+    const list = PEOPLE[sc.id] ?? [];
+    if (!list.length) return '';
+    const P = C.people;
+    const chips = list
+      .map((p) => `<button data-person="${p.id}" class="sc-pchip ${person === p.id ? 'on' : ''}" aria-expanded="${person === p.id}"><img src="${portrait(sc.id + p.id, p.look)}" alt=""><span><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span></button>`)
+      .join('');
+    const p = list.find((x) => x.id === person);
+    let detail = '';
+    if (p) {
+      const a = attitude(p);
+      const mood = Object.keys(p.likes).length === 0 ? '' : `<p class="sc-pmood ${a > 0 ? 'up' : a < 0 ? 'down' : ''}">${P.mood(a)}</p>`;
+      detail = `<div class="sc-pdetail"><img src="${portrait(sc.id + p.id, p.look)}" alt=""><div><h4>${esc(p.name)}</h4><p class="sc-prole">${esc(p.role)}</p>
+        <p><b>${P.wants}</b> ${esc(p.wants)}</p><p class="sc-fact"><b>${P.real}</b> ${esc(p.real)}</p>${mood}</div></div>`;
+    }
+    return `<h3>${P.title}</h3><div class="sc-pchips">${chips}</div>${detail}`;
+  }
+
   function renderDecrees(): string {
     return sc.decrees
       .map((d) => {
@@ -322,6 +356,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     if (s.pending) pet.innerHTML = renderPetition();
     q('slots').textContent = C.slots(s.decrees.length, sc.decrees.length, fatigueOf(s), !!sc.fire);
     q('decrees').innerHTML = renderDecrees();
+    q('people').innerHTML = renderPeople();
     q('flash').textContent = flash;
     (q('next') as HTMLButtonElement).classList.toggle('dim', !!s.pending);
     q('chart').innerHTML = renderChart();
