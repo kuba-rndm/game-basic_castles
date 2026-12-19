@@ -240,6 +240,20 @@ export const SC = {
         guards: { name: 'Zdvojit stráže', desc: 'Víc biřiců v ulicích a u bran. Klid ve městě, méně útěků, stojí to peníze.' },
       },
       petitions: {
+        bread: {
+          title: 'Chudí chtějí chléb',
+          who: 'hlásí tržní dozorce',
+          body: 'Trh je poloprázdný a nádeníci nemají práci. Před radnicí stojí ženy s dětmi a chtějí chléb z městských sýpek.',
+          choices: { give: 'Rozdat chléb ze sýpek (60 kop, 6 vozů obilí)', refuse: 'Odmítnout, sýpky jsou na horší časy' },
+          results: { give: 'Fronta u radnice se rozešla s bochníky v náručí. Ve městě je klidněji.', refuse: 'Ženy odešly s prázdnýma rukama. Na náměstí se mluví o lakotné radě.' },
+        },
+        burnhouses: {
+          title: 'Pálit domy nemocných?',
+          who: 'navrhuje rychtář',
+          body: 'V dolní čtvrti umírá dům za domem. Rychtář chce domy s nemocnými zazdít a vypálit i s věcmi, než se nákaza rozleze dál.',
+          choices: { burn: 'Vypálit je', refuse: 'Nedovolit to' },
+          results: { burn: 'Dolní čtvrť hoří a lidé tě proklínají. Nákaza tam ale na čas ustala.', refuse: 'Domy stojí. Rychtář krčí rameny, rodiny ti děkují.' },
+        },
         merchants: {
           title: 'Kupci u brány',
           who: 'hlásí strážný od Pražské brány',
@@ -304,6 +318,20 @@ export const SC = {
         guards: { name: 'Zdvojit stráže', desc: 'Víc biřiců v ulicích. Klid ve městě, stojí to peníze.' },
       },
       petitions: {
+        pricecap: {
+          title: 'Strop na ceny dříví a chleba',
+          who: 'prosí cechmistři',
+          body: 'Kupci zdražují dříví i mouku každý den. Cechmistři chtějí, aby rada stanovila nejvyšší ceny. Kupci hrozí, že pak nic nepřivezou.',
+          choices: { cap: 'Stanovit stropy na čtyři týdny', free: 'Nechat ceny volné' },
+          results: { cap: 'Lidé jásají nad levným chlebem. Kupci ale vozí méně.', free: 'Ceny dál rostou a chudí reptají. Vozy kupců jezdí dál.' },
+        },
+        nobrandy: {
+          title: 'Zakázat pálení kořalky?',
+          who: 'hlásí městský písař',
+          body: 'Pálenice spálí každý týden vůz obilí. Kořalka hřeje, ale chleba z ní nebude.',
+          choices: { ban: 'Zakázat pálení až do jara', allow: 'Nechat pálenice být' },
+          results: { ban: 'Pálenice vychladly a obilí zůstává na chleba. V krčmách se nadává.', allow: 'Kořalka teče dál. Obilí ubývá rychleji, než by muselo.' },
+        },
         bakers: {
           title: 'Pekaři chtějí zdražit',
           who: 'píše cechmistr pekařů',
@@ -360,6 +388,20 @@ export const SC = {
         guards: { name: 'Zdvojit stráže', desc: 'Víc biřiců v ulicích a u sýpek. Klid ve městě, stojí to peníze.' },
       },
       petitions: {
+        ponds: {
+          title: 'Vypustit městské rybníky',
+          who: 'hlásí tržní dozorce',
+          body: 'Městské rybníky jsou plné kaprů, ale ryby se mají lovit až na podzim. Rybníkář chce peníze za mimořádný výlov.',
+          choices: { drain: 'Vylovit hned (60 kop, 8 vozů jídla)', keep: 'Nechat rybníky na podzim' },
+          results: { drain: 'Ryby se rozdaly po ulicích. Pár týdnů má město co jíst.', keep: 'Kapři zůstali ve vodě. Rybníkář je spokojený, hladoví ne.' },
+        },
+        pease: {
+          title: 'Zasít hrách na úhoru',
+          who: 'píše rychtář za všechny vsi',
+          body: 'Hrách roste i ve vlhku a dozraje dřív než obilí. Sedláci by ho zaseli na úhor, ale osivo musí koupit město.',
+          choices: { sow: 'Koupit osivo hrachu (90 kop)', skip: 'Ušetřit peníze' },
+          results: { sow: 'Na úhorech se zelená hrách. Sklizeň bude o něco větší.', skip: 'Úhory zůstaly prázdné.' },
+        },
         speculator: {
           title: 'Kupec s obilím',
           who: 'hlásí tržní dozorce',
@@ -414,6 +456,13 @@ export const SC = {
         watch: { name: 'Stráže proti zlodějům', desc: 'Biřici hlídají vynesený majetek. Klid ve městě, stojí to peníze.' },
       },
       petitions: {
+        shingles: {
+          title: 'Strhat šindele ze střech',
+          who: 'navrhuje cechmistr tesařů',
+          body: 'Jiskry létají přes ulice a zapalují šindelové střechy. Tesaři chtějí šindele strhat v pásu před ohněm.',
+          choices: { tear: 'Strhat šindele', leave: 'Nechat střechy být' },
+          results: { tear: 'Tesaři shazují šindele do ulic. Lidé zuří, oheň skáče hůř.', leave: 'Střechy zůstaly a jiskry létají dál.' },
+        },
         tables: {
           title: 'Desky zemské',
           who: 'volá písař z Hradu',
@@ -456,6 +505,20 @@ export const SC = {
         covered: { name: 'Hlídat krytou cestu', desc: 'Silná stráž na kryté cestě mezi městem a Špilberkem. Při útoku si obě pevnosti pomůžou.' },
       },
       petitions: {
+        roofs: {
+          title: 'Strhat šindele, na půdy vodu',
+          who: 'navrhuje městský stavitel',
+          body: 'Švédská děla zapalují střechy. Stavitel chce strhat šindele a na půdy postavit sudy s vodou. Stojí to práci a peníze a lidé budou bydlet pod holými krovy.',
+          choices: { strip: 'Strhat šindele (30 kop)', leave: 'Nechat střechy být' },
+          results: { strip: 'Domy jsou bez střech, ale děla napáchají méně škody.', leave: 'Střechy zůstaly. Při každém ostřelování někde hoří.' },
+        },
+        sermons: {
+          title: 'Kázání na hradbách',
+          who: 'navrhuje kaplan posádky',
+          body: 'Kaplan chce každý večer kázat na hradbách a modlit se s obránci. Velitelé se bojí, že to zdrží práce na opravách.',
+          choices: { allow: 'Povolit kázání', refuse: 'Nejdřív práce' },
+          results: { allow: 'Obránci se večer modlí na hradbách. Je v nich víc odvahy.', refuse: 'Kaplan poslechl, ale obránci reptají.' },
+        },
         surrender: {
           title: 'Výzva ke kapitulaci',
           who: 'trubač od Torstenssona',

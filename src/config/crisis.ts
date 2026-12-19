@@ -154,6 +154,14 @@ export const CRISES: CrisisScenario[] = [
         { id: 'pay', gold: -120 },
         { id: 'force', order: -6, mod: { effects: { spread: 0.25 }, weeks: 3 } },
       ] },
+      { id: 'bread', week: 7, choices: [
+        { id: 'give', gold: -60, food: -6, order: 6 },
+        { id: 'refuse', order: -5 },
+      ] },
+      { id: 'burnhouses', week: 9, choices: [
+        { id: 'burn', order: -9, mod: { effects: { spread: -0.35 }, weeks: 4 } },
+        { id: 'refuse', order: 1 },
+      ] },
       { id: 'quack', week: 12, choices: [
         { id: 'permit', gold: 40, order: 4, mod: { effects: { lethality: 0.12 }, weeks: 3 } },
         { id: 'banish', order: -6 },
@@ -188,9 +196,17 @@ export const CRISES: CrisisScenario[] = [
         { id: 'haggle', gold: -90, fuel: 13 },
         { id: 'refuse' },
       ] },
+      { id: 'pricecap', week: 4, choices: [
+        { id: 'cap', order: 6, mod: { effects: { trade: -0.5 }, weeks: 4 } },
+        { id: 'free', order: -3 },
+      ] },
       { id: 'wolves', week: 7, choices: [
         { id: 'hunt', gold: -90, order: 3 },
         { id: 'ignore', order: -4, food: -2 },
+      ] },
+      { id: 'nobrandy', week: 8, choices: [
+        { id: 'ban', order: -3, mod: { effects: { eat: -0.12 }, weeks: 99 } },
+        { id: 'allow' },
       ] },
       { id: 'thaw', week: 10, choices: [
         { id: 'dykes', gold: -170 },
@@ -217,9 +233,17 @@ export const CRISES: CrisisScenario[] = [
         { id: 'jail', order: 5, food: 8, mod: { effects: { trade: -0.4 }, weeks: 4 } },
         { id: 'refuse' },
       ] },
+      { id: 'ponds', week: 3, choices: [
+        { id: 'drain', gold: -60, food: 8 },
+        { id: 'keep' },
+      ] },
       { id: 'monastery', week: 5, choices: [
         { id: 'confiscate', food: 12, order: -8 },
         { id: 'ask', food: 6, order: 3 },
+      ] },
+      { id: 'pease', week: 6, choices: [
+        { id: 'sow', gold: -90, mod: { effects: { harvest: 0.3 }, weeks: 99 } },
+        { id: 'skip' },
       ] },
       { id: 'rain', week: 8, choices: [
         { id: 'drain', gold: -100, mod: { effects: { harvest: 0.15 }, weeks: 99 } },
@@ -253,6 +277,10 @@ export const CRISES: CrisisScenario[] = [
       { id: 'tables', week: 1, choices: [
         { id: 'save', gold: -40, mod: { effects: { douse: -0.35 }, weeks: 2 } },
         { id: 'leave', order: -10 },
+      ] },
+      { id: 'shingles', week: 2, choices: [
+        { id: 'tear', order: -2, mod: { effects: { spread: -0.25 }, weeks: 4 } },
+        { id: 'leave' },
       ] },
       { id: 'palaces', week: 3, choices: [
         { id: 'nobles', gold: 200, order: -8, mod: { effects: { douse: -0.25 }, weeks: 3 } },
@@ -293,6 +321,10 @@ export const CRISES: CrisisScenario[] = [
         { id: 'buy', gold: -70, food: 6 },
         { id: 'leave' },
       ] },
+      { id: 'roofs', week: 5, choices: [
+        { id: 'strip', gold: -30, order: -2, mod: { effects: { bombard: -0.2 }, weeks: 99 } },
+        { id: 'leave' },
+      ] },
       { id: 'mines', week: 6, choices: [
         { id: 'barrier', gold: -40, men: -15, walls: 6 },
         { id: 'hold', walls: -10 },
@@ -300,6 +332,10 @@ export const CRISES: CrisisScenario[] = [
       { id: 'relief', week: 8, choices: [
         { id: 'meet', men: 190, fuel: 22, mod: { effects: { order: 3 }, weeks: 2 } },
         { id: 'wait', men: 150, fuel: 12 },
+      ] },
+      { id: 'sermons', week: 9, choices: [
+        { id: 'allow', order: 6 },
+        { id: 'refuse', order: -2 },
       ] },
       { id: 'rakoczi', week: 11, choices: [
         { id: 'horses', enemy: 4000, food: 7, order: -3, mod: { effects: { defense: -0.1 }, weeks: 99 } },

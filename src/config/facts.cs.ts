@@ -58,6 +58,7 @@ export const FACTS: Record<string, CrisisFacts> = {
     },
     petitions: {
       surrender: 'Výzvu ke kapitulaci obránci skutečně odmítli, 4. května 1645.',
+      roofs: 'Brňané před obléháním opravdu strhali šindele a na půdy postavili sudy s vodou.',
       mines: '14. června Švédové podkopali minami bastiony Špilberku.',
       relief: 'Kolem 26. června se na Špilberk probil plukovník Pachoy a jezdci přivezli asi 3,5 tuny prachu.',
       sulphur: '8. srpna jezdci přivezli do města síru na výrobu prachu.',

@@ -6,12 +6,17 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Děláme: kampaň podle dokumentu Příběh a úkoly (5 kapitol); hotové fáze 1 a 2 a kapitoly 1 až 3 (30. 11.).
 - Poslední hotové (a kde): scénáře 4. a 5. 12.: menu, 5 krizí (mor, mráz, hlad, požár 1541, obležené Brno), 9 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans, Alesie, Konstantinopol, Vítkov), testy 124/124, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
 - Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
-- Další krok: sobotní plán `docs/plan-zpetna-vazba-2026-12-08.md`: 2a až 2c, 3b, 3c, 5a až 5c hotové 19. 12.; 1a hotové, 4a už bylo; 3d a 1c hotové; dál 2d velké události, 3a mapka (čeká na Kubu), 4b terén s účinkem; 4 otázky čekají v Ke schválení; Kubovo hraní scénářů a doladění obtížnosti; rozhodnutí o zvucích je na Kubovi; kampaň fáze 3 a kapitola 4.
+- Další krok: sobotní plán `docs/plan-zpetna-vazba-2026-12-08.md`: 2a až 2c, 3b, 3c, 5a až 5c hotové 19. 12.; 1a hotové, 4a už bylo; 3d, 1c a 2d hotové; dál 3a mapka (čeká na Kubu), 4b terén s účinkem, 4c obranná výbava; 4 otázky čekají v Ke schválení; Kubovo hraní scénářů a doladění obtížnosti; rozhodnutí o zvucích je na Kubovi; kampaň fáze 3 a kapitola 4.
 - Nově (4. 12.): scénáře vedle kampaně: krize (jen vyhlášky) a bitvy (obléhání, reálný čas nebo tahy), návrh `docs/scenare.md`. Boj už není mimo rozsah.
 - Nedělat: izometrický renderer, ukládání, zvuky.
 - (Stav teď obnovil večerní správce 30. 11. podle záznamů níže.)
 
 ## Záznamy
+
+### 2026-12-19 večer, 2d nenadálé události z vyřazených vyhlášek
+- **Uděláno:** 9 vyřazených vyhlášek se vrací jako prosby v prázdných týdnech: mor chléb pro chudé (7.) a pálení domů (9.), mráz cenový strop (4.) a zákaz kořalky (8.), hlad výlov rybníků (3.) a hrách na úhoru (6.), požár strhat šindele (2. hodina), obležení šindele a voda na půdy (5., doložené) a kázání na hradbách (9., kaplan, ne Středa: u skutečné osoby nic nevymýšlím). Tři postavy na ně reagují.
+- **Balanc:** sweep beze změny pořadí („všechno zapnout“ nikde nejlepší), testy 134/134.
+- **Ověřeno:** build, prohlížeč (obležení 5. týden: nová prosba s „Věděli jste?“ a šipkami).
 
 ### 2026-12-19 večer, 1c postavy se ozývají
 - **Uděláno:** týden po zodpovězené prosbě se ve zprávě purkmistra ozvou postavy, které o ni stály (portrét + jedna věta, zelená spokojenost, červená zlost); postoj v kartě postavy se počítá z týchž odpovědí. Zatím jen hlas, bez herního dopadu (Reigns-like dopad by chtěl Kubovo slovo).
