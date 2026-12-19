@@ -12,6 +12,11 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-19 večer, krok 3: velká polní bitva s vlastním vojskem
+- **Uděláno:** nová bitva „Bitva u Dubového brodu“ (vymyšlená, štítek „vymyšlená bitva, skutečné zbraně“): mapa 48 × 28 s řekou, třemi brody a mosty, lesy, vesnicí, tvůj tábor s korouhví na kopci. Vévoda má 14 oddílů a dvě vlny (5 a 6 oddílů). Před bitvou si za 900 zlatých najmeš vojsko ze 7 druhů (karta každého druhu: muži, výdrž, rychlost, dostřel, zbroj, silní a slabí proti komu, cena), za boje přichází 60 zlatých za minutu a nováčci se cvičí podle druhu 4 až 15 s, pak stojí v táboře. Nováčci mají jména „Kopiníci 3“.
+- **Sim:** `muster` u scénáře, příkazy `recruit` a `dismiss`, `gold`, `training`; polní AI pro stranu s korouhví (střelci drží místo, pěší jdou na nejbližší hrozbu do 12 polí od korouhve a přednostně na druh, který porážejí, a za příjem verbuje protitypy). Ladění: smíšené vojsko vyhraje, jen lučištníci nebo jen jízda prohrají; kopiníci zdraženi na 40 a slabší, pěchota ×1,3 na kopiníky. Pozor: AI se samými kopiníky nebo samými mečníky taky vyhraje (díky verbování protitypů), ověřit hraním.
+- **Ověřeno:** testy 146/146, build, prohlížeč: najímání v úvodu (plus, minus, pokladna), start, lišta verbování, nováček ve výcviku.
+
 ### 2026-12-19 večer, krok 2: ovládání myší jako v žánru
 - **Uděláno:** levé tlačítko vybírá oddíl, tažení levým kreslí rámeček a vybere všechny vlastní oddíly v něm, Shift přidává a ubírá; pravý klik je vždy rozkaz (jdi, útoč), pravé nebo prostřední tlačítko posouvá mapu; Ctrl/Cmd + číslo uloží skupinu, číslo ji vybere, Esc zruší výběr. Víc oddílů najednou drží rozestavení kolem cíle (stažené na 3 pole, `BATTLE.formationSpan`). Postoje: Drž místo (nehne se, bojuje s tím, kdo přijde), Braň (výchozí, do 3 polí), Útoč (sám vyráží do 8 polí), simulace `stance`. Dotyk beze změny (ťuknutí).
 - **Ověřeno:** testy 141/141 (postoje), build, prohlížeč Alesie: rámeček vybral 6 oddílů, pravý klik je poslal v rozestavení, postoj Útoč na všech 6, skupina 1 uložená a vyvolaná.

@@ -12,6 +12,13 @@ const run = (s: BattleState, ticks: number, ai: ('atk' | 'def')[] = []) => {
 const only = (s: BattleState, keep: (name: string) => boolean) => {
   for (const q of Object.values(s.squads)) if (!keep(q.name)) delete s.squads[q.id];
 };
+/** Field battles start without the player's army: buy a sensible mixed one before the start. */
+const ARMY = ['spearmen', 'spearmen', 'spearmen', 'spearmen', 'swords', 'swords', 'swords', 'archers', 'archers', 'archers', 'crossbows', 'knights', 'knights', 'infantry', 'infantry'] as const;
+const prep = (s: BattleState) => {
+  if (!BATTLES.find((b) => b.id === s.scenario)!.muster) return s;
+  for (const k of ARMY) dispatchBattle(s, { type: 'recruit', kind: k });
+  return s;
+};
 const byName = (s: BattleState, name: string) => Object.values(s.squads).find((q) => q.name === name)!;
 const idxOf = (s: BattleState, x: number, y: number) => y * s.w + x;
 const tileAtXY = (s: BattleState, x: number, y: number) => s.tiles[idxOf(s, Math.floor(x), Math.floor(y))];
@@ -191,7 +198,7 @@ describe('battle balance', () => {
       let wins = 0;
       let idleLosses = 0;
       for (const seed of [1, 2, 3]) {
-        const active = createBattle(b.id, seed);
+        const active = prep(createBattle(b.id, seed));
         while (!active.outcome && active.tick < 7000) {
           tickBattle(active, { ai: ['atk', 'def'] });
           if (b.player === 'atk') massedAssault(active);
@@ -243,6 +250,47 @@ describe('unit counters', () => {
     expect(t).toBeGreaterThan(0);
     expect(BATTLE.units.crossbows.pierce).toBe(true);
     expect(1 - (1 - BATTLE.units.swords.missileTaken) * BATTLE.pierceKeeps).toBeGreaterThan(BATTLE.units.swords.missileTaken);
+  });
+});
+
+describe('field battle muster', () => {
+  it('buys squads into the camp before the start, refunds them, and trains recruits during the battle', () => {
+    const s = createBattle('field');
+    const gold = s.gold!;
+    expect(dispatchBattle(s, { type: 'recruit', kind: 'spearmen' })).toBe(true);
+    expect(s.gold).toBe(gold - BATTLE.units.spearmen.cost);
+    const id = Object.values(s.squads).find((q) => q.name.startsWith('r_'))!.id;
+    expect(dispatchBattle(s, { type: 'dismiss', id })).toBe(true);
+    expect(s.gold).toBe(gold);
+    expect(dispatchBattle(s, { type: 'recruit', kind: 'cannon' })).toBe(false); // not on offer here
+    prep(s);
+    const before = Object.values(s.squads).filter((q) => q.side === 'def').length;
+    expect(before).toBe(ARMY.length);
+    tickBattle(s);
+    s.gold = 200;
+    expect(dispatchBattle(s, { type: 'recruit', kind: 'knights' })).toBe(true);
+    expect(s.gold).toBeCloseTo(200 - BATTLE.units.knights.cost);
+    expect(s.training).toHaveLength(1);
+    for (let i = 0; i < BATTLE.units.knights.train * 10 + 1; i++) tickBattle(s);
+    expect(s.training).toHaveLength(0);
+    expect(Object.values(s.squads).filter((q) => q.side === 'def' && q.kind === 'knights').length).toBeGreaterThanOrEqual(2);
+    expect(dispatchBattle(s, { type: 'dismiss', id: Object.values(s.squads).find((q) => q.side === 'def')!.id })).toBe(false); // too late
+  });
+  it('the make-up of the army matters: a mixed one holds, only archers or only horsemen do not', () => {
+    const play = (army: readonly string[]) => {
+      const s = createBattle('field', 1);
+      for (const k of army) dispatchBattle(s, { type: 'recruit', kind: k as never });
+      while (!s.outcome && s.tick < 7000) tickBattle(s, { ai: ['atk', 'def'] });
+      return s.outcome?.winner;
+    };
+    expect(play(ARMY)).toBe('def');
+    expect(play(Array(20).fill('archers'))).toBe('atk');
+    expect(play(Array(10).fill('knights'))).toBe('atk');
+  });
+  it('without an army the field is lost at once', () => {
+    const s = createBattle('field');
+    tickBattle(s);
+    expect(s.outcome?.winner).toBe('atk');
   });
 });
 
@@ -299,7 +347,7 @@ describe('continuous attack mode', () => {
       let wins = 0;
       let idleLosses = 0;
       for (const seed of [1, 2, 3]) {
-        const active = createBattle(b.id, seed, 'continuous');
+        const active = prep(createBattle(b.id, seed, 'continuous'));
         while (!active.outcome && active.tick < 7000) tickBattle(active, { ai: ['atk', 'def'] });
         if (active.outcome?.winner === b.player) wins++;
         const idle = createBattle(b.id, seed, 'continuous');
@@ -318,7 +366,7 @@ describe('skip to the next wave', () => {
   it('some battles have enemy waves', () => expect(withWaves.length).toBeGreaterThan(0));
   it('is offered only when no enemy can fight, and jumps to exactly the wave tick', () => {
     for (const b of withWaves) {
-      const s = createBattle(b.id);
+      const s = prep(createBattle(b.id));
       expect(nextEnemyWave(s), b.id).toBeNull(); // enemies on the field at the start
       only(s, (n) => !b.squads.some((q) => q.name === n && q.side === foeOf(b.id)));
       const wave = nextEnemyWave(s);

@@ -1,7 +1,7 @@
 // Battle mode: squads fighting over walls, gates and a flag. Fixed 10 Hz tick, seeded randomness, plain JSON
 // state, no Phaser. The same simulation runs real-time or in turns (the view pauses every BATTLE.turnTicks).
 
-import { BATTLE } from '../../config/balance';
+import { BATTLE, TICKS_PER_SECOND } from '../../config/balance';
 import { battleById, type BattleScenario, type Side, type SquadSpec, type UnitKind } from '../../config/battles';
 import { createRng, nextFloat, type RngState } from '../rng';
 
@@ -105,13 +105,23 @@ export interface BattleState {
   outcome: BattleOutcome;
   /** waves: reinforcements arrive in waves (default); continuous: they wait in a camp and leave in small groups. */
   mode?: BattleMode;
+  /** Field battles: gold to spend, recruits in training (ready at tick), and how many were raised (for names). */
+  gold?: number;
+  training?: { kind: UnitKind; ready: number }[];
+  raised?: number;
 }
 
 export type BattleMode = 'waves' | 'continuous';
 
 export type Stance = 'hold' | 'guard' | 'charge';
 
-export type BattleCommand = { type: 'order'; id: number; order: Order } | { type: 'stance'; id: number; stance: Stance };
+export type BattleCommand =
+  | { type: 'order'; id: number; order: Order }
+  | { type: 'stance'; id: number; stance: Stance }
+  /** Field battles: pay for a squad; before the battle starts (tick 0) it stands in the camp at once, later it trains first. */
+  | { type: 'recruit'; kind: UnitKind }
+  /** Field battles, before the start only: dismiss a mustered squad and get the gold back. */
+  | { type: 'dismiss'; id: number };
 
 /** Radius in which an idle squad goes after enemies on its own, by stance. */
 function engageRadius(q: Squad): number {
@@ -157,6 +167,11 @@ export function createBattle(id: string, seed = 1, mode: BattleMode = 'waves'): 
     flag, capture: 0, mapVersion: 0, fx: [], fires: [], notes: [], eventsDone: [], opened: [], alarm: !sc.asleep, alarmTick: -1, outcome: null,
   };
   for (const q of sc.squads) addSquad(s, q);
+  if (sc.muster) {
+    s.gold = sc.muster.budget;
+    s.training = [];
+    s.raised = 0;
+  }
   if (mode === 'continuous') {
     s.mode = mode;
     const foe: Side = sc.player === 'atk' ? 'def' : 'atk';
@@ -175,6 +190,37 @@ export function createBattle(id: string, seed = 1, mode: BattleMode = 'waves'): 
     });
   }
   return s;
+}
+
+/** Field battles: pays for a squad of this kind (see the 'recruit' command). */
+function recruit(s: BattleState, kind: UnitKind): boolean {
+  const m = scenarioOf(s).muster;
+  if (!m || s.outcome || !m.kinds.includes(kind) || (s.gold ?? 0) < U[kind].cost) return false;
+  s.gold = (s.gold ?? 0) - U[kind].cost;
+  if (s.tick === 0) placeRecruit(s, kind);
+  else (s.training ??= []).push({ kind, ready: s.tick + U[kind].train * TICKS_PER_SECOND });
+  return true;
+}
+
+/** A recruit takes the next free camp spot (spots are reused round-robin when all are taken). */
+function placeRecruit(s: BattleState, kind: UnitKind): void {
+  const sc = scenarioOf(s);
+  const camp = sc.muster!.camp;
+  const n = (s.raised = (s.raised ?? 0) + 1);
+  const taken = (x: number, y: number) => Object.values(s.squads).some((q) => Math.floor(q.x) === x && Math.floor(q.y) === y);
+  const spot = camp.find(([x, y]) => !taken(x, y)) ?? camp[n % camp.length];
+  addSquad(s, { side: sc.player, kind, name: `r_${kind}_${n}`, x: spot[0], y: spot[1] });
+}
+
+/** Field battles: income and recruits finishing their training. */
+function runMuster(s: BattleState, sc: BattleScenario): void {
+  if (!sc.muster) return;
+  s.gold = (s.gold ?? 0) + sc.muster.income / (60 * TICKS_PER_SECOND);
+  if (!s.training?.length) return;
+  const done = s.training.filter((t) => t.ready <= s.tick);
+  if (!done.length) return;
+  s.training = s.training.filter((t) => t.ready > s.tick);
+  for (const t of done) placeRecruit(s, t.kind);
 }
 
 /** Puts a new squad on the field (recruits, tests). Returns its id. */
@@ -311,6 +357,15 @@ export function men(q: Squad): number {
 
 // ---------- commands ----------
 export function dispatchBattle(s: BattleState, cmd: BattleCommand): boolean {
+  if (cmd.type === 'recruit') return recruit(s, cmd.kind);
+  if (cmd.type === 'dismiss') {
+    const d = s.squads[cmd.id];
+    const sc = scenarioOf(s);
+    if (!sc.muster || s.tick > 0 || !d || d.side !== sc.player || !d.name.startsWith('r_')) return false;
+    delete s.squads[cmd.id];
+    s.gold = (s.gold ?? 0) + U[d.kind].cost;
+    return true;
+  }
   const q = s.squads[cmd.id];
   if (!q || q.routed || s.outcome) return false;
   if (cmd.type === 'stance') {
@@ -344,6 +399,7 @@ export function tickBattle(s: BattleState, opt: TickOptions = {}): void {
   s.tick++;
   if (s.tick % 10 === 1) for (const side of aiSides) runAi(s, side);
   runEvents(s, sc);
+  runMuster(s, sc);
   for (const q of alive(s)) if (s.squads[q.id]) actSquad(s, q);
   separate(s);
   s.fx = s.fx.filter((f) => s.tick - f.t < 14);
@@ -853,7 +909,9 @@ function checkOutcome(s: BattleState, sc: BattleScenario): void {
   const atk = alive(s, 'atk').filter((q) => !q.routed && (U[q.kind].melee > 0 || U[q.kind].ranged > 0));
   const def = alive(s, 'def').filter((q) => !q.routed);
   // Reinforcements still on their way keep the battle open.
-  const coming = (side: Side) => sc.events.some((e, i) => e.kind === 'spawn' && !s.eventsDone.includes(i) && e.squads.some((q) => q.side === side));
+  const coming = (side: Side) =>
+    sc.events.some((e, i) => e.kind === 'spawn' && !s.eventsDone.includes(i) && e.squads.some((q) => q.side === side)) ||
+    (side === sc.player && !!s.training?.length);
   if (!atk.length && !coming('atk')) s.outcome = { winner: 'def', reason: 'routed' };
   else if (!def.length && !coming('def')) s.outcome = { winner: 'atk', reason: 'routed' };
   if (s.outcome) return;
@@ -906,7 +964,8 @@ export function insideMask(s: BattleState): Uint8Array {
 function runAi(s: BattleState, side: Side): void {
   const sc = scenarioOf(s);
   const mine = alive(s, side).filter((q) => !q.routed && !q.held);
-  if (side === 'atk') attackAi(s, sc, mine);
+  if (sc.muster && side === sc.player) fieldAi(s, side, mine);
+  else if (side === 'atk') attackAi(s, sc, mine);
   else defendAi(s, mine);
 }
 
@@ -1097,6 +1156,44 @@ function defendAi(s: BattleState, mine: Squad[]): void {
       }
     }
     if (dist(q, { x: q.homeX, y: q.homeY }) > 1 && q.order.t !== 'move') q.order = { t: 'move', x: q.homeX, y: q.homeY };
+  }
+}
+
+/**
+ * Open-field AI for the side that holds the flag (stands in for a player in tests and runs a field army):
+ * shooters hold a line in front of the flag, melee squads wait near it and go for the closest enemy that comes
+ * within reach, preferring the kind they beat.
+ */
+function fieldAi(s: BattleState, side: Side, mine: Squad[]): void {
+  const foes = alive(s, side === 'atk' ? 'def' : 'atk').filter((q) => !q.routed && !q.held);
+  const guard = BATTLE.fieldGuard;
+  const threats = foes.filter((f) => dist(f, s.flag) < guard);
+  // Spend the income on the kind that beats the enemy's strongest arm (two in training at most).
+  const m = scenarioOf(s).muster;
+  if (m && s.tick > 0 && (s.training?.length ?? 0) < 2 && foes.length) {
+    const byKind = new Map<UnitKind, number>();
+    for (const f of foes) byKind.set(f.kind, (byKind.get(f.kind) ?? 0) + men(f));
+    const main = [...byKind].sort((a, b) => b[1] - a[1])[0][0];
+    const pickKind = U[main].ranged > 0 ? 'knights' : m.kinds.reduce((a, k) => ((BATTLE.vs[k]?.[main] ?? 1) > (BATTLE.vs[a]?.[main] ?? 1) ? k : a), m.kinds[0]);
+    if ((s.gold ?? 0) >= U[pickKind].cost) recruit(s, pickKind);
+  }
+  for (const q of mine) {
+    const st = U[q.kind];
+    if (st.ranged > 0) {
+      q.stance = 'hold';
+      continue; // shoots whatever comes into range from where it stands
+    }
+    const cur = q.order.t === 'attack' ? s.squads[q.order.id] : undefined;
+    if (cur && !cur.routed && dist(cur, s.flag) < guard + 3) continue;
+    // Pick the threat this squad does best against (counter bonus), then the closest one.
+    let best: Squad | undefined;
+    let bs = -Infinity;
+    for (const f of threats) {
+      const score = (BATTLE.vs[q.kind]?.[f.kind] ?? 1) * 10 - dist(q, f) - (BATTLE.vs[f.kind]?.[q.kind] ?? 1) * 6;
+      if (score > bs) { bs = score; best = f; }
+    }
+    if (best) q.order = { t: 'attack', id: best.id };
+    else if (q.order.t !== 'move' && dist(q, { x: q.homeX, y: q.homeY }) > 1) q.order = { t: 'move', x: q.homeX, y: q.homeY };
   }
 }
 

@@ -1,6 +1,6 @@
 // In-game text (Czech) for the scenario menu, crisis mode and battle mode. Code refers to keys only.
 
-export type ScenarioTag = 'history' | 'book' | 'myth' | 'fiction';
+export type ScenarioTag = 'history' | 'book' | 'myth' | 'fiction' | 'field';
 
 /** Czech plural: 1 muž, 2 to 4 muži, 5 and more (and 0) mužů. Returns the number with the right form. */
 export function plural(n: number, one: string, few: string, many: string): string {
@@ -33,7 +33,7 @@ export const SC = {
     weeks: (n: number) => `${n} týdnů`,
     hours: (n: number) => `${n} hodin`,
     minutes: (n: number) => `asi ${n} min`,
-    tag: { history: 'historické, zjednodušené', book: 'podle knihy', myth: 'mýtus', fiction: 'vymyšlené město, skutečná opatření' } as Record<ScenarioTag, string>,
+    tag: { history: 'historické, zjednodušené', book: 'podle knihy', myth: 'mýtus', fiction: 'vymyšlené město, skutečná opatření', field: 'vymyšlená bitva, skutečné zbraně' } as Record<ScenarioTag, string>,
     soon: 'připravuje se',
   },
 

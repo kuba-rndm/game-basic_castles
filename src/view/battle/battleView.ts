@@ -65,6 +65,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         <div class="sc-ticker" data-k="ticker"></div>
         <div class="sc-cardsb" data-k="cards"></div>
         <button class="sc-bigturn" data-turn="1" data-k="bigturn" hidden></button>
+        <div class="sc-recruit" data-k="recruit" hidden></div>
         <div class="sc-hint" data-k="hint"></div>
       </footer>
       <div class="sc-modal" data-k="modal"></div>
@@ -247,7 +248,17 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
-    if (b.dataset.bmode) {
+    if (b.dataset.recruit) {
+      dispatchBattle(s, { type: 'recruit', kind: b.dataset.recruit as Squad['kind'] });
+      if (!started) { showIntro(); renderUi(); return; }
+    } else if (b.dataset.dismiss) {
+      const last = mine().filter((x) => x.kind === b.dataset.dismiss).pop();
+      if (last) dispatchBattle(s, { type: 'dismiss', id: last.id });
+      roster = roster.filter((r) => s.squads[r.id]);
+      showIntro();
+      renderUi();
+      return;
+    } else if (b.dataset.bmode) {
       mode = b.dataset.bmode as BattleMode;
       turnMode = mode === 'continuous' ? false : matchMedia('(pointer: coarse)').matches;
       s = createBattle(id, seed, mode);
@@ -381,7 +392,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     const cards = `<button class="sc-ucard sc-all ${selectAll ? 'on' : ''}" data-all="1"><b>${U.all}</b><small>${U.allHint}</small></button>` + roster
       .map((r) => {
         const x = s.squads[r.id];
-        const title = T.units[r.name] ?? r.name;
+        const title = unitName(r.name);
         if (!x) return `<button class="sc-ucard gone" disabled><b>${title}</b><small>${BT.kind[r.kind]} · ${U.fallen}</small><span class="sc-hp"><i style="width:0"></i></span><span class="sc-mor"><i style="width:0"></i></span></button>`;
         const m = men(x);
         const pct = Math.round((x.hp / x.maxHp) * 100);
@@ -392,6 +403,12 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
           <span class="sc-hp" title="${U.barMen}"><i style="width:${pct}%"></i></span><span class="sc-mor" title="${U.morale}"><i style="width:${mor}%"></i></span></button>`;
       })
       .join('');
+    if (sc.muster) {
+      const rb = q('recruit');
+      rb.hidden = !started || !!s.outcome;
+      const html = recruitBar();
+      if (rb.dataset.html !== html) { rb.innerHTML = html; rb.dataset.html = html; }
+    }
     const cardsEl = q('cards');
     if (cardsEl.dataset.html !== cards) { cardsEl.innerHTML = cards; cardsEl.dataset.html = cards; }
     const tk = events.slice(-3).join(' · ');
@@ -411,13 +428,61 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     q('caplabel').textContent = s.capture > 0 ? (sc.player === 'atk' ? U.capYou : U.capEnemy) : U.capture;
     const sel = targetsNow();
     const foe = inspect !== null ? s.squads[inspect] : undefined;
-    const foeText = foe ? ` · ${U.enemy}: <b>${T.units[foe.name] ?? foe.name}</b> (${BT.kind[foe.kind]}, ${U.men(men(foe))}${foe.routed ? `, ${U.routed}` : ''})` : '';
+    const foeText = foe ? ` · ${U.enemy}: <b>${unitName(foe.name)}</b> (${BT.kind[foe.kind]}, ${U.men(men(foe))}${foe.routed ? `, ${U.routed}` : ''})` : '';
     const touch = matchMedia('(pointer: coarse)').matches;
     const stanceNow = sel.length && sel.every((x) => (x.stance ?? 'guard') === (sel[0].stance ?? 'guard')) ? sel[0].stance ?? 'guard' : '';
     const stances = (['hold', 'guard', 'charge'] as Stance[]).map((k) => `<button data-stance="${k}" class="${stanceNow === k ? 'on' : ''}" title="${U.stanceHint[k]}">${U.stance[k]}</button>`).join('');
     const count = sel.length > 1 ? `<b>${U.picked(sel.length)}</b> · ` : '';
     const hint = (sel.length ? `${count}${touch ? U.helpShort : U.helpMouse} <button data-hold="1">${U.hold}</button> <span class="sc-stances">${U.stanceLabel} ${stances}</span>` : ordersGiven > 0 ? U.helpPick : touch ? U.helpTouch : U.help) + foeText;
     if (q('hint').dataset.html !== hint) { q('hint').innerHTML = hint; q('hint').dataset.html = hint; }
+  }
+
+  /** Squad title: from the scenario texts, or for recruits "Kopiníci 3". */
+  function unitName(n: string): string {
+    if (T.units[n]) return T.units[n];
+    const m = /^r_(\w+)_(\d+)$/.exec(n);
+    if (!m) return n;
+    const k = BT.kind[m[1] as Squad['kind']] ?? m[1];
+    return `${k[0].toUpperCase()}${k.slice(1)} ${m[2]}`;
+  }
+
+  /** One recruitable kind: stats, what it beats and what beats it. */
+  function kindInfo(k: Squad['kind']): string {
+    const M = U.muster;
+    const st = BATTLE.units[k];
+    const strong = Object.entries(BATTLE.vs[k] ?? {}).filter(([, v]) => v > 1).map(([t]) => BT.kindPl[t as Squad['kind']]);
+    const weak = Object.entries(BATTLE.vs).filter(([, row]) => (row[k] ?? 1) > 1).map(([a]) => BT.kindPl[a as Squad['kind']]);
+    if (st.ranged > 0) weak.push(BT.kindPl.knights);
+    const extra = [M.armor(st.armor), 'pierce' in st ? M.pierce : ''].filter(Boolean).join(' · ');
+    return `<small>${M.stats(st.men, st.hp * st.men, M.speed(st.speed), st.range)}${extra ? ` · ${extra}` : ''}</small>
+      ${strong.length ? `<small class="pos">${M.strong} ${[...new Set(strong)].join(', ')}</small>` : ''}${weak.length ? `<small class="neg">${M.weak} ${[...new Set(weak)].join(', ')}</small>` : ''}`;
+  }
+
+  /** Before a field battle: buy the army with the budget. */
+  function musterPanel(): string {
+    const m = sc.muster!;
+    const M = U.muster;
+    const own = mine();
+    const rows = m.kinds
+      .map((k) => {
+        const st = BATTLE.units[k];
+        const n = own.filter((x) => x.kind === k).length;
+        return `<div class="sc-mrow"><div class="sc-mkind"><b>${BT.kind[k][0].toUpperCase()}${BT.kind[k].slice(1)}</b> <span class="sc-mcost">${st.cost} zl.</span>${kindInfo(k)}</div>
+          <div class="sc-mctl"><button data-dismiss="${k}" ${n ? '' : 'disabled'} aria-label="${M.remove}">−</button><b>${n}</b><button data-recruit="${k}" ${(s.gold ?? 0) >= st.cost ? '' : 'disabled'} aria-label="${M.add}">+</button></div></div>`;
+      })
+      .join('');
+    return `<div class="sc-muster"><div class="sc-mhead"><h3>${M.title}</h3><b>${M.gold(s.gold ?? 0)}</b></div>${rows}${own.length ? '' : `<p class="sc-warn">${M.none}</p>`}</div>`;
+  }
+
+  /** During a field battle: recruit with the income; recruits train in the camp first. */
+  function recruitBar(): string {
+    const m = sc.muster!;
+    const M = U.muster;
+    const btns = m.kinds
+      .map((k) => `<button data-recruit="${k}" ${(s.gold ?? 0) >= BATTLE.units[k].cost ? '' : 'disabled'} title="${BT.kind[k]}: ${M.train(BATTLE.units[k].train)}">${BT.kind[k]} <small>${BATTLE.units[k].cost}</small></button>`)
+      .join('');
+    const tr = s.training?.length ? ` · ${M.training(s.training.length)}` : '';
+    return `<span class="sc-rgold">${M.gold(s.gold ?? 0)} (${M.income(m.income)})${tr}</span> <span class="sc-rlabel">${M.bar}</span> ${btns}`;
   }
 
   function modePicker(): string {
@@ -430,7 +495,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     const m = q('modal');
     m.hidden = false;
     m.innerHTML = `<div class="sc-mcard"><div class="sc-plabel">${SC.menu.tag[T.tag]} · ${BT.ui[sc.player === 'atk' ? 'youAttack' : 'youDefend']}</div><h2>${T.name}</h2>
-      <p>${T.intro}</p><p><b>${T.goal}</b></p>${modes ? modePicker() : ''}<p class="sc-hist">${U.help}</p>
+      <p>${T.intro}</p><p><b>${T.goal}</b></p>${modes ? modePicker() : ''}${sc.muster ? musterPanel() : ''}<p class="sc-hist">${U.help}</p>
       <div class="sc-mbtns"><button data-start="1" class="sc-primary">${U.start}</button><a class="sc-btn" href="?">${U.menu}</a></div></div>`;
   }
 
@@ -516,7 +581,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
 
   /** Turns what just happened in the simulation into short lines for the ticker (and red toasts for own losses). */
   function trackEvents(): void {
-    const name = (n: string) => T.units[n] ?? n;
+    const name = unitName;
     const seen = new Set<number>();
     for (const x of Object.values(s.squads)) {
       seen.add(x.id);
@@ -646,7 +711,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       drawIcon(x.kind, bx - 19, by - 6, x.side === sc.player ? '#cfe0ff' : '#ffc9b0');
       if (x.id === selected) {
         // Name of the selected squad right above it.
-        const label = T.units[x.name] ?? x.name;
+        const label = unitName(x.name);
         ctx.font = 'bold 11px sans-serif';
         const tw = Math.ceil(ctx.measureText(label).width);
         ctx.fillStyle = 'rgba(30, 24, 20, 0.85)';

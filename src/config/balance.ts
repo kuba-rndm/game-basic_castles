@@ -275,6 +275,8 @@ export const BATTLE = {
   chargeRadius: 8,
   /** A group moved together keeps its arrangement, squeezed to at most this many tiles from its middle. */
   formationSpan: 3,
+  /** Field battles: the flag holder's AI meets enemies that come this close to the flag (tiles). */
+  fieldGuard: 12,
   /** Range bonus on walls and towers (tiles). */
   wallRange: 0,
   towerRange: 1,
@@ -284,6 +286,7 @@ export const BATTLE = {
     knights: { archers: 1.5, gunners: 1.5, catapult: 1.5, cannon: 1.5, crossbows: 1.5, swords: 1.7 },
     spearmen: { knights: 2.5 },
     swords: { infantry: 1.3, militia: 1.4, spearmen: 1.5 },
+    infantry: { spearmen: 1.3 },
   } as Record<string, Record<string, number>>,
   /** Range bonus for shooters standing on a hill (tiles). */
   hillRange: 1,
@@ -328,7 +331,7 @@ export const BATTLE = {
     catapult: { men: 8, hp: 16, melee: 0, ranged: 0, range: 14, speed: 0.03, siege: 70, reload: 90, missileTaken: 0.6, armor: 1, cost: 120, train: 30 },
     cannon: { men: 8, hp: 16, melee: 0, ranged: 0, range: 16, speed: 0.03, siege: 90, reload: 130, missileTaken: 0.6, armor: 1, cost: 150, train: 35 },
     /** Long spears: cheap, slow, the answer to horsemen. */
-    spearmen: { men: 30, hp: 10, melee: 0.04, ranged: 0, range: 0, speed: 0.078, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 35, train: 7 },
+    spearmen: { men: 30, hp: 10, melee: 0.034, ranged: 0, range: 0, speed: 0.078, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 40, train: 7 },
     /** Armoured swordsmen: few, expensive, hard to kill with arrows or in the press. */
     swords: { men: 20, hp: 14, melee: 0.07, ranged: 0, range: 0, speed: 0.072, siege: 0, reload: 1, missileTaken: 0.55, armor: 0.7, cost: 75, train: 12 },
     /** Crossbows: shorter range and slow to span, but the bolt goes through armour. */

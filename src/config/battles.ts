@@ -62,6 +62,11 @@ export interface BattleScenario {
   season?: number;
   /** Clock shown in the HUD: hour at tick 0 and at the time limit (purely cosmetic). */
   clock?: [number, number];
+  /**
+   * Field battle with your own army: buy squads for `budget` gold before the battle (they stand in the camp at
+   * once), then recruit more with `income` gold per minute; recruits appear in the camp after their training time.
+   */
+  muster?: { budget: number; income: number; kinds: UnitKind[]; camp: [number, number][] };
 }
 
 export const BATTLES: BattleScenario[] = [
@@ -568,6 +573,82 @@ export const BATTLES: BattleScenario[] = [
       { kind: 'spawn', tick: 1500, squads: [
         { side: 'atk', kind: 'knights', name: 'isenburg', x: 35, y: 10, men: 10, morale: 120 },
         { side: 'atk', kind: 'ladders', name: 'dismounted3', x: 34, y: 12, men: 14 },
+      ] },
+    ],
+  },
+  {
+    id: 'field',
+    look: { atk: 'medieval', def: 'medieval' },
+    season: 2,
+    player: 'def',
+    timeLimit: 4800,
+    stormAfter: 250,
+    clock: [9, 13],
+    muster: {
+      budget: 900,
+      income: 60,
+      kinds: ['militia', 'spearmen', 'infantry', 'swords', 'archers', 'crossbows', 'knights'],
+      camp: [[9, 11], [7, 11], [11, 11], [5, 11], [3, 11], [9, 13], [7, 13], [11, 13], [5, 13], [3, 13], [9, 15], [7, 15], [11, 15], [5, 15], [3, 15], [9, 17], [7, 17], [11, 17], [5, 17], [3, 17], [9, 9], [7, 9], [11, 9], [5, 9], [3, 9], [9, 19], [7, 19], [11, 19], [5, 19], [3, 19]],
+    },
+    map: [
+      '..............,...............~~.......,........',
+      '.............,......T....,....~~....,..........,',
+      '...,.....,..,..,..TTTTT...,..,~~......,...,..,..',
+      '...,......,.......TTTTT..,....~~..,.,..,........',
+      ',..........,.....TTTTTTT,.,...~~................',
+      '..................TTTTT...,...==.....,.....,....',
+      '..................TTTTT.......==.......,........',
+      '...,................T...,.....~~......T........,',
+      '.hhhhhhhhhhhh.............H...~~...,.TTT,.......',
+      '.hhhhhhhhhhhh..T,......,....,.~~....TTTTT...,...',
+      '.hhhhhhhhhhhh.TTT...,.........~~....,TTT........',
+      '.hhhhhhhhhhhh..T.........H....~~......T...,hhhh.',
+      '.hhhhhhhhhhhh............,....~~...,.,.....hhhh.',
+      '.hhhhhhhhhhhh.................==..,,.......hhhh.',
+      '.hhhhhF=========================================',
+      '.hhhhhhhhhhhh.................==.,....,....hhhh.',
+      '.hhhhhhhhhhhh.................~~...........hhhh.',
+      '.hhhhhhhhhhhh....H.H.....,,...~~...........hhhh.',
+      ',hhhhhhhhhhhh..........,......~~...,....T,......',
+      '.hhhhhhhhhhhh,...H...,,,......~~,.....TTTTT.....',
+      '.hhhhhhhhhhhh.,.......T..,....~~....,.TTTTT.....',
+      '..,...........,.....TTTTT.....==.....TTTTTTT....',
+      '........,..,........TTTTT.....==......TTTTT.....',
+      '...,...............TTTTTTT....~~......TTTTT.....',
+      '....,........,......TTTTT.....~~........T.......',
+      '...............,....TTTTT.....~~.....,.....,....',
+      '...,..................T.......~~...,.......,....',
+      '....,......................,.,~~................',
+    ],
+    squads: [
+      { side: 'atk', kind: 'infantry', name: 'foot', x: 40, y: 12 },
+      { side: 'atk', kind: 'infantry', name: 'foot2', x: 40, y: 16 },
+      { side: 'atk', kind: 'spearmen', name: 'spears', x: 42, y: 13 },
+      { side: 'atk', kind: 'spearmen', name: 'spears2', x: 42, y: 15 },
+      { side: 'atk', kind: 'archers', name: 'bows', x: 44, y: 12 },
+      { side: 'atk', kind: 'archers', name: 'bows2', x: 44, y: 16 },
+      { side: 'atk', kind: 'crossbows', name: 'xbows', x: 45, y: 14 },
+      { side: 'atk', kind: 'knights', name: 'horse', x: 38, y: 6 },
+      { side: 'atk', kind: 'knights', name: 'horse2', x: 38, y: 22 },
+      { side: 'atk', kind: 'swords', name: 'guard', x: 43, y: 14, aura: true },
+      { side: 'atk', kind: 'infantry', name: 'foot5', x: 39, y: 10 },
+      { side: 'atk', kind: 'infantry', name: 'foot6', x: 39, y: 18 },
+      { side: 'atk', kind: 'swords', name: 'guard4', x: 41, y: 14 },
+      { side: 'atk', kind: 'archers', name: 'bows4', x: 45, y: 10 },
+    ],
+    events: [
+      { kind: 'spawn', tick: 1500, squads: [
+        { side: 'atk', kind: 'knights', name: 'horse3', x: 46, y: 5 },
+        { side: 'atk', kind: 'infantry', name: 'foot3', x: 46, y: 13 },
+        { side: 'atk', kind: 'infantry', name: 'foot4', x: 46, y: 15 },
+        { side: 'atk', kind: 'archers', name: 'bows3', x: 46, y: 22 },
+      ] },
+      { kind: 'spawn', tick: 3000, squads: [
+        { side: 'atk', kind: 'swords', name: 'guard2', x: 46, y: 13 },
+        { side: 'atk', kind: 'swords', name: 'guard3', x: 46, y: 15 },
+        { side: 'atk', kind: 'spearmen', name: 'spears3', x: 46, y: 12 },
+        { side: 'atk', kind: 'crossbows', name: 'xbows2', x: 46, y: 16 },
+        { side: 'atk', kind: 'knights', name: 'horse4', x: 46, y: 22 },
       ] },
     ],
   },

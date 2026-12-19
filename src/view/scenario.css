@@ -229,3 +229,23 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-voice img { width: 32px; height: 32px; image-rendering: pixelated; border-radius: 3px; flex: none; }
 .sc-voice.down b { color: #8a2e1e; }
 .sc-voice.up b { color: #3f6b2a; }
+
+/* Field battle: mustering the army before the battle, recruiting during it. */
+.sc-muster { margin: 10px 0; text-align: left; }
+.sc-mhead { display: flex; justify-content: space-between; align-items: baseline; }
+.sc-mhead h3 { margin: 0; font-family: var(--head); font-size: 18px; }
+.sc-mrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(200, 150, 62, 0.2); }
+.sc-mkind small { display: block; font-size: 12px; color: var(--ink2); line-height: 1.3; }
+.sc-mkind small.pos { color: #9fd07a; }
+.sc-mkind small.neg { color: #e88a6a; }
+.sc-mcost { font-size: 12px; color: #d9b24f; margin-left: 4px; }
+.sc-mctl { display: flex; align-items: center; gap: 8px; flex: none; }
+.sc-mctl button { min-width: 36px; min-height: 36px; font-size: 18px; padding: 0; }
+.sc-mctl b { min-width: 18px; text-align: center; }
+.sc-warn { color: #e88a6a; font-size: 13px; }
+.sc-recruit { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12.5px; padding: 4px 0; }
+.sc-recruit button { padding: 3px 8px; font-size: 12.5px; }
+.sc-recruit button small { color: #d9b24f; }
+.sc-rgold { color: #d9b24f; font-weight: 600; margin-right: 6px; }
+.sc-rlabel { color: var(--ink2); }
+.sc-recruit[hidden] { display: none; }
