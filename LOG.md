@@ -13,6 +13,10 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-19 odpoledne, 3c „Věděli jste?“
+- **Uděláno:** u 15 vyhlášek a 11 proseb ve všech 5 krizích rámeček „Věděli jste?“ s jednou větou reálie, jen z `docs/scenare-fakta.md` (`src/config/facts.cs.ts`; co rešerše nemá, nemá ani větu). Na mobilu se hlavička Vyhlášky zalamuje.
+- **Ověřeno:** testy 126/126, build, prohlížeč desktop a 375 px (obležené Brno).
+
 ### 2026-12-19 odpoledne, sobotní plán: vyhlášky jako přepínače (boční session z víkendové hlavní)
 - **Stav:** `projekty.md` byl zastaralý (29. 11., výběr grafiky); platí tenhle LOG (G5 vybraná 30. 11.). Řádek opraven. Design artefakt nemá žádné komentáře.
 - **Otázky Kubovi:** 4 otázky v Ke schválení, deck Denní 19. 12. (`hra-1219-*`): brzda vyhlášek, čísla vs směr dopadů, mapka, nepřetržitý režim. Stavím podle tipů, dokud neodpoví.
