@@ -223,3 +223,9 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 /* Chronicle of your rule in the end card. */
 .sc-chron { max-height: 220px; overflow: auto; margin: 0 0 10px; padding-left: 0; list-style: none; font-size: 14px; line-height: 1.4; text-align: left; }
 .sc-chron li { padding: 3px 0; border-bottom: 1px solid rgba(200, 150, 62, 0.18); }
+
+/* A character speaks up in the report a week after their petition. */
+.sc-voice { display: flex; gap: 8px; align-items: center; font-style: italic; }
+.sc-voice img { width: 32px; height: 32px; image-rendering: pixelated; border-radius: 3px; flex: none; }
+.sc-voice.down b { color: #8a2e1e; }
+.sc-voice.up b { color: #3f6b2a; }

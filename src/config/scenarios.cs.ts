@@ -106,6 +106,10 @@ export const SC = {
     foodWeeks: (w: number) => (w >= 20 ? 'na dlouho' : w <= 0.02 ? 'došlo' : w < 1 ? 'na pár dní' : `na ${Math.floor(w)} týd.`),
     decreesTitle: 'Vyhlášky',
     didYouKnow: 'Věděli jste?',
+    voices: {
+      up: ['„Tohle jste rozhodl dobře, Vaše Milosti.“', '„Lidé o vás mluví s úctou.“', '„Měl jste pravdu. Na to se nezapomíná.“'],
+      down: ['„Tohle si lidé zapamatují, Vaše Milosti.“', '„Tak snadno se to neodpouští.“', '„Příště nás snad vyslechnete líp.“'],
+    },
     chronicle: {
       title: 'Kronika tvé vlády',
       turn: (n: number, hourly: boolean) => `${n}. ${hourly ? 'hodina' : 'týden'}:`,

@@ -230,6 +230,23 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     return tiles.join('');
   }
 
+  /** A week after a petition was answered, the people who cared about it speak up (a quote with their face). */
+  function voices(): string {
+    const h = s.history[s.history.length - 2];
+    if (!h?.answer) return '';
+    const [pid, cid] = h.answer;
+    const V = C.voices;
+    return (PEOPLE[sc.id] ?? [])
+      .filter((p) => p.likes[pid])
+      .map((p) => {
+        const pleased = p.likes[pid].includes(cid);
+        const pool = pleased ? V.up : V.down;
+        const line = pool[(p.id.length + s.week) % pool.length];
+        return `<p class="sc-voice ${pleased ? 'up' : 'down'}"><img src="${portrait(sc.id + p.id, p.look)}" alt=""><span><b>${esc(p.name)}:</b> ${line}</span></p>`;
+      })
+      .join('');
+  }
+
   function renderLetter(prev: WeekLog | undefined): string {
     if (!prev) return `<h3>${T.name}</h3><p class="sc-intro">${T.intro}</p><p class="sc-goal">${sc.fire ? C.goalFire : sc.siege ? C.goalSiege : C.goal(sc.weeks)}</p><p class="sc-how">${C.how}</p><p class="sc-sign">${esc(T.mayor)}</p>`;
     const R = C.report;
@@ -247,7 +264,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       if (prev.unpaid) lines.push(R.siegeUnpaid);
       const m = s.order >= 50 ? R.siegeMood.calm : s.order >= 25 ? R.siegeMood.uneasy : R.siegeMood.angry;
       lines.push(m[s.week % m.length]);
-      return `<div class="sc-lhead">${C.reportSiege} · ${C.week(s.week, sc.weeks)}</div><p>${C.letterOpenSiege}</p>${lines.map((l) => `<p>${l}</p>`).join('')}<p class="sc-sign">${R.sign(esc(T.mayor))}</p>`;
+      return `<div class="sc-lhead">${C.reportSiege} · ${C.week(s.week, sc.weeks)}</div><p>${C.letterOpenSiege}</p>${lines.map((l) => `<p>${l}</p>`).join('')}${voices()}<p class="sc-sign">${R.sign(esc(T.mayor))}</p>`;
     }
     if (sc.fire) {
       lines.push(prev.lit && prev.lit >= 0.5 ? R.fireLit(Math.round(prev.lit)) : R.fireNoLit);
@@ -258,7 +275,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       if (prev.unpaid) lines.push(R.fireUnpaid);
       const m = s.order >= 50 ? R.fireMood.calm : s.order >= 25 ? R.fireMood.uneasy : R.fireMood.angry;
       lines.push(m[s.week % m.length]);
-      return `<div class="sc-lhead">${C.reportHour} · ${C.hour(s.week, sc.weeks)}</div>${lines.map((l) => `<p>${l}</p>`).join('')}<p class="sc-sign">${R.sign(esc(T.mayor))}</p>`;
+      return `<div class="sc-lhead">${C.reportHour} · ${C.hour(s.week, sc.weeks)}</div>${lines.map((l) => `<p>${l}</p>`).join('')}${voices()}<p class="sc-sign">${R.sign(esc(T.mayor))}</p>`;
     }
     if (prev.temp !== undefined) lines.push(R.temp(prev.temp));
     if (prev.harvested > 0) lines.push(R.harvest(Math.round(prev.harvested)));
@@ -275,7 +292,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     lines.push(mood[s.week % mood.length]);
     return `<div class="sc-lhead">${C.reportTitle} · ${C.week(s.week, sc.weeks)}</div>
       <p>${C.letterOpen}</p>${lines.map((l) => `<p>${l}</p>`).join('')}
-      <p class="sc-sign">${R.sign(esc(T.mayor))}</p>`;
+      ${voices()}<p class="sc-sign">${R.sign(esc(T.mayor))}</p>`;
   }
 
   function renderPetition(): string {
