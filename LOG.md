@@ -3,12 +3,12 @@
 Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projects`. Interní, nesdílet. Bez cen, hesel a osobních údajů.
 
 ## Stav teď
-- Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“); vedle toho sobotní plán krizí (hotový).
-- Poslední hotové (19. 12., vše na `main` a na Pages): 12 druhů jednotek (nově kopiníci, mečníci, kušiníci) se zbrojí, cenou, výcvikem a tabulkou protitypů; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním. Krize: 5 vyhlášek jako přepínače, postavy, prosby jako karty, kronika. Testy 146/146.
-- Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11.), Kronika 2 přes `?style=kronika2`.
-- Čeká na Kubu: 6 otázek v Ke schválení (deck Denní 19. 12., `hra-1219-*`), postaveno podle tipů; hlavní: kam dál s polními bitvami (tip: tažení 4 až 5 bitev), sedí ovládání myší.
-- Další krok: Kubovo hraní polní bitvy; podle odpovědi tažení nebo hloubka (boky, zálohy, veteráni); AI se samými kopiníky nebo mečníky taky vyhraje, doladit podle hraní.
-- Nedělat: izometrický renderer, ukládání.
+- Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“; večer „udělej to 20x lepší“).
+- Hotové 19. 12. (vše na `main` a Pages): 12 druhů jednotek se zbrojí, cenou, výcvikem a protitypy; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním; v polních bitvách boky a týl, náraz jízdy, kopí proti nárazu, panika, veteráni; vévoda-AI v linii s jízdou na boku; minimapa, kartička jednotky pod myší, hvězdy veteránů. Krize: 5 vyhlášek jako přepínače, postavy, karty proseb, kronika. Testy 149/149.
+- Běží: tažení (3 polní bitvy za sebou, přeživší a zlato se přenáší) v samostatné session z 19. 12.
+- Čeká na Kubu: 6 otázek v Ke schválení (deck Denní 19. 12., `hra-1219-*`), stavěno podle tipů.
+- Dluh: boky, náraz, panika a veteráni jen v polních bitvách (obléhací bitvy jsou vyladěné na hraně a každá z mechanik je překlopí); balanc polní bitvy měřený AI proti AI, pro člověka neověřený.
+- Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
 
 ## Záznamy
 
