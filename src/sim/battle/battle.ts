@@ -233,6 +233,18 @@ export function survivors(s: BattleState): CarrySquad[] {
   return out;
 }
 
+/**
+ * Campaign: what a won battle brings into the next one. Wounded men come back between battles (half of each
+ * squad's losses, BATTLE.campaignHeal) and the leftover gold gets the reward for the win.
+ */
+export function nextCarry(s: BattleState): Carry {
+  const army = survivors(s).map((c) => {
+    const full = U[c.kind].men;
+    return { ...c, men: Math.min(full, c.men + Math.round((full - c.men) * BATTLE.campaignHeal)) };
+  });
+  return { gold: Math.floor(s.gold ?? 0) + BATTLE.campaignReward, army };
+}
+
 /** Field battles: pays for a squad of this kind (see the 'recruit' command). */
 function recruit(s: BattleState, kind: UnitKind): boolean {
   const m = scenarioOf(s).muster;
@@ -1283,12 +1295,16 @@ function fieldAi(s: BattleState, side: Side, mine: Squad[]): void {
       q.stance = 'hold';
       continue; // shoots whatever comes into range from where it stands
     }
+    // An enemy army's squads posted at its flag keep it: they only meet who comes right up to it.
+    const keeper = side !== scenarioOf(s).player && dist({ x: q.homeX, y: q.homeY }, s.flag) <= BATTLE.captureRadius;
+    const reach = keeper ? BATTLE.keeperReach : guard;
     const cur = q.order.t === 'attack' ? s.squads[q.order.id] : undefined;
-    if (cur && !cur.routed && dist(cur, s.flag) < guard + 3) continue;
+    if (cur && !cur.routed && dist(cur, s.flag) < reach + 3) continue;
     // Pick the threat this squad does best against (counter bonus), then the closest one.
     let best: Squad | undefined;
     let bs = -Infinity;
     for (const f of threats) {
+      if (keeper && dist(f, s.flag) > reach) continue;
       const score = (BATTLE.vs[q.kind]?.[f.kind] ?? 1) * 10 - dist(q, f) - (BATTLE.vs[f.kind]?.[q.kind] ?? 1) * 6;
       if (score > bs) { bs = score; best = f; }
     }

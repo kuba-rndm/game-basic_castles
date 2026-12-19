@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BATTLES } from '../../src/config/battles';
+import { BATTLES, CAMPAIGN } from '../../src/config/battles';
 import { BT } from '../../src/config/battles.cs';
 import { CRISES } from '../../src/config/crisis';
 import { SC } from '../../src/config/scenarios.cs';
 import { BATTLE } from '../../src/config/balance';
-import { breached, createBattle, flankMult, hasEnemyWaves, rangeBonus, spawnSquad, vetLevel, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
+import { breached, nextCarry, survivors, createBattle, flankMult, hasEnemyWaves, rangeBonus, spawnSquad, vetLevel, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
 
 const run = (s: BattleState, ticks: number, ai: ('atk' | 'def')[] = []) => {
   for (let i = 0; i < ticks && !s.outcome; i++) tickBattle(s, { ai });
@@ -421,5 +421,85 @@ describe('skip to the next wave', () => {
       expect(s.outcome, b.id).toBeNull();
       expect(nextEnemyWave(s), b.id).toBeNull(); // the new wave is on the field
     }
+  });
+});
+
+describe('field campaign', () => {
+  const fight = (s: BattleState) => {
+    while (!s.outcome && s.tick < 7000) tickBattle(s, { ai: ['atk', 'def'] });
+    return s.outcome?.winner;
+  };
+  const buy = (s: BattleState, kinds: readonly string[]) => {
+    for (const k of kinds) dispatchBattle(s, { type: 'recruit', kind: k as never });
+    return s;
+  };
+  /** A sensible buyer for the next battle: foot first (the survivors are mostly shooters), then the rest. */
+  const REBUY = ['spearmen', 'swords', 'infantry', 'spearmen', 'swords', 'knights', 'crossbows', 'infantry', 'spearmen', 'archers', 'knights'];
+  const rebuy = (s: BattleState) => {
+    for (const k of REBUY) if ((s.gold ?? 0) >= BATTLE.units[k as 'knights'].cost) dispatchBattle(s, { type: 'recruit', kind: k as never });
+    return s;
+  };
+
+  it('is three field battles, the last one an attack', () => {
+    expect(CAMPAIGN.length).toBe(3);
+    for (const id of CAMPAIGN) expect(BATTLES.find((b) => b.id === id)?.muster, id).toBeDefined();
+    expect(BATTLES.find((b) => b.id === CAMPAIGN[2])!.player).toBe('atk');
+  });
+  it('survivors carry over with their men and kills, healed a little, and cannot be sold back', () => {
+    const s = prep(createBattle('field', 1));
+    const vet = Object.values(s.squads).find((q) => q.side === 'def')!;
+    vet.xp = 35;
+    vet.hp = vet.maxHp / 2;
+    tickBattle(s);
+    s.gold = 300;
+    dispatchBattle(s, { type: 'recruit', kind: 'archers' }); // still training when the battle ends
+    const sv = survivors(s);
+    expect(sv.length).toBe(ARMY.length + 1);
+    const c = nextCarry(s);
+    expect(c.gold).toBe(Math.floor(s.gold!) + BATTLE.campaignReward);
+    const cv = c.army.find((q) => q.name === vet.name)!;
+    expect(cv.xp).toBe(35);
+    const full = BATTLE.units[vet.kind].men;
+    expect(cv.men).toBe(Math.min(full, Math.ceil(full / 2) + Math.round((full - Math.ceil(full / 2)) * BATTLE.campaignHeal)));
+    const next = createBattle('mill', 1, 'waves', c);
+    const own = Object.values(next.squads).filter((q) => q.side === 'def');
+    expect(own.length).toBe(c.army.length);
+    expect(next.gold).toBe(c.gold);
+    const nv = own.find((q) => q.name === vet.name)!;
+    expect(vetLevel(nv)).toBe(2);
+    expect(dispatchBattle(next, { type: 'dismiss', id: nv.id })).toBe(false);
+    // New recruits get new numbers, not the carried ones'.
+    dispatchBattle(next, { type: 'recruit', kind: 'spearmen' });
+    const names = Object.values(next.squads).map((q) => q.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+  it('the duke keeps his flag: squads posted at it do not run off after enemies far away', () => {
+    const s = buy(createBattle('duke', 1), ARMY);
+    const guard = byName(s, 'guard');
+    for (const q of Object.values(s.squads)) if (q.side === 'atk') { q.x = 30.5; q.y = 14.5; } // across the brook, 11 tiles off
+    run(s, 300, ['def']);
+    expect(Math.hypot(guard.x - s.flag.x, guard.y - s.flag.y)).toBeLessThanOrEqual(BATTLE.captureRadius);
+  });
+  it('the make-up of the army matters in the new battles', () => {
+    expect(fight(buy(createBattle('mill', 1), ARMY))).toBe('def');
+    expect(fight(buy(createBattle('mill', 1), ['militia', 'militia', 'militia']))).toBe('atk');
+    expect(fight(buy(createBattle('duke', 1), ARMY))).toBe('atk');
+    expect(fight(buy(createBattle('duke', 1), Array(8).fill('knights')))).toBe('def');
+    expect(fight(buy(createBattle('duke', 1), ARMY.slice(0, 7)))).toBe('def');
+  });
+  it('a sensible commander wins the whole campaign', () => {
+    let won = 0;
+    for (const seed of [1, 2, 3]) {
+      let carry;
+      let ok = true;
+      for (const id of CAMPAIGN) {
+        const s = carry ? rebuy(createBattle(id, seed, 'waves', carry)) : prep(createBattle(id, seed));
+        const b = BATTLES.find((x) => x.id === id)!;
+        if (fight(s) !== b.player) { ok = false; break; }
+        carry = nextCarry(s);
+      }
+      if (ok) won++;
+    }
+    expect(won).toBeGreaterThanOrEqual(2);
   });
 });

@@ -5,12 +5,19 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 ## Stav teď
 - Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“; večer „udělej to 20x lepší“).
 - Hotové 19. 12. (vše na `main` a Pages): 12 druhů jednotek se zbrojí, cenou, výcvikem a protitypy; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním; v polních bitvách boky a týl, náraz jízdy, kopí proti nárazu, panika, veteráni; vévoda-AI v linii s jízdou na boku; minimapa, kartička jednotky pod myší, hvězdy veteránů. Krize: 5 vyhlášek jako přepínače, postavy, karty proseb, kronika. Testy 149/149.
-- Běží: tažení (3 polní bitvy za sebou, přeživší a zlato se přenáší) v samostatné session z 19. 12.
+- Hotové 19. 12. noc: tažení `?play=tazeni` (Dubový brod, Lipový mlýn, útok na vévodův tábor), přeživší se zkušenostmi a zlato se přenáší, jen v paměti stránky.
 - Čeká na Kubu: 6 otázek v Ke schválení (deck Denní 19. 12., `hra-1219-*`), stavěno podle tipů.
 - Dluh: boky, náraz, panika a veteráni jen v polních bitvách (obléhací bitvy jsou vyladěné na hraně a každá z mechanik je překlopí); balanc polní bitvy měřený AI proti AI, pro člověka neověřený.
 - Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
 
 ## Záznamy
+
+### 2026-12-19 noc, tažení: tři polní bitvy za sebou
+- **Uděláno:** v menu u bitev karta „Tažení proti vévodovi“ (`?play=tazeni`): 1. Bitva u Dubového brodu (bráníš), 2. nová Bitva u Lipového mlýna (bráníš mlýn u náhonu, nepřítel přijde z východu přes most, pak od severu brodem a z jihovýchodu), 3. nový Útok na vévodův tábor (útočíš v zimě přes potok s mostem a dvěma brody na tábor na návrší za příkopem, vévodovi se vrací píce ze severu). Mezi bitvami obrazovka: kdo přežil (muži, hvězdy veteránů), padlé oddíly, zlato, co přijde dál, „Pokračovat v tažení“. Po prohře „Zkusit bitvu znovu“ se stejným vojskem a zlatem. Konec: „Tažení vyhráno“ a kdo se vrací domů. Bitvy 2 a 3 jsou hratelné i samostatně.
+- **Pravidla tažení (Claude):** přeživší jdou dál s muži a zabitými (veteránství), mezi bitvami se vrátí polovina raněných (`BATTLE.campaignHeal`), zbylé zlato plus odměna 500 (`campaignReward`) je rozpočet další bitvy; přenesené oddíly nejde propustit za peníze (jinak by šlo prodat zraněné za plnou cenu). Jen v paměti, reload začne znovu (ukládání je na seznamu Nedělat).
+- **Sim:** `createBattle(..., carry)`, `survivors`, `nextCarry`; v polních bitvách AI obránce vždy hlídá korouhev a útočník postupuje (dřív podle toho, za koho hraje hráč); AI nepřítele u vlastní korouhve se od ní nevzdálí víc než 5 polí (`keeperReach`), jinak se dala vzít jedním obchvatem. Mapy generuje `scripts/campaign-maps.py`.
+- **Balanc (AI za hráče):** mlýn 800 zl., tábor 800 zl. samostatně; smíšené vojsko vyhraje, samá jízda u tábora a malé vojsko prohraje; celé tažení s rozumným nákupem (nejdřív pěchota) vyhrané 6 z 6 seedů, se střelci navíc mlýn padá. Dluh: u tábora vyhraje i masa domobrany nebo kopiníků, z tažení přijdeš s velkým vojskem a tábor padne asi za 2 minuty; doladit hraním.
+- **Ověřeno:** testy 158/158 (přenos, nejde propustit, vévoda drží korouhev, složení vojska, celé tažení), build, prohlížeč: celé tažení proklikané (najímání s přenesenými, mezihra, prohra a znovu, vítězství, závěr), karta v menu.
 
 ### 2026-12-19 noc, krok 3: přehlednost bitvy
 - **Uděláno:** minimapa vlevo dole (když je mapa větší než obrazovka): terén, tvoje oddíly modře (vybrané zlatě), nepřítel červeně, tábor průsvitně, korouhev, rámeček výřezu; klik na ni přesune pohled. Najetí myší na kterýkoli oddíl ukáže kartičku: jméno, čí, druh, muži, morálka, postoj, veteráni, silní a slabí proti komu. Veteráni mají hvězdy u pruhu síly. Dlouhá nápověda schovaná za „?“, dole jen jedna věta. Nováček za boje naskočí na nejbližší volné místo u korouhve, kde není boj (dřív se objevil v první linii).

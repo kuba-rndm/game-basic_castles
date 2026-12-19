@@ -27,14 +27,23 @@ export function mountMenu(root: HTMLElement): void {
     meta: c.fire ? M.hours(c.weeks) : M.weeks(c.weeks),
     thumb: () => drawPanorama({ kind: c.siege ? 'siege' : c.fire ? 'fire' : c.frost ? 'frost' : c.harvest ? 'famine' : 'plague', sick: c.frost ? 0 : 0.05, dead: 0.03, warmth: 1, order: 60, gatesClosed: false, fires: false, pits: !c.frost, week: 3, burning: 0.3, burned: 0.15, walls: 0.6 }),
   }));
-  const battles: Entry[] = BATTLES.map((b) => ({
+  const C = BT.ui.campaign;
+  const tazeni: Entry = {
+    href: '?play=tazeni',
+    name: C.name,
+    place: C.card,
+    tag: 'field',
+    meta: C.depth,
+    thumb: () => drawBattlePreview('duke'),
+  };
+  const battles: Entry[] = [tazeni, ...BATTLES.map((b) => ({
     href: `?play=battle:${b.id}`,
     name: BT.battles[b.id].name,
     place: `${BT.battles[b.id].place} · ${b.player === 'atk' ? BT.ui.youAttack : BT.ui.youDefend}`,
     tag: BT.battles[b.id].tag,
     meta: M.minutes(Math.round(b.timeLimit / 600)),
     thumb: () => drawBattlePreview(b.id),
-  }));
+  }))];
 
   root.innerHTML = `
     <div class="sc-menu">

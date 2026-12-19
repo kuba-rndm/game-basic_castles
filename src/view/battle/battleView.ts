@@ -6,13 +6,29 @@ import { battleById } from '../../config/battles';
 import { BT } from '../../config/battles.cs';
 import { SC } from '../../config/scenarios.cs';
 import {
-  createBattle, dispatchBattle, hasEnemyWaves, vetLevel, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleMode, type BattleState, type Order, type Squad, type Stance,
+  createBattle as createBattleRaw, dispatchBattle, hasEnemyWaves, vetLevel, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleMode, type BattleState, type Carry, type Order, type Squad, type Stance,
 } from '../../sim/battle/battle';
 import { drawFire, drawFlag, drawFx, drawSquad, fallenSprite, renderMap, TS } from './battleArt';
 
 const TICK_MS = 1000 / TICKS_PER_SECOND;
 
-export function mountBattle(root: HTMLElement, id: string, seed: number): void {
+/** A battle played as a step of the field campaign (src/view/battle/campaignView.ts). */
+export interface CampaignHooks {
+  /** Survivors and gold from the last battle (none for the first one: the scenario's own budget). */
+  carry?: Carry;
+  step: number;
+  of: number;
+  /** Won: the campaign takes the state and the titles of the squads lost in this battle. */
+  onWin: (s: BattleState, title: (name: string) => string, fallen: string[]) => void;
+  /** Lost: play the same battle again with the same army and gold. */
+  onRetry: () => void;
+}
+
+export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: CampaignHooks): void {
+  const createBattle = (bid: string, sd: number, m: BattleMode) => createBattleRaw(bid, sd, m, camp?.carry);
+  // Window listeners die with this screen (the campaign mounts the next battle into the same page).
+  const ac = new AbortController();
+  const wopt = { signal: ac.signal };
   const sc = battleById(id)!;
   const T = BT.battles[id];
   const U = BT.ui;
@@ -148,8 +164,8 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   // Mouse: the right or middle button drags the map, the left button picks and draws selection boxes.
   field.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) drag = { x: e.clientX, y: e.clientY, sl: field.scrollLeft, st: field.scrollTop }; });
   field.addEventListener('contextmenu', (e) => e.preventDefault());
-  window.addEventListener('pointermove', (e) => { if (drag && e.buttons) { field.scrollLeft = drag.sl - (e.clientX - drag.x); field.scrollTop = drag.st - (e.clientY - drag.y); } });
-  window.addEventListener('pointerup', () => { drag = null; });
+  window.addEventListener('pointermove', (e) => { if (drag && e.buttons) { field.scrollLeft = drag.sl - (e.clientX - drag.x); field.scrollTop = drag.st - (e.clientY - drag.y); } }, wopt);
+  window.addEventListener('pointerup', () => { drag = null; }, wopt);
   new ResizeObserver(fit).observe(field);
 
   const mine = () => Object.values(s.squads).filter((x) => x.side === sc.player);
@@ -179,7 +195,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     down = { x: e.clientX, y: e.clientY, scroll: field.scrollLeft + field.scrollTop };
     if (e.pointerType === 'mouse' && e.button === 0) { const m = toMap(e); box = { x0: m.px, y0: m.py, x1: m.px, y1: m.py }; }
   });
-  window.addEventListener('pointermove', (e) => { if (box && e.buttons & 1) { const m = toMap(e); box.x1 = m.px; box.y1 = m.py; } });
+  window.addEventListener('pointermove', (e) => { if (box && e.buttons & 1) { const m = toMap(e); box.x1 = m.px; box.y1 = m.py; } }, wopt);
   cv.addEventListener('pointerup', (e) => {
     const d0 = down;
     down = null;
@@ -254,7 +270,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       dispatchBattle(s, { type: 'recruit', kind: b.dataset.recruit as Squad['kind'] });
       if (!started) { showIntro(); renderUi(); return; }
     } else if (b.dataset.dismiss) {
-      const last = mine().filter((x) => x.kind === b.dataset.dismiss).pop();
+      const last = mine().filter((x) => x.kind === b.dataset.dismiss && !x.carried).pop();
       if (last) dispatchBattle(s, { type: 'dismiss', id: last.id });
       roster = roster.filter((r) => s.squads[r.id]);
       showIntro();
@@ -278,6 +294,8 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     else if (b.dataset.skip) skipWave();
     else if (b.dataset.help) { toast(U.help, 9000); }
     else if (b.dataset.again) restart();
+    else if (b.dataset.cnext && camp && s.outcome) { camp.onWin(s, unitName, roster.filter((r) => !s.squads[r.id]).map((r) => unitName(r.name))); return; }
+    else if (b.dataset.cretry && camp) { camp.onRetry(); return; }
     else if (b.dataset.zoom) cycleZoom(0);
     renderUi();
   });
@@ -319,7 +337,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       else if (turnLeft <= 0) { turnLeft = BATTLE.turnTicks; speed = 1; }
       renderUi();
     }
-  });
+  }, wopt);
 
   let started = false;
   let ordersGiven = 0;
@@ -471,11 +489,14 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       .map((k) => {
         const st = BATTLE.units[k];
         const n = own.filter((x) => x.kind === k).length;
+        const sellable = own.some((x) => x.kind === k && !x.carried);
         return `<div class="sc-mrow"><div class="sc-mkind"><b>${BT.kind[k][0].toUpperCase()}${BT.kind[k].slice(1)}</b> <span class="sc-mcost">${st.cost} zl.</span>${kindInfo(k)}</div>
-          <div class="sc-mctl"><button data-dismiss="${k}" ${n ? '' : 'disabled'} aria-label="${M.remove}">−</button><b>${n}</b><button data-recruit="${k}" ${(s.gold ?? 0) >= st.cost ? '' : 'disabled'} aria-label="${M.add}">+</button></div></div>`;
+          <div class="sc-mctl"><button data-dismiss="${k}" ${sellable ? '' : 'disabled'} aria-label="${M.remove}">−</button><b>${n}</b><button data-recruit="${k}" ${(s.gold ?? 0) >= st.cost ? '' : 'disabled'} aria-label="${M.add}">+</button></div></div>`;
       })
       .join('');
-    return `<div class="sc-muster"><div class="sc-mhead"><h3>${M.title}</h3><b>${M.gold(s.gold ?? 0)}</b></div>${rows}${own.length ? '' : `<p class="sc-warn">${M.none}</p>`}</div>`;
+    const carried = own.filter((x) => x.carried).length;
+    const note = carried ? `<p class="sc-hist">${U.campaign.carried(carried)}</p>` : '';
+    return `<div class="sc-muster"><div class="sc-mhead"><h3>${M.title}</h3><b>${M.gold(s.gold ?? 0)}</b></div>${note}${rows}${own.length ? '' : `<p class="sc-warn">${M.none}</p>`}</div>`;
   }
 
   /** During a field battle: recruit with the income; recruits train in the camp first. */
@@ -498,7 +519,8 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   function showIntro(): void {
     const m = q('modal');
     m.hidden = false;
-    m.innerHTML = `<div class="sc-mcard"><div class="sc-plabel">${SC.menu.tag[T.tag]} · ${BT.ui[sc.player === 'atk' ? 'youAttack' : 'youDefend']}</div><h2>${T.name}</h2>
+    const label = camp ? U.campaign.step(camp.step, camp.of) : SC.menu.tag[T.tag];
+    m.innerHTML = `<div class="sc-mcard"><div class="sc-plabel">${label} · ${BT.ui[sc.player === 'atk' ? 'youAttack' : 'youDefend']}</div><h2>${T.name}</h2>
       <p>${T.intro}</p><p><b>${T.goal}</b></p>${modes ? modePicker() : ''}${sc.muster ? musterPanel() : ''}<p class="sc-hist">${U.help}</p>
       <div class="sc-mbtns"><button data-start="1" class="sc-primary">${U.start}</button><a class="sc-btn" href="?">${U.menu}</a></div></div>`;
   }
@@ -506,11 +528,14 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   function showOutcome(): void {
     const o = s.outcome!;
     const won = o.winner === sc.player;
+    const btns = !camp ? `<button data-again="1" class="sc-primary">${U.again}</button>`
+      : won ? `<button data-cnext="1" class="sc-primary">${U.campaign.next}</button>` : `<button data-cretry="1" class="sc-primary">${U.campaign.retry}</button>`;
     const m = q('modal');
     m.hidden = false;
     m.innerHTML = `<div class="sc-mcard"><h2>${won ? U.won : U.lost}</h2><p><b>${won ? T.win : T.lose}</b> ${o.reason === 'routed' && !won ? U.reasonOwnRouted : U.reason[o.reason]}</p>
+      ${camp && !won ? `<p>${U.campaign.lostText}</p>` : ''}
       <h3>${U.really}</h3><p class="sc-hist">${T.history}</p>
-      <div class="sc-mbtns"><button data-again="1" class="sc-primary">${U.again}</button><a class="sc-btn" href="?">${U.menu}</a></div></div>`;
+      <div class="sc-mbtns">${btns}<a class="sc-btn" href="?">${U.menu}</a></div></div>`;
   }
 
   function toast(text: string, ms = 6000): void {
@@ -594,7 +619,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   cv.addEventListener('pointerleave', () => { tip.hidden = true; });
 
   function frame(now: number): void {
-    if (!cv.isConnected) return;
+    if (!cv.isConnected) { ac.abort(); return; }
     const dt = Math.min(1000, now - last); // catch up after slow frames (background tab, weak phone)
     last = now;
     if (speed > 0 && !s.outcome) {

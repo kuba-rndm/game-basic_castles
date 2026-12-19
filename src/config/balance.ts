@@ -277,6 +277,8 @@ export const BATTLE = {
   formationSpan: 3,
   /** Field battles: the flag holder's AI meets enemies that come this close to the flag (tiles). */
   fieldGuard: 12,
+  /** Field battles: AI squads posted at their own flag only go for enemies this close to it (they keep the flag). */
+  keeperReach: 5,
   /** Field attacker AI: line step (tiles per decision), how far ahead of the line a squad may be, engage radius, shooters' distance behind the line, horsemen's flank point offset from the flag. */
   fieldAttack: { step: 3, slack: 1.5, engage: 6, shooterGap: 2, wingX: 7, wingY: 9 },
   /** Range bonus on walls and towers (tiles). */
@@ -298,6 +300,9 @@ export const BATTLE = {
   /** Veterans: enemy men killed for levels 1, 2, 3; damage bonus per level. */
   vetXp: [10, 30, 60],
   vetBonus: 0.1,
+  /** Field campaign: gold added to what was left after a won battle; share of each squad's lost men back by the next battle. */
+  campaignReward: 500,
+  campaignHeal: 0.5,
   /** Missiles in field battles: volleys into men in the open, no walls to hide behind. */
   fieldRanged: 2,
   /** Melee damage multipliers, attacker kind -> target kind (the counters). Anything not listed is 1. */

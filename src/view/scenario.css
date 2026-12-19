@@ -260,3 +260,7 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-tip small { display: block; font-size: 12px; color: var(--ink2); }
 .sc-tip small.pos { color: #9fd07a; }
 .sc-tip small.neg { color: #e88a6a; }
+
+/* Field campaign: survivors between battles */
+.sc-carmy { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 14px; font-size: 14px; }
+.sc-carmy small { color: var(--ink2); }
