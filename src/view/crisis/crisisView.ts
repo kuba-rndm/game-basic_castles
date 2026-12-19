@@ -4,6 +4,7 @@
 import { CRISIS } from '../../config/balance';
 import { crisisById, type PetitionChoice } from '../../config/crisis';
 import { SC } from '../../config/scenarios.cs';
+import { FACTS } from '../../config/facts.cs';
 import { BT } from '../../config/battles.cs';
 import { canEnact, choiceAllowed, combinedEffects, createCrisis, dispatchCrisis, fatigueOf, garrisonShare, housesSaved, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
 import { drawPanorama } from '../procgen/panorama';
@@ -252,7 +253,12 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const btns = p.choices
       .map((c) => `<button data-choice="${c.id}" ${choiceAllowed(s, c) ? '' : 'disabled'}>${t.choices[c.id]}${effectNote(c, t.choices[c.id])}</button>`)
       .join('');
-    return `<div class="sc-plabel">${C.petition} · ${t.who}</div><h3>${t.title}</h3><p>${t.body}</p><div class="sc-choices">${btns}</div>`;
+    return `<div class="sc-plabel">${C.petition} · ${t.who}</div><h3>${t.title}</h3><p>${t.body}</p>${factNote(FACTS[sc.id]?.petitions[p.id])}<div class="sc-choices">${btns}</div>`;
+  }
+
+  /** "Věděli jste?" line: one sourced fact (docs/scenare-fakta.md), or nothing. */
+  function factNote(fact: string | undefined): string {
+    return fact ? `<p class="sc-fact"><b>${C.didYouKnow}</b> ${fact}</p>` : '';
   }
 
   function renderDecrees(): string {
@@ -265,7 +271,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
         const btn = on
           ? `<button data-repeal="${d.id}">${C.repeal}</button>`
           : `<button data-enact="${d.id}" class="${r.ok ? '' : 'dim'}">${C.enact}</button>`;
-        return `<div class="sc-decree ${on ? 'on' : ''}"><div><b>${t.name}</b>${on ? `<span class="sc-tag">${C.inForce}</span>` : ''}<p>${t.desc}</p><div class="sc-chips">${chips(d)}</div><small>${price}</small></div>${btn}</div>`;
+        return `<div class="sc-decree ${on ? 'on' : ''}"><div><b>${t.name}</b>${on ? `<span class="sc-tag">${C.inForce}</span>` : ''}<p>${t.desc}</p>${factNote(FACTS[sc.id]?.decrees[d.id])}<div class="sc-chips">${chips(d)}</div><small>${price}</small></div>${btn}</div>`;
       })
       .join('');
   }

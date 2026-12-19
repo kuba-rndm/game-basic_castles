@@ -72,6 +72,8 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-why b { font-size: 13px; }
 .sc-goal { font-weight: 700; }
 .sc-how { font-size: 14px; color: #6b4a22; }
+.sc-fact { margin: 4px 0; padding: 4px 8px; border-left: 3px solid #c9a24a; background: rgba(201, 162, 74, 0.12); font-size: 13px; line-height: 1.35; }
+.sc-fact b { color: #d9b24f; font-weight: 600; margin-right: 2px; }
 .sc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
 .sc-chip { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 0 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
 .sc-chip.good { color: var(--pos); }

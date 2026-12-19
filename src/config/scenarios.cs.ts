@@ -105,6 +105,7 @@ export const SC = {
     harvestIn: (times: number, week: number) => `×${times} v ${week}. týdnu`,
     foodWeeks: (w: number) => (w >= 20 ? 'na dlouho' : w <= 0.02 ? 'došlo' : w < 1 ? 'na pár dní' : `na ${Math.floor(w)} týd.`),
     decreesTitle: 'Vyhlášky',
+    didYouKnow: 'Věděli jste?',
     slots: (n: number, max: number, fatigue: number, hourly: boolean) =>
       `zapnuto ${n} z ${max}` + (fatigue > 0 ? ` · konšelé nestíhají: −${String(fatigue).replace('.', ',')} klidu ${hourly ? 'za hodinu' : 'týdně'}` : ''),
     enact: 'Vyhlásit',
