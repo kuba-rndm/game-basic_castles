@@ -12,6 +12,13 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-19 noc, Kuba: „ještě to pushn, udělej to 20x lepší“; krok 1 hloubka boje
+- **Push:** vše bylo na `main`, poslední deploy zelený.
+- **Moje hraní polní bitvy (bez AI):** chumel, oddíly bojují po kouskách, není vidět kdo s kým, jízda nemá náraz, nováček se objevil v první linii, spodní lišta zabírá čtvrtinu obrazovky. Z toho plán: hloubka boje, chytřejší vévoda, přehlednost (minimapa, čáry rozkazů, info), tažení.
+- **Uděláno:** v polních bitvách rána do boku ×1,35, do týlu ×1,7 (podle toho, kam oddíl hledí); jízda po rozběhu 3 polí udeří nárazem (×2,2 a k tomu kus síly cíle, morálka −12), kopiníci zepředu náraz odrazí a jezdci ztratí 12 %; útěk oddílu sebere přátelům do 4 polí 7 morálky (může strhnout další); veteráni po 10, 30, 60 zabitých o 10 % silnější za úroveň.
+- **Rozhodnuto (Claude):** nové mechaniky jen v polních bitvách. Každá z nich zvlášť překlopila některou obléhací bitvu (Orléans, Karlštejn, Gaillard, Vítkov), ty jsou vyladěné na hraně. Dluh: sjednotit, až se obléhání přeladí.
+- **Ověřeno:** testy 149/149 (boky, náraz do lučištníků, kopí proti nárazu, veteráni), build.
+
 ### 2026-12-19 večer, krok 3: velká polní bitva s vlastním vojskem
 - **Uděláno:** nová bitva „Bitva u Dubového brodu“ (vymyšlená, štítek „vymyšlená bitva, skutečné zbraně“): mapa 48 × 28 s řekou, třemi brody a mosty, lesy, vesnicí, tvůj tábor s korouhví na kopci. Vévoda má 14 oddílů a dvě vlny (5 a 6 oddílů). Před bitvou si za 900 zlatých najmeš vojsko ze 7 druhů (karta každého druhu: muži, výdrž, rychlost, dostřel, zbroj, silní a slabí proti komu, cena), za boje přichází 60 zlatých za minutu a nováčci se cvičí podle druhu 4 až 15 s, pak stojí v táboře. Nováčci mají jména „Kopiníci 3“.
 - **Sim:** `muster` u scénáře, příkazy `recruit` a `dismiss`, `gold`, `training`; polní AI pro stranu s korouhví (střelci drží místo, pěší jdou na nejbližší hrozbu do 12 polí od korouhve a přednostně na druh, který porážejí, a za příjem verbuje protitypy). Ladění: smíšené vojsko vyhraje, jen lučištníci nebo jen jízda prohrají; kopiníci zdraženi na 40 a slabší, pěchota ×1,3 na kopiníky. Pozor: AI se samými kopiníky nebo samými mečníky taky vyhraje (díky verbování protitypů), ověřit hraním.

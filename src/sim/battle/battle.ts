@@ -55,6 +55,12 @@ export interface Squad {
   rangeAdd: number;
   /** Leader whose presence steadies nearby squads. */
   aura: boolean;
+  /** Heading in radians (where it marched or struck last): attacks from the side or the back hurt more. */
+  face?: number;
+  /** Tiles marched without fighting: horsemen that have run up hit much harder with the first blow (a charge). */
+  run?: number;
+  /** Enemy men this squad has killed; veterans hit harder (see vetLevel). */
+  xp?: number;
   /** How far it goes after enemies on its own: hold (never leaves its spot), guard (default, nearby), charge (far). */
   stance?: Stance;
   /** Continuous mode: waits in the camp until this tick (0 = free). Released early when hit. */
@@ -551,7 +557,7 @@ function actSquad(s: BattleState, q: Squad): void {
     if (meleeT) return void meleeHit(s, q, target);
     if (q.cd === 0) {
       q.cd = st.reload;
-      const dmg = st.ranged * st.reload * men(q) * (0.8 + nextFloat(s.rng) * 0.4);
+      const dmg = st.ranged * st.reload * men(q) * (0.8 + nextFloat(s.rng) * 0.4) * (fieldRules(s) ? 1 + BATTLE.vetBonus * vetLevel(q) : 1);
       damage(s, target, dmg * missileMod(s, target, 'pierce' in st), q);
       s.fx.push({ k: q.kind === 'gunners' ? 'shot' : 'arrow', x0: q.x, y0: q.y, x1: target.x, y1: target.y, t: s.tick });
     }
@@ -685,6 +691,22 @@ function dropStones(s: BattleState, q: Squad): boolean {
 function meleeHit(s: BattleState, q: Squad, t: Squad): void {
   const st = U[q.kind];
   let dmg = st.melee * men(q) * (0.8 + nextFloat(s.rng) * 0.4);
+  const field = fieldRules(s);
+  if (field) dmg *= (1 + BATTLE.vetBonus * vetLevel(q)) * flankMult(t, q);
+  // A charge: horsemen that ran up hit hard once; braced spears (met from the front) turn it back on the riders.
+  if (field && 'charge' in st && (q.run ?? 0) >= BATTLE.chargeRun) {
+    if (t.kind === 'spearmen' && flankMult(t, q) === 1) damage(s, q, q.maxHp * BATTLE.braceHurts, t);
+    else {
+      // The impact itself takes a bite of the target's strength, on top of the blow.
+      dmg = dmg * BATTLE.chargeMult + t.maxHp * BATTLE.chargeBite * (BATTLE.vs[q.kind]?.[t.kind] ?? 1) * U[t.kind].armor;
+      t.morale -= BATTLE.chargeShock;
+      s.fx.push({ k: 'hit', x0: q.x, y0: q.y, x1: t.x, y1: t.y, t: s.tick });
+    }
+    q.run = 0;
+    if (!s.squads[q.id]) return;
+  }
+  q.face = Math.atan2(t.y - q.y, t.x - q.x);
+  q.run = 0; // a squad that struck has stopped running
   if (onWall(s, t) && t.side === 'def' && !onWall(s, q) && !insideMask(s)[tileIndexAt(s, q.x, q.y)]) dmg *= BATTLE.wallCover;
   dmg *= (BATTLE.vs[q.kind]?.[t.kind] ?? 1) * U[t.kind].armor;
   damage(s, t, dmg, q);
@@ -692,8 +714,12 @@ function meleeHit(s: BattleState, q: Squad, t: Squad): void {
 
 function damage(s: BattleState, t: Squad, dmg: number, by: Squad | null): void {
   if (t.routed) dmg *= BATTLE.routedTaken;
+  const before = men(t);
   t.hp -= dmg;
   t.calm = 0;
+  if (by) {
+    by.xp = (by.xp ?? 0) + Math.max(0, before - men(t));
+  }
   if (t.held) t.held = s.tick; // a camp under fire joins the fight
   if (t.side === 'def') s.alarm = true;
   if (by) by.calm = 0;
@@ -702,10 +728,19 @@ function damage(s: BattleState, t: Squad, dmg: number, by: Squad | null): void {
     delete s.squads[t.id];
     return;
   }
-  if (t.morale < BATTLE.routAt && !t.routed) {
-    t.routed = true;
-    t.order = { t: 'hold' };
-    t.pathGoal = -1;
+  if (t.morale < BATTLE.routAt && !t.routed) rout(s, t);
+}
+
+/** A squad breaks and runs; friends close by see it and lose heart (which can break them too). */
+function rout(s: BattleState, t: Squad): void {
+  t.routed = true;
+  t.order = { t: 'hold' };
+  t.pathGoal = -1;
+  if (!fieldRules(s)) return;
+  for (const f of Object.values(s.squads)) {
+    if (f.side !== t.side || f.routed || f === t || f.aura || dist(f, t) > BATTLE.routShockRadius) continue;
+    f.morale -= BATTLE.routShock;
+    if (f.morale < BATTLE.routAt) rout(s, f);
   }
 }
 
@@ -831,6 +866,8 @@ function moveTo(s: BattleState, q: Squad, goal: number, within = 0): boolean {
   const here = tileIndexAt(s, q.x, q.y);
   const sp = U[q.kind].speed / costOf(s, q.side, here);
   const d = dist(q, next);
+  if (d > 0.01) q.face = Math.atan2(next.y - q.y, next.x - q.x);
+  q.run = (q.run ?? 0) + Math.min(d, sp);
   if (d <= sp) {
     q.x = next.x;
     q.y = next.y;
@@ -840,6 +877,26 @@ function moveTo(s: BattleState, q: Squad, goal: number, within = 0): boolean {
     q.y += ((next.y - q.y) / d) * sp;
   }
   return true;
+}
+
+/**
+ * Open-field rules (flanks, charges, panic spreading, veterans) apply in field battles only: the siege battles
+ * were balanced without them and tip over with any of them (measured 19. 12.).
+ */
+const fieldRules = (s: BattleState) => !!scenarioOf(s).muster;
+
+/** Veteran level 0..3 from enemy men killed. */
+export function vetLevel(q: Squad): number {
+  const xp = q.xp ?? 0;
+  return BATTLE.vetXp.filter((t) => xp >= t).length;
+}
+
+/** Where a blow lands relative to the target's heading: 1 front, flank or rear multiplier. */
+export function flankMult(t: Squad, from: { x: number; y: number }): number {
+  if (t.face === undefined) return 1;
+  let a = Math.abs(Math.atan2(from.y - t.y, from.x - t.x) - t.face);
+  if (a > Math.PI) a = 2 * Math.PI - a;
+  return a < Math.PI / 3 ? 1 : a < (2 * Math.PI) / 3 ? BATTLE.flank : BATTLE.rear;
 }
 
 /** Reachable tile (flood fill over passable tiles) closest to point p. */

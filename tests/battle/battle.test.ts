@@ -4,7 +4,7 @@ import { BT } from '../../src/config/battles.cs';
 import { CRISES } from '../../src/config/crisis';
 import { SC } from '../../src/config/scenarios.cs';
 import { BATTLE } from '../../src/config/balance';
-import { breached, createBattle, hasEnemyWaves, rangeBonus, spawnSquad, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
+import { breached, createBattle, flankMult, hasEnemyWaves, rangeBonus, spawnSquad, vetLevel, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
 
 const run = (s: BattleState, ticks: number, ai: ('atk' | 'def')[] = []) => {
   for (let i = 0; i < ticks && !s.outcome; i++) tickBattle(s, { ai });
@@ -291,6 +291,49 @@ describe('field battle muster', () => {
     const s = createBattle('field');
     tickBattle(s);
     expect(s.outcome?.winner).toBe('atk');
+  });
+});
+
+describe('open-field combat', () => {
+  const field = () => {
+    const s = createBattle('field', 1);
+    for (const id of Object.keys(s.squads)) delete s.squads[Number(id)];
+    return s;
+  };
+  it('blows into the flank and the back hurt more', () => {
+    const s = field();
+    const t = s.squads[spawnSquad(s, { side: 'atk', kind: 'infantry', name: 't', x: 20, y: 14 })];
+    t.face = 0; // facing east
+    expect(flankMult(t, { x: t.x + 1, y: t.y })).toBe(1);
+    expect(flankMult(t, { x: t.x, y: t.y + 1 })).toBe(BATTLE.flank);
+    expect(flankMult(t, { x: t.x - 1, y: t.y })).toBe(BATTLE.rear);
+  });
+  const charge = (target: 'archers' | 'spearmen') => {
+    const s = field();
+    const k = spawnSquad(s, { side: 'def', kind: 'knights', name: 'k', x: 14, y: 20 });
+    const t = spawnSquad(s, { side: 'atk', kind: target, name: 't', x: 22, y: 20 });
+    s.squads[t].face = Math.PI; // facing the riders
+    dispatchBattle(s, { type: 'order', id: k, order: { t: 'attack', id: t } });
+    let i = 0;
+    const near = () => Math.hypot(s.squads[k].x - s.squads[t].x, s.squads[k].y - s.squads[t].y) <= BATTLE.meleeRange;
+    while (!near() && i++ < 400) tickBattle(s, { ai: [] });
+    const hp = { k: s.squads[k].hp, t: s.squads[t].hp };
+    for (let j = 0; j < 2; j++) tickBattle(s, { ai: [] }); // the first blow
+    return { k: (s.squads[k]?.hp ?? 0) / hp.k, t: (s.squads[t]?.hp ?? 0) / hp.t };
+  };
+  it('a cavalry charge smashes archers, but braced spears turn it back on the riders', () => {
+    const vsArchers = charge('archers');
+    expect(vsArchers.t).toBeLessThan(0.8);
+    const vsSpears = charge('spearmen');
+    expect(vsSpears.k).toBeLessThan(0.95);
+    expect(vsSpears.t).toBeGreaterThan(0.9);
+  });
+  it('squads that kill become veterans', () => {
+    const s = field();
+    const q = s.squads[spawnSquad(s, { side: 'def', kind: 'swords', name: 'v', x: 20, y: 20 })];
+    expect(vetLevel(q)).toBe(0);
+    q.xp = BATTLE.vetXp[1];
+    expect(vetLevel(q)).toBe(2);
   });
 });
 

@@ -281,6 +281,21 @@ export const BATTLE = {
   wallRange: 0,
   towerRange: 1,
   pierceKeeps: 0.3,
+  /** Melee blows into the side and the back of a squad (relative to where it faces). */
+  flank: 1.35,
+  rear: 1.7,
+  /** Horsemen that ran this many tiles hit the first blow this much harder and shake the target; braced spears (hit from the front) instead cost the riders this share of their strength. */
+  chargeRun: 3,
+  chargeMult: 2.2,
+  chargeBite: 0.15,
+  chargeShock: 12,
+  braceHurts: 0.12,
+  /** A squad that breaks costs friends within this radius this much morale. */
+  routShockRadius: 4,
+  routShock: 7,
+  /** Veterans: enemy men killed for levels 1, 2, 3; damage bonus per level. */
+  vetXp: [10, 30, 60],
+  vetBonus: 0.1,
   /** Melee damage multipliers, attacker kind -> target kind (the counters). Anything not listed is 1. */
   vs: {
     knights: { archers: 1.5, gunners: 1.5, catapult: 1.5, cannon: 1.5, crossbows: 1.5, swords: 1.7 },
@@ -323,7 +338,7 @@ export const BATTLE = {
   units: {
     infantry: { men: 30, hp: 10, melee: 0.05, ranged: 0, range: 0, speed: 0.085, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 40, train: 8 },
     militia: { men: 30, hp: 7, melee: 0.032, ranged: 0, range: 0, speed: 0.08, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 15, train: 4 },
-    knights: { men: 12, hp: 24, melee: 0.11, ranged: 0, range: 0, speed: 0.13, siege: 0, reload: 1, missileTaken: 0.6, armor: 1, cost: 90, train: 15 },
+    knights: { men: 12, hp: 24, melee: 0.11, ranged: 0, range: 0, speed: 0.13, siege: 0, reload: 1, missileTaken: 0.6, armor: 1, cost: 90, train: 15, charge: true },
     archers: { men: 24, hp: 7, melee: 0.02, ranged: 0.016, range: 7, speed: 0.09, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 45, train: 10 },
     gunners: { men: 24, hp: 8, melee: 0.025, ranged: 0.03, range: 6, speed: 0.08, siege: 0, reload: 4, missileTaken: 1, armor: 1, cost: 60, train: 12 },
     ladders: { men: 24, hp: 9, melee: 0.045, ranged: 0, range: 0, speed: 0.075, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 25, train: 6 },
