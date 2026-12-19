@@ -219,3 +219,7 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-phead { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
 .sc-pface { width: 56px; height: 56px; image-rendering: pixelated; border-radius: 4px; flex: none; }
 .sc-numbers { margin-top: 8px; background: transparent; border: none; color: var(--ink2); text-decoration: underline; font-size: 13px; padding: 4px 0; cursor: pointer; }
+
+/* Chronicle of your rule in the end card. */
+.sc-chron { max-height: 220px; overflow: auto; margin: 0 0 10px; padding-left: 0; list-style: none; font-size: 14px; line-height: 1.4; text-align: left; }
+.sc-chron li { padding: 3px 0; border-bottom: 1px solid rgba(200, 150, 62, 0.18); }

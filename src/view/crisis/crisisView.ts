@@ -347,6 +347,30 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline class="l-pop" points="${pts(pop)}"/><polyline class="l-ord" points="${pts(ord)}"/></svg>`;
   }
 
+  /** Chronicle of your rule: one line per turn where something was decided or people died. */
+  function renderChronicle(): string {
+    const K = C.chronicle;
+    const lines: string[] = [];
+    let before: string[] = [];
+    s.history.forEach((h, i) => {
+      const on = h.on ?? before;
+      const parts: string[] = [];
+      const added = on.filter((d) => !before.includes(d)).map((d) => T.decrees[d]?.name ?? d);
+      const dropped = before.filter((d) => !on.includes(d)).map((d) => T.decrees[d]?.name ?? d);
+      if (added.length) parts.push(K.enacted(added.join(', ')));
+      if (dropped.length) parts.push(K.repealed(dropped.join(', ')));
+      if (h.answer) {
+        const t = T.petitions[h.answer[0]];
+        if (t) parts.push(`${t.title}: ${t.choices[h.answer[1]].replace(/ \([^)]*\)/g, '').toLowerCase()}`);
+      }
+      if (h.died >= 1) parts.push(K.died(Math.round(h.died)));
+      if (sc.siege && h.assault !== undefined) parts.push(h.assault > 1 ? K.breached : K.repelled);
+      before = on;
+      if (parts.length) lines.push(`<li><b>${K.turn(i + 1, !!sc.fire)}</b> ${parts.join(' · ')}</li>`);
+    });
+    return lines.length ? `<h3>${K.title}</h3><ol class="sc-chron">${lines.join('')}</ol>` : '';
+  }
+
   function renderModal(): string {
     const o = s.outcome!;
     const O = C.outcome;
@@ -359,14 +383,14 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       return `<div class="sc-mcard"><h2>${s.week < sc.weeks ? O.fireOut : O.dawn}</h2><div class="sc-stars">${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}</div><p class="sc-stitle">${O.fireStars[o.stars]}</p>
         <p>${O.fireBody(saved, C.houses(Math.round(s.burned)))} ${tables}</p>
         <p class="sc-msum">${C.stats.dead}: ${fmt(s.dead)} · ${C.hour(s.week, sc.weeks)}</p>
-        <h3>${O.really}</h3><p class="sc-hist">${T.history}</p>
+        ${renderChronicle()}<h3>${O.really}</h3><p class="sc-hist">${T.history}</p>
         <div class="sc-mbtns"><button data-again="1">${O.again}</button><a class="sc-btn" href="?">${SC.menu.menu}</a></div></div>`;
     }
     const body = o.kind === 'fallen' ? O.fallenBody : o.kind === 'won' ? (sc.siege ? O.siegeBody(BT.ui.men(s.pop), Math.round(garrisonShare(s) * 100)) : O.wonBody(pct) + mood) : o.kind === 'revolt' ? (sc.siege ? O.siegeRevolt : O.revoltBody) : O.emptyBody;
     const stars = o.kind === 'won' ? `<div class="sc-stars">${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)}</div><p class="sc-stitle">${(sc.siege ? O.siegeStars : O.stars)[o.stars]}</p>` : '';
     return `<div class="sc-mcard"><h2>${head}</h2>${stars}<p>${body}</p>
       <p class="sc-msum">${C.stats.dead}: ${fmt(s.dead)}${sc.siege || sc.fire ? '' : ` · ${C.stats.fled}: ${fmt(s.fled)}`} · ${(sc.fire ? C.hour : C.week)(s.week, sc.weeks)}</p>
-      <h3>${O.really}</h3><p class="sc-hist">${T.history}</p>
+      ${renderChronicle()}<h3>${O.really}</h3><p class="sc-hist">${T.history}</p>
       <div class="sc-mbtns"><button data-again="1">${O.again}</button><a class="sc-btn" href="?">${SC.menu.menu}</a></div></div>`;
   }
 

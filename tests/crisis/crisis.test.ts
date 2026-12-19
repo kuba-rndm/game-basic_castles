@@ -279,3 +279,20 @@ describe('crisis characters', () => {
     }
   });
 });
+
+describe('chronicle', () => {
+  it('each turn records the decrees in force and the petition answered before it', () => {
+    const s = createCrisis('plague');
+    dispatchCrisis(s, { type: 'enact', id: 'burials' });
+    dispatchCrisis(s, { type: 'endWeek' });
+    dispatchCrisis(s, { type: 'endWeek' });
+    expect(s.pending).toBe('merchants');
+    dispatchCrisis(s, { type: 'answer', choice: 'refuse' });
+    dispatchCrisis(s, { type: 'repeal', id: 'burials' });
+    dispatchCrisis(s, { type: 'endWeek' });
+    expect(s.history[0].on).toEqual(['burials']);
+    expect(s.history[0].answer).toBeUndefined();
+    expect(s.history[2].on).toEqual([]);
+    expect(s.history[2].answer).toEqual(['merchants', 'refuse']);
+  });
+});

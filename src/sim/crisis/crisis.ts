@@ -50,6 +50,9 @@ export interface WeekLog {
   why?: OrderWhy;
   /** Order moved by petitions answered before this turn. */
   petition?: number;
+  /** Chronicle: decrees in force during this turn and the petition answered before it ([petition, choice]). */
+  on?: string[];
+  answer?: [string, string];
 }
 
 export type CrisisOutcome = null | { kind: 'won'; stars: number } | { kind: 'revolt' } | { kind: 'empty' } | { kind: 'fallen' };
@@ -88,6 +91,8 @@ export interface CrisisState {
   answers: Record<string, string>;
   /** Order gained or lost through petitions since the last turn (shown in the next turn's breakdown). */
   petitionOrder: number;
+  /** Petition answered this turn (goes into the chronicle with the turn). */
+  lastAnswer?: [string, string] | null;
   history: WeekLog[];
   outcome: CrisisOutcome;
 }
@@ -181,12 +186,23 @@ export function dispatchCrisis(s: CrisisState, cmd: CrisisCommand): CrisisResult
       if (!choiceAllowed(s, c)) return { ok: false, reason: 'needs' };
       applyChoice(s, c);
       s.answers[p.id] = c.id;
+      s.lastAnswer = [p.id, c.id];
       s.pending = null;
       return { ok: true };
     }
     case 'endWeek':
       if (s.pending) return { ok: false, reason: 'pending' };
-      stepWeek(s);
+      {
+        const on = [...s.decrees];
+        const answer = s.lastAnswer;
+        stepWeek(s);
+        const h = s.history[s.history.length - 1];
+        if (h) {
+          h.on = on;
+          if (answer) h.answer = answer;
+        }
+        s.lastAnswer = null;
+      }
       return { ok: true };
   }
 }

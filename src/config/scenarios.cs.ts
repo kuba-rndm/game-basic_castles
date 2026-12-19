@@ -106,6 +106,15 @@ export const SC = {
     foodWeeks: (w: number) => (w >= 20 ? 'na dlouho' : w <= 0.02 ? 'došlo' : w < 1 ? 'na pár dní' : `na ${Math.floor(w)} týd.`),
     decreesTitle: 'Vyhlášky',
     didYouKnow: 'Věděli jste?',
+    chronicle: {
+      title: 'Kronika tvé vlády',
+      turn: (n: number, hourly: boolean) => `${n}. ${hourly ? 'hodina' : 'týden'}:`,
+      enacted: (names: string) => `vyhlášeno ${names}`,
+      repealed: (names: string) => `zrušeno ${names}`,
+      died: (n: number) => (n === 1 ? 'zemřel 1 člověk' : n <= 4 ? `zemřeli ${n} lidé` : `zemřelo ${n.toLocaleString('cs-CZ')} lidí`),
+      breached: 'útok prorazil hradby',
+      repelled: 'útok odražen',
+    },
     showNumbers: 'Ukázat přesná čísla',
     hideNumbers: 'Jen šipky (bez čísel)',
     people: {
