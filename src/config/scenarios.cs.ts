@@ -83,7 +83,7 @@ export const SC = {
     whyLast: 'minulé kolo',
     moved: { petition: 'prosba', decrees: 'vyhlášky', deaths: 'mrtví', hunger: 'hlad', cold: 'zima', houses: 'shořelé domy', walls: 'hradby v troskách', unpaid: 'nezaplacené mzdy', calm: 'návrat k běžnému stavu', repelled: 'odražený útok' },
     effect: {
-      order: 'klid', food: 'obilí', fuel: 'dříví', powder: 'prach', men: 'obránci', walls: 'hradby', enemy: 'nepřátel', sick: 'nemocných', seed: 'osivo', leave: 'část lidí odejde',
+      order: 'klid', gold: 'pokladna', food: 'obilí', fuel: 'dříví', powder: 'prach', men: 'obránci', walls: 'hradby', enemy: 'nepřátel', sick: 'nemocných', seed: 'osivo', leave: 'část lidí odejde',
       needs: (d: string) => `jen s vyhláškou „${d}“`,
       later: (n: number, hours: boolean) => (n === 0 ? 'trvalé následky' : `následky na ${n} ${hours ? 'hod.' : 'týd.'}`),
     },
@@ -106,6 +106,8 @@ export const SC = {
     foodWeeks: (w: number) => (w >= 20 ? 'na dlouho' : w <= 0.02 ? 'došlo' : w < 1 ? 'na pár dní' : `na ${Math.floor(w)} týd.`),
     decreesTitle: 'Vyhlášky',
     didYouKnow: 'Věděli jste?',
+    showNumbers: 'Ukázat přesná čísla',
+    hideNumbers: 'Jen šipky (bez čísel)',
     people: {
       title: 'Hlavní postavy',
       wants: 'Co chce:',

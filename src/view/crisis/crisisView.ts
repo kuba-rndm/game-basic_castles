@@ -59,6 +59,12 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     flash = '';
+    if (b.dataset.numbers) {
+      showNumbers = !showNumbers;
+      localStorage.setItem('crisisNumbers', showNumbers ? '1' : '0');
+      render();
+      return;
+    }
     if (b.dataset.person !== undefined) {
       person = person === b.dataset.person ? '' : b.dataset.person;
       q('people').innerHTML = renderPeople();
@@ -126,24 +132,40 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       .join('');
   }
 
-  /** What a petition choice does, in numbers, so no cost is hidden behind the wording. */
+  /** Petition effects: arrows by default (how much, not how many), exact numbers when the player asks for them. */
+  let showNumbers = localStorage.getItem('crisisNumbers') === '1';
+
+  /** What a petition choice does, so no cost is hidden behind the wording: arrows, or numbers when switched on. */
   function effectNote(c: PetitionChoice, label: string): string {
     const E = C.effect;
     const sign = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
+    // 1 to 3 arrows by size: [threshold for two, threshold for three].
+    const arrows = (n: number, two: number, three: number) => (n > 0 ? '▲' : '▼').repeat(Math.abs(n) >= three ? 3 : Math.abs(n) >= two ? 2 : 1);
+    const v = (name: string, n: number, two: number, three: number) => (showNumbers ? `${name} ${sign(n)}` : `${name} ${arrows(n, two, three)}`);
     const out: string[] = [];
-    if (c.order) out.push(`${E.order} ${sign(c.order)}`);
-    if (c.gold && !label.includes('kop')) out.push(`${sign(c.gold)} kop`);
-    if (c.food) out.push(`${E.food} ${sign(c.food)}`);
-    if (c.fuel) out.push(`${sc.siege ? E.powder : E.fuel} ${sign(c.fuel)}`);
-    if (c.men) out.push(`${E.men} ${sign(c.men)}`);
-    if (c.walls) out.push(`${E.walls} ${sign(c.walls)}`);
-    if (c.enemy) out.push(`${E.enemy} ${sign(c.enemy)}`);
-    if (c.sick) out.push(`${E.sick} +${c.sick}`);
-    if (c.seedGrain) out.push(`${E.seed} ${sign(c.seedGrain)}`);
+    if (c.order) out.push(v(E.order, c.order, 5, 10));
+    if (c.gold && (!showNumbers || !label.includes('kop'))) out.push(v(E.gold, c.gold, 80, 160));
+    if (c.food) out.push(v(E.food, c.food, 6, 12));
+    if (c.fuel) out.push(v(sc.siege ? E.powder : E.fuel, c.fuel, 12, 25));
+    if (c.men) out.push(v(E.men, c.men, 40, 150));
+    if (c.walls) out.push(v(E.walls, c.walls, 5, 10));
+    if (c.enemy) out.push(v(E.enemy, c.enemy, 1500, 3500));
+    if (c.sick) out.push(showNumbers ? `${E.sick} +${c.sick}` : `${E.sick} ${arrows(c.sick, 6, 12)}`);
+    if (c.seedGrain) out.push(v(E.seed, c.seedGrain, 6, 12));
     if (c.leave) out.push(E.leave);
     if (c.needs && !s.decrees.includes(c.needs)) out.push(E.needs(T.decrees[c.needs]?.name ?? c.needs));
     if (c.mod) out.push(E.later(c.mod.weeks >= 90 ? 0 : c.mod.weeks, !!sc.fire));
     return out.length ? ` <small class="sc-eff">${out.join(' · ')}</small>` : '';
+  }
+
+  /** Choice label: without the numbers in brackets while the player plays by arrows. */
+  function choiceLabel(label: string): string {
+    return showNumbers ? label : label.replace(/ \([^)]*\d[^)]*\)/g, '');
+  }
+
+  /** The character who cares about this petition (their portrait goes on the card), if any. */
+  function petitioner(pid: string): Person | undefined {
+    return (PEOPLE[sc.id] ?? []).find((p) => p.likes[pid]);
   }
 
   function renderStats(prev: WeekLog | undefined): string {
@@ -260,9 +282,12 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const p = sc.petitions.find((x) => x.id === s.pending)!;
     const t = T.petitions[p.id];
     const btns = p.choices
-      .map((c) => `<button data-choice="${c.id}" ${choiceAllowed(s, c) ? '' : 'disabled'}>${t.choices[c.id]}${effectNote(c, t.choices[c.id])}</button>`)
+      .map((c) => `<button data-choice="${c.id}" ${choiceAllowed(s, c) ? '' : 'disabled'}>${choiceLabel(t.choices[c.id])}${effectNote(c, t.choices[c.id])}</button>`)
       .join('');
-    return `<div class="sc-plabel">${C.petition} · ${t.who}</div><h3>${t.title}</h3><p>${t.body}</p>${factNote(FACTS[sc.id]?.petitions[p.id])}<div class="sc-choices">${btns}</div>`;
+    const who = petitioner(p.id);
+    const face = who ? `<img class="sc-pface" src="${portrait(sc.id + who.id, who.look)}" alt="">` : '';
+    return `<div class="sc-phead">${face}<div><div class="sc-plabel">${C.petition} · ${t.who}</div><h3>${t.title}</h3></div></div><p>${t.body}</p>${factNote(FACTS[sc.id]?.petitions[p.id])}<div class="sc-choices">${btns}</div>
+      <button class="sc-numbers" data-numbers="1" aria-pressed="${showNumbers}">${showNumbers ? C.hideNumbers : C.showNumbers}</button>`;
   }
 
   /** "Věděli jste?" line: one sourced fact (docs/scenare-fakta.md), or nothing. */

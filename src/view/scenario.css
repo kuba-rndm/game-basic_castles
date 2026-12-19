@@ -214,3 +214,8 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-bmode { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 12px; }
 .sc-bmode small { font-size: 13px; opacity: 0.85; line-height: 1.3; }
 .sc-bmode.on { outline: 2px solid #d9b24f; }
+
+/* Petition as a card: the petitioner's face, arrows for effects, numbers on request. */
+.sc-phead { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.sc-pface { width: 56px; height: 56px; image-rendering: pixelated; border-radius: 4px; flex: none; }
+.sc-numbers { margin-top: 8px; background: transparent; border: none; color: var(--ink2); text-decoration: underline; font-size: 13px; padding: 4px 0; cursor: pointer; }
