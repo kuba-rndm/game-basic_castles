@@ -6,7 +6,7 @@ import { battleById } from '../../config/battles';
 import { BT } from '../../config/battles.cs';
 import { SC } from '../../config/scenarios.cs';
 import {
-  createBattle, dispatchBattle, hasEnemyWaves, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleMode, type BattleState, type Order, type Squad,
+  createBattle, dispatchBattle, hasEnemyWaves, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleMode, type BattleState, type Order, type Squad, type Stance,
 } from '../../sim/battle/battle';
 import { drawFire, drawFlag, drawFx, drawSquad, fallenSprite, renderMap, TS } from './battleArt';
 
@@ -23,6 +23,12 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   let selected: number | null = null;
   /** Orders go to every squad of the player's army (the "all" button). */
   let selectAll = false;
+  /** Several squads picked with a drawn box, shift-click or a group key (desktop). */
+  const pick = new Set<number>();
+  /** Control groups: Ctrl/Cmd + digit stores the selection, the digit recalls it. */
+  const groups: Record<string, number[]> = {};
+  /** Selection box being drawn with the left mouse button (canvas pixels). */
+  let box: { x0: number; y0: number; x1: number; y1: number } | null = null;
   let turnMode = matchMedia('(pointer: coarse)').matches;
   let speed = 0; // paused until the intro is closed
   let turnLeft = 0;
@@ -136,41 +142,83 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   }, { passive: false });
   // Drag with the mouse to pan (touch pans natively).
   let drag: { x: number; y: number; sl: number; st: number } | null = null;
-  field.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') drag = { x: e.clientX, y: e.clientY, sl: field.scrollLeft, st: field.scrollTop }; });
+  // Mouse: the right or middle button drags the map, the left button picks and draws selection boxes.
+  field.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) drag = { x: e.clientX, y: e.clientY, sl: field.scrollLeft, st: field.scrollTop }; });
+  field.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('pointermove', (e) => { if (drag && e.buttons) { field.scrollLeft = drag.sl - (e.clientX - drag.x); field.scrollTop = drag.st - (e.clientY - drag.y); } });
   window.addEventListener('pointerup', () => { drag = null; });
   new ResizeObserver(fit).observe(field);
 
   const mine = () => Object.values(s.squads).filter((x) => x.side === sc.player);
+  /** Squads that take the next order: the whole army, the picked set, or the one selected squad. */
+  const targetsNow = (): Squad[] =>
+    selectAll ? mine().filter((m) => !m.routed) : pick.size ? [...pick].map((id) => s.squads[id]).filter((x) => x && !x.routed) : selected !== null && s.squads[selected] ? [s.squads[selected]] : [];
+  const isChosen = (x: Squad) => x.id === selected || pick.has(x.id) || (selectAll && x.side === sc.player && !x.routed);
+  const toMap = (e: { clientX: number; clientY: number }) => {
+    const r = cv.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * s.w, y: ((e.clientY - r.top) / r.height) * s.h, px: ((e.clientX - r.left) / r.width) * cv.width, py: ((e.clientY - r.top) / r.height) * cv.height };
+  };
   const isSiege = (x: Squad) => x.kind === 'ram' || x.kind === 'catapult' || x.kind === 'cannon';
+
+  /** Offset of one squad from the middle of a moving group, scaled so the group spans at most BATTLE.formationSpan tiles. */
+  function formationOffset(q: Squad, group: Squad[]): [number, number] {
+    const cx = group.reduce((a, g) => a + g.x, 0) / group.length;
+    const cy = group.reduce((a, g) => a + g.y, 0) / group.length;
+    const span = Math.max(1, ...group.map((g) => Math.hypot(g.x - cx, g.y - cy)));
+    const k = Math.min(1, BATTLE.formationSpan / span);
+    return [(q.x - cx) * k, (q.y - cy) * k];
+  }
 
   // ---------- input ----------
   // A tap gives orders; a drag pans the map on narrow screens, so act on release and only if the finger stayed put.
   let down: { x: number; y: number; scroll: number } | null = null;
-  cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, scroll: field.scrollLeft + field.scrollTop }; });
+  cv.addEventListener('pointerdown', (e) => {
+    down = { x: e.clientX, y: e.clientY, scroll: field.scrollLeft + field.scrollTop };
+    if (e.pointerType === 'mouse' && e.button === 0) { const m = toMap(e); box = { x0: m.px, y0: m.py, x1: m.px, y1: m.py }; }
+  });
+  window.addEventListener('pointermove', (e) => { if (box && e.buttons & 1) { const m = toMap(e); box.x1 = m.px; box.y1 = m.py; } });
   cv.addEventListener('pointerup', (e) => {
     const d0 = down;
     down = null;
+    const b0 = box;
+    box = null;
+    // A box drawn with the left mouse button picks every own squad inside it.
+    if (b0 && d0 && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 8) {
+      const [x0, x1] = [Math.min(b0.x0, b0.x1) / TS, Math.max(b0.x0, b0.x1) / TS];
+      const [y0, y1] = [Math.min(b0.y0, b0.y1) / TS, Math.max(b0.y0, b0.y1) / TS];
+      if (!e.shiftKey) pick.clear();
+      for (const x of mine()) if (!x.routed && x.x >= x0 && x.x <= x1 && x.y >= y0 - 0.5 && x.y <= y1 + 0.5) pick.add(x.id);
+      selectAll = false;
+      selected = pick.size ? [...pick][0] : null;
+      if (pick.size === 1) pick.clear();
+      return renderUi();
+    }
     if (!d0 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 8 || Math.abs(field.scrollLeft + field.scrollTop - d0.scroll) > 4) return;
     if (s.outcome) return;
-    const r = cv.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * s.w;
-    const y = ((e.clientY - r.top) / r.height) * s.h;
+    const orderOnly = e.pointerType === 'mouse' && e.button === 2; // right click: always an order, never a pick
+    const { x, y } = toMap(e);
     let hit: Squad | undefined;
     let bd = 0.9;
     for (const t of Object.values(s.squads)) {
       const d = Math.hypot(t.x - x, t.y - y - 0.15);
       if (d < bd) { bd = d; hit = t; }
     }
-    if (hit && hit.side === sc.player) {
+    if (hit && hit.side === sc.player && !orderOnly) {
+      if (e.shiftKey) {
+        // Shift-click adds or removes a squad from the picked set.
+        if (selected !== null && !pick.size) pick.add(selected);
+        if (pick.has(hit.id)) pick.delete(hit.id);
+        else pick.add(hit.id);
+      } else pick.clear();
       selected = hit.id;
       selectAll = false;
       renderUi();
       root.querySelector(`[data-sel="${hit.id}"]`)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       return;
     }
+    if (hit && hit.side === sc.player) return renderUi(); // right click on an own squad: nothing to order
     if (hit) inspect = hit.id;
-    const targets = selectAll ? mine().filter((m) => !m.routed) : selected !== null && s.squads[selected] ? [s.squads[selected]] : [];
+    const targets = targetsNow();
     if (!targets.length) return renderUi();
     const tile = tileIndexAt(s, x, y);
     const tt = s.tiles[tile];
@@ -183,7 +231,13 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       else if (isSiege(sel) && isBreakable(tt) && (sel.kind !== 'ram' || tt === Tile.Gate)) order = { t: 'siege', tile };
       else if (tt === Tile.Gate && sel.side === 'atk' && !isSiege(sel) && !ranged && insideMask(s)[tileIndexAt(s, sel.x, sel.y)]) order = { t: 'open', tile };
       else if (selectAll && isSiege(sel)) continue; // engines stay where they are when the whole army moves
-      else order = { t: 'move', x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5 };
+      else {
+        // Several squads keep their arrangement around the clicked spot (squeezed to at most a few tiles).
+        const [ox, oy] = targets.length > 1 ? formationOffset(sel, targets) : [0, 0];
+        const tx = Math.max(0, Math.min(s.w - 1, Math.floor(x + ox)));
+        const ty = Math.max(0, Math.min(s.h - 1, Math.floor(y + oy)));
+        order = { t: 'move', x: tx + 0.5, y: ty + 0.5 };
+      }
       if (dispatchBattle(s, { type: 'order', id: sel.id, order })) any = true;
     }
     if (any) { marker = { x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5, t: performance.now() }; ordersGiven++; }
@@ -205,7 +259,8 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       if (turnMode) { speed = 0; turnLeft = 0; } else if (speed === 0 && !s.outcome && started) speed = 1;
     } else if (b.dataset.speed) speed = Number(b.dataset.speed);
     else if (b.dataset.turn) { if (turnLeft <= 0) { turnLeft = BATTLE.turnTicks; speed = 1; } }
-    else if (b.dataset.hold) for (const m of selectAll ? mine() : selected !== null && s.squads[selected] ? [s.squads[selected]] : []) dispatchBattle(s, { type: 'order', id: m.id, order: { t: 'hold' } });
+    else if (b.dataset.hold) for (const m of targetsNow()) dispatchBattle(s, { type: 'order', id: m.id, order: { t: 'hold' } });
+    else if (b.dataset.stance) for (const m of targetsNow()) dispatchBattle(s, { type: 'stance', id: m.id, stance: b.dataset.stance as Stance });
     else if (b.dataset.start) { started = true; q('modal').hidden = true; speed = turnMode ? 0 : 1; const f = focusPoint(); centerOn(f.x, f.y); }
     else if (b.dataset.skip) skipWave();
     else if (b.dataset.again) restart();
@@ -219,13 +274,30 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     if (b.dataset.sel) {
       selected = Number(b.dataset.sel);
       selectAll = false;
+      if (e.shiftKey) pick.add(selected);
+      else pick.clear();
       const sq = s.squads[selected];
       if (sq && field.classList.contains('pan')) centerOn(sq.x, sq.y);
-    } else if (b.dataset.all) { selectAll = !selectAll; selected = null; }
+    } else if (b.dataset.all) { selectAll = !selectAll; selected = null; pick.clear(); }
     renderUi();
   });
   window.addEventListener('keydown', (e) => {
     const pan: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
+    const digit = /^Digit([1-9])$/.exec(e.code)?.[1];
+    if (digit && started) {
+      if (e.ctrlKey || e.metaKey) groups[digit] = targetsNow().map((x) => x.id);
+      else if (groups[digit]?.length) {
+        pick.clear();
+        for (const id of groups[digit]) if (s.squads[id] && !s.squads[id].routed) pick.add(id);
+        selectAll = false;
+        selected = pick.size ? [...pick][0] : null;
+        if (pick.size === 1) pick.clear();
+      }
+      e.preventDefault();
+      renderUi();
+      return;
+    }
+    if (e.code === 'Escape') { pick.clear(); selected = null; selectAll = false; renderUi(); return; }
     if (pan[e.code]) { field.scrollLeft += pan[e.code][0] * 96; field.scrollTop += pan[e.code][1] * 96; e.preventDefault(); return; }
     if (e.code === 'Space' && started && !s.outcome) {
       e.preventDefault();
@@ -315,7 +387,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         const pct = Math.round((x.hp / x.maxHp) * 100);
         const mor = Math.max(0, Math.round(Math.min(100, x.morale)));
         const status = x.routed ? U.routed : U.orders[x.kind === 'ram' && x.order.t === 'siege' ? 'ram' : x.order.t];
-        return `<button class="sc-ucard ${x.id === selected || (selectAll && !x.routed) ? 'on' : ''} ${x.routed ? 'routed' : ''} ${x.calm < 8 ? 'hit' : ''}" data-sel="${x.id}">
+        return `<button class="sc-ucard ${isChosen(x) ? 'on' : ''} ${x.routed ? 'routed' : ''} ${x.calm < 8 ? 'hit' : ''}" data-sel="${x.id}">
           <b>${title}</b><small>${BT.kind[x.kind]} · ${(T.count?.[x.name] ?? U.men)(m)} · ${status}</small>
           <span class="sc-hp" title="${U.barMen}"><i style="width:${pct}%"></i></span><span class="sc-mor" title="${U.morale}"><i style="width:${mor}%"></i></span></button>`;
       })
@@ -337,11 +409,14 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     big.textContent = turnLeft > 0 ? U.turnRunning : U.nextTurn;
     big.classList.toggle('dim', turnLeft > 0);
     q('caplabel').textContent = s.capture > 0 ? (sc.player === 'atk' ? U.capYou : U.capEnemy) : U.capture;
-    const sel = selectAll || (selected !== null ? s.squads[selected] : undefined);
+    const sel = targetsNow();
     const foe = inspect !== null ? s.squads[inspect] : undefined;
     const foeText = foe ? ` · ${U.enemy}: <b>${T.units[foe.name] ?? foe.name}</b> (${BT.kind[foe.kind]}, ${U.men(men(foe))}${foe.routed ? `, ${U.routed}` : ''})` : '';
     const touch = matchMedia('(pointer: coarse)').matches;
-    const hint = (sel ? `${U.helpShort} <button data-hold="1">${U.hold}</button>` : ordersGiven > 0 ? U.helpPick : touch ? U.helpTouch : U.help) + foeText;
+    const stanceNow = sel.length && sel.every((x) => (x.stance ?? 'guard') === (sel[0].stance ?? 'guard')) ? sel[0].stance ?? 'guard' : '';
+    const stances = (['hold', 'guard', 'charge'] as Stance[]).map((k) => `<button data-stance="${k}" class="${stanceNow === k ? 'on' : ''}" title="${U.stanceHint[k]}">${U.stance[k]}</button>`).join('');
+    const count = sel.length > 1 ? `<b>${U.picked(sel.length)}</b> · ` : '';
+    const hint = (sel.length ? `${count}${touch ? U.helpShort : U.helpMouse} <button data-hold="1">${U.hold}</button> <span class="sc-stances">${U.stanceLabel} ${stances}</span>` : ordersGiven > 0 ? U.helpPick : touch ? U.helpTouch : U.help) + foeText;
     if (q('hint').dataset.html !== hint) { q('hint').innerHTML = hint; q('hint').dataset.html = hint; }
   }
 
@@ -531,7 +606,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         for (const e of list) if (e.side !== x.side) { const d = Math.hypot(e.x - x.x, e.y - x.y); if (d < best) { best = d; if (Math.abs(e.x - x.x) > 0.3) left = e.x < x.x; } }
       }
       facing.set(x.id, left);
-      const chosen = x.id === selected || (selectAll && x.side === sc.player && !x.routed);
+      const chosen = isChosen(x);
       if (chosen) {
         const pulse = 1 + Math.sin(now / 160) * 0.06;
         ctx.strokeStyle = 'rgba(30, 24, 20, 0.9)';
@@ -585,6 +660,15 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
       }
     }
     for (const f of s.fx) drawFx(ctx, f, s.tick, alpha);
+    if (box && Math.hypot(box.x1 - box.x0, box.y1 - box.y0) > 6) {
+      ctx.strokeStyle = '#ffe27a';
+      ctx.lineWidth = 1.5;
+      ctx.fillStyle = 'rgba(255, 226, 122, 0.12)';
+      const bx = Math.min(box.x0, box.x1);
+      const by = Math.min(box.y0, box.y1);
+      ctx.fillRect(bx, by, Math.abs(box.x1 - box.x0), Math.abs(box.y1 - box.y0));
+      ctx.strokeRect(bx, by, Math.abs(box.x1 - box.x0), Math.abs(box.y1 - box.y0));
+    }
     if (marker && now - marker.t < 600) {
       const r = 4 + ((now - marker.t) / 600) * 10;
       ctx.strokeStyle = '#ffd36b';

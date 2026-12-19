@@ -246,6 +246,24 @@ describe('unit counters', () => {
   });
 });
 
+describe('stances', () => {
+  const setup = (stance: 'hold' | 'guard' | 'charge', gap: number) => {
+    const s = createBattle('vitkov', 1);
+    for (const id of Object.keys(s.squads)) delete s.squads[Number(id)];
+    const me = spawnSquad(s, { side: 'def', kind: 'infantry', name: 'me', x: 20, y: 20 });
+    spawnSquad(s, { side: 'atk', kind: 'archers', name: 'foe', x: 20 + gap, y: 20 });
+    expect(dispatchBattle(s, { type: 'stance', id: me, stance })).toBe(true);
+    for (let i = 0; i < 60; i++) tickBattle(s, { ai: [] });
+    return s.squads[me].x - 20.5;
+  };
+  it('hold stays put, guard goes after enemies close by, charge goes after enemies further away', () => {
+    expect(setup('hold', 2)).toBe(0);
+    expect(setup('guard', 2)).toBeGreaterThan(0.3);
+    expect(setup('guard', 6)).toBe(0);
+    expect(setup('charge', 6)).toBeGreaterThan(0.3);
+  });
+});
+
 describe('terrain', () => {
   it('shooters on a hill reach further, and the slope is slower to climb than grass', () => {
     const s = createBattle('vitkov');

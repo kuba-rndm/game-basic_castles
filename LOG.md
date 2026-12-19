@@ -12,6 +12,10 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-19 večer, krok 2: ovládání myší jako v žánru
+- **Uděláno:** levé tlačítko vybírá oddíl, tažení levým kreslí rámeček a vybere všechny vlastní oddíly v něm, Shift přidává a ubírá; pravý klik je vždy rozkaz (jdi, útoč), pravé nebo prostřední tlačítko posouvá mapu; Ctrl/Cmd + číslo uloží skupinu, číslo ji vybere, Esc zruší výběr. Víc oddílů najednou drží rozestavení kolem cíle (stažené na 3 pole, `BATTLE.formationSpan`). Postoje: Drž místo (nehne se, bojuje s tím, kdo přijde), Braň (výchozí, do 3 polí), Útoč (sám vyráží do 8 polí), simulace `stance`. Dotyk beze změny (ťuknutí).
+- **Ověřeno:** testy 141/141 (postoje), build, prohlížeč Alesie: rámeček vybral 6 oddílů, pravý klik je poslal v rozestavení, postoj Útoč na všech 6, skupina 1 uložená a vyvolaná.
+
 ### 2026-12-19 večer, nová priorita od Kuby: velké bitvy, ovládání jako v žánru, jednotky s vlastnostmi
 - **Kuba (přes rozcestník):** „chtěl jsem detailnější ty velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“. Žánr jen jako reference ovládání, jména, grafika a mapy vlastní.
 - **Krok 1, jednotky:** nové druhy kopiníci (levní, pomalí, ×2,5 proti jízdě), mečníci (pancíř: v boji projde 70 % ran, šípů 55 %; ×1,3 až 1,5 proti pěchotě, domobraně, kopiníkům), kušiníci (dostřel 6, pomalé nabíjení, šipka prorazí pancíř: zůstane jen 30 % jeho ochrany). Každý druh má `armor`, `cost` a `train` (sekundy výcviku), protitypy v jedné tabulce `BATTLE.vs` (jízda ×1,5 na střelce a stroje, ×1,7 na mečníky). Staré bitvy beze změny. Kresba všech tří ve všech výstrojích, ikony, přehled `?play=units`.

@@ -271,6 +271,10 @@ export const BATTLE = {
   meleeRange: 1.4,
   /** Idle melee squads charge enemies this close (tiles). */
   engageRadius: 3,
+  /** Idle squads with the charge stance go after enemies this close (tiles). */
+  chargeRadius: 8,
+  /** A group moved together keeps its arrangement, squeezed to at most this many tiles from its middle. */
+  formationSpan: 3,
   /** Range bonus on walls and towers (tiles). */
   wallRange: 0,
   towerRange: 1,

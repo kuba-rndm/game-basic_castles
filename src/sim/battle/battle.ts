@@ -55,6 +55,8 @@ export interface Squad {
   rangeAdd: number;
   /** Leader whose presence steadies nearby squads. */
   aura: boolean;
+  /** How far it goes after enemies on its own: hold (never leaves its spot), guard (default, nearby), charge (far). */
+  stance?: Stance;
   /** Continuous mode: waits in the camp until this tick (0 = free). Released early when hit. */
   held?: number;
   /** Continuous mode: index of the spawn event this squad belongs to (its note shows when the first one leaves). */
@@ -107,7 +109,14 @@ export interface BattleState {
 
 export type BattleMode = 'waves' | 'continuous';
 
-export type BattleCommand = { type: 'order'; id: number; order: Order };
+export type Stance = 'hold' | 'guard' | 'charge';
+
+export type BattleCommand = { type: 'order'; id: number; order: Order } | { type: 'stance'; id: number; stance: Stance };
+
+/** Radius in which an idle squad goes after enemies on its own, by stance. */
+function engageRadius(q: Squad): number {
+  return q.stance === 'hold' ? BATTLE.meleeRange : q.stance === 'charge' ? BATTLE.chargeRadius : BATTLE.engageRadius;
+}
 
 const U = BATTLE.units;
 
@@ -304,6 +313,10 @@ export function men(q: Squad): number {
 export function dispatchBattle(s: BattleState, cmd: BattleCommand): boolean {
   const q = s.squads[cmd.id];
   if (!q || q.routed || s.outcome) return false;
+  if (cmd.type === 'stance') {
+    q.stance = cmd.stance;
+    return true;
+  }
   const o = cmd.order;
   if (o.t === 'siege' && q.kind !== 'ram' && q.kind !== 'catapult' && q.kind !== 'cannon') return false;
   if (o.t === 'siege' && (!isBreakable(s.tiles[o.tile]) || (q.kind === 'ram' && s.tiles[o.tile] !== Tile.Gate))) return false;
@@ -473,7 +486,7 @@ function actSquad(s: BattleState, q: Squad): void {
     }
     if (target && dist(q, target) > range) {
       // Shooters on a wall keep their post: they fire at whoever comes into range instead of climbing down.
-      if (!(q.side === 'def' && onWall(s, q)) && moveTo(s, q, tileIndexAt(s, target.x, target.y), range - 0.5)) return;
+      if (!(q.side === 'def' && onWall(s, q)) && q.stance !== 'hold' && moveTo(s, q, tileIndexAt(s, target.x, target.y), range - 0.5)) return;
       target = undefined; // cannot or should not get closer: shoot whoever is in range instead
     }
     if (!target || dist(q, target) > range) target = nearestEnemy(s, q, range);
@@ -547,11 +560,12 @@ function actSquad(s: BattleState, q: Squad): void {
   let target = o.t === 'attack' ? s.squads[o.id] : undefined;
   if (!target) {
     if (o.t === 'attack') q.order = { t: 'hold' };
-    target = nearestEnemy(s, q, BATTLE.engageRadius, true);
+    target = nearestEnemy(s, q, engageRadius(q), true);
   }
   if (!target) return void dropStones(s, q);
   if (dist(q, target) <= BATTLE.meleeRange && canMelee(s, q, target)) return void meleeHit(s, q, target);
   if (dropStones(s, q)) return;
+  if (q.stance === 'hold' && o.t !== 'attack') return; // holds its ground: fights only what comes to it
   if (moveTo(s, q, tileIndexAt(s, target.x, target.y), 0.9)) return;
   // The ordered target is out of reach (behind a wall): at least fight whoever stands next to us.
   for (const t of Object.values(s.squads))
