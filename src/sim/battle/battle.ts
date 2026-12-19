@@ -63,6 +63,8 @@ export interface Squad {
   xp?: number;
   /** How far it goes after enemies on its own: hold (never leaves its spot), guard (default, nearby), charge (far). */
   stance?: Stance;
+  /** Campaign: came over from the previous battle (cannot be dismissed for gold). */
+  carried?: boolean;
   /** Continuous mode: waits in the camp until this tick (0 = free). Released early when hit. */
   held?: number;
   /** Continuous mode: index of the spawn event this squad belongs to (its note shows when the first one leaves). */
@@ -119,6 +121,11 @@ export interface BattleState {
 
 export type BattleMode = 'waves' | 'continuous';
 
+/** A squad that survived a campaign battle: what it is, how many men are left and what it has killed. */
+export interface CarrySquad { kind: UnitKind; name: string; men: number; xp: number }
+/** What a campaign brings into its next battle instead of the scenario's own budget. */
+export interface Carry { gold: number; army: CarrySquad[] }
+
 export type Stance = 'hold' | 'guard' | 'charge';
 
 export type BattleCommand =
@@ -150,7 +157,7 @@ export function hasEnemyWaves(id: string): boolean {
   return sc.events.some((e) => e.kind === 'spawn' && e.squads.some((q) => q.side === foe));
 }
 
-export function createBattle(id: string, seed = 1, mode: BattleMode = 'waves'): BattleState {
+export function createBattle(id: string, seed = 1, mode: BattleMode = 'waves', carry?: Carry): BattleState {
   const sc = battleById(id);
   if (!sc) throw new Error(`unknown battle ${id}`);
   const h = sc.map.length;
@@ -177,6 +184,7 @@ export function createBattle(id: string, seed = 1, mode: BattleMode = 'waves'): 
     s.gold = sc.muster.budget;
     s.training = [];
     s.raised = 0;
+    if (carry) placeCarried(s, sc, carry);
   }
   if (mode === 'continuous') {
     s.mode = mode;
@@ -196,6 +204,33 @@ export function createBattle(id: string, seed = 1, mode: BattleMode = 'waves'): 
     });
   }
   return s;
+}
+
+/** Campaign: the survivors of the last battle take the first camp spots, with the gold that was left. */
+function placeCarried(s: BattleState, sc: BattleScenario, carry: Carry): void {
+  s.gold = carry.gold;
+  const camp = sc.muster!.camp;
+  carry.army.forEach((c, i) => {
+    const [x, y] = camp[i % camp.length];
+    addSquad(s, { side: sc.player, kind: c.kind, name: c.name, x, y });
+    const q = s.squads[s.nextId - 1];
+    q.hp = Math.min(q.maxHp, Math.max(1, c.men) * U[c.kind].hp);
+    q.xp = c.xp;
+    q.carried = true;
+    const n = Number(/_(\d+)$/.exec(c.name)?.[1] ?? 0);
+    s.raised = Math.max(s.raised ?? 0, n);
+  });
+}
+
+/** Campaign: the player's squads that are still standing at the end (and recruits still in training, fresh). */
+export function survivors(s: BattleState): CarrySquad[] {
+  const sc = scenarioOf(s);
+  const out: CarrySquad[] = alive(s, sc.player)
+    .filter((q) => men(q) > 0)
+    .map((q) => ({ kind: q.kind, name: q.name, men: men(q), xp: Math.round(q.xp ?? 0) }));
+  let n = s.raised ?? 0;
+  for (const t of s.training ?? []) out.push({ kind: t.kind, name: `r_${t.kind}_${++n}`, men: U[t.kind].men, xp: 0 });
+  return out;
 }
 
 /** Field battles: pays for a squad of this kind (see the 'recruit' command). */
@@ -373,7 +408,7 @@ export function dispatchBattle(s: BattleState, cmd: BattleCommand): boolean {
   if (cmd.type === 'dismiss') {
     const d = s.squads[cmd.id];
     const sc = scenarioOf(s);
-    if (!sc.muster || s.tick > 0 || !d || d.side !== sc.player || !d.name.startsWith('r_')) return false;
+    if (!sc.muster || s.tick > 0 || !d || d.side !== sc.player || !d.name.startsWith('r_') || d.carried) return false;
     delete s.squads[cmd.id];
     s.gold = (s.gold ?? 0) + U[d.kind].cost;
     return true;
@@ -1027,7 +1062,8 @@ export function insideMask(s: BattleState): Uint8Array {
 function runAi(s: BattleState, side: Side): void {
   const sc = scenarioOf(s);
   const mine = alive(s, side).filter((q) => !q.routed && !q.held);
-  if (sc.muster && side === sc.player) fieldAi(s, side, mine);
+  // Field battles: the flag holder's side guards it, the other side advances on it (whoever the player commands).
+  if (sc.muster && side === 'def') fieldAi(s, side, mine);
   else if (sc.muster) fieldAttackAi(s, side, mine);
   else if (side === 'atk') attackAi(s, sc, mine);
   else defendAi(s, mine);
@@ -1234,7 +1270,7 @@ function fieldAi(s: BattleState, side: Side, mine: Squad[]): void {
   const threats = foes.filter((f) => dist(f, s.flag) < guard);
   // Spend the income on the kind that beats the enemy's strongest arm (two in training at most).
   const m = scenarioOf(s).muster;
-  if (m && s.tick > 0 && (s.training?.length ?? 0) < 2 && foes.length) {
+  if (m && side === scenarioOf(s).player && s.tick > 0 && (s.training?.length ?? 0) < 2 && foes.length) {
     const byKind = new Map<UnitKind, number>();
     for (const f of foes) byKind.set(f.kind, (byKind.get(f.kind) ?? 0) + men(f));
     const main = [...byKind].sort((a, b) => b[1] - a[1])[0][0];
