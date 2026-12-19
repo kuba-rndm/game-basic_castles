@@ -557,7 +557,7 @@ function actSquad(s: BattleState, q: Squad): void {
     if (meleeT) return void meleeHit(s, q, target);
     if (q.cd === 0) {
       q.cd = st.reload;
-      const dmg = st.ranged * st.reload * men(q) * (0.8 + nextFloat(s.rng) * 0.4) * (fieldRules(s) ? 1 + BATTLE.vetBonus * vetLevel(q) : 1);
+      const dmg = st.ranged * st.reload * men(q) * (0.8 + nextFloat(s.rng) * 0.4) * (fieldRules(s) ? (1 + BATTLE.vetBonus * vetLevel(q)) * BATTLE.fieldRanged : 1);
       damage(s, target, dmg * missileMod(s, target, 'pierce' in st), q);
       s.fx.push({ k: q.kind === 'gunners' ? 'shot' : 'arrow', x0: q.x, y0: q.y, x1: target.x, y1: target.y, t: s.tick });
     }
@@ -1022,6 +1022,7 @@ function runAi(s: BattleState, side: Side): void {
   const sc = scenarioOf(s);
   const mine = alive(s, side).filter((q) => !q.routed && !q.held);
   if (sc.muster && side === sc.player) fieldAi(s, side, mine);
+  else if (sc.muster) fieldAttackAi(s, side, mine);
   else if (side === 'atk') attackAi(s, sc, mine);
   else defendAi(s, mine);
 }
@@ -1251,6 +1252,71 @@ function fieldAi(s: BattleState, side: Side, mine: Squad[]): void {
     }
     if (best) q.order = { t: 'attack', id: best.id };
     else if (q.order.t !== 'move' && dist(q, { x: q.homeX, y: q.homeY }) > 1) q.order = { t: 'move', x: q.homeX, y: q.homeY };
+  }
+}
+
+/**
+ * Open-field attacker: the foot advance together as a line toward the flag (nobody runs ahead alone), shooters
+ * follow and shoot from behind it, horsemen ride round a flank and fall on the shooters, every squad engages the
+ * enemy that comes close, preferring the kind it beats.
+ */
+function fieldAttackAi(s: BattleState, side: Side, mine: Squad[]): void {
+  const foes = alive(s, side === 'atk' ? 'def' : 'atk').filter((q) => !q.routed);
+  if (!foes.length) return;
+  const F = BATTLE.fieldAttack;
+  const foot = mine.filter((q) => !('charge' in U[q.kind]) && U[q.kind].ranged === 0);
+  // How far the line has come: the foot's average distance to the flag.
+  const lineDist = foot.length ? foot.reduce((a, q) => a + dist(q, s.flag), 0) / foot.length : 0;
+  const best = (q: Squad, list: Squad[]) => {
+    let b: Squad | undefined;
+    let bs = -Infinity;
+    for (const f of list) {
+      const sc = (BATTLE.vs[q.kind]?.[f.kind] ?? 1) * 10 - dist(q, f) - (BATTLE.vs[f.kind]?.[q.kind] ?? 1) * 6;
+      if (sc > bs) { bs = sc; b = f; }
+    }
+    return b;
+  };
+  const toward = (q: Squad, d: number) => {
+    // A point `d` tiles closer to the flag, on this squad's own lane (keeps the line's width).
+    const L = Math.max(0.01, dist(q, s.flag));
+    const x = Math.max(0.5, Math.min(s.w - 0.5, q.x + ((s.flag.x - q.x) / L) * d));
+    const y = Math.max(0.5, Math.min(s.h - 0.5, q.y + ((s.flag.y - q.y) / L) * d * 0.4));
+    return { t: 'move' as const, x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5 };
+  };
+  for (const q of mine) {
+    const st = U[q.kind];
+    const cur = q.order.t === 'attack' ? s.squads[q.order.id] : undefined;
+    if ('charge' in st) {
+      // Horsemen: ride to a flank first, then fall on shooters (or whatever is nearest).
+      const shooters = foes.filter((f) => U[f.kind].ranged > 0);
+      if (cur && !cur.routed) continue;
+      const near = foes.find((f) => dist(q, f) < 3);
+      if (near) { q.order = { t: 'attack', id: (best(q, foes.filter((f) => dist(q, f) < 4)) ?? near).id }; continue; }
+      const sideY = q.y < s.flag.y ? -1 : 1;
+      const wing = { x: s.flag.x + F.wingX * Math.sign(q.x - s.flag.x || 1), y: Math.max(1, Math.min(s.h - 2, s.flag.y + sideY * F.wingY)) };
+      if (dist(q, wing) > 2 && !(q.order.t === 'move' && dist(q.order, wing) < 1) && lineDist > F.engage) { q.order = { t: 'move', x: Math.floor(wing.x) + 0.5, y: Math.floor(wing.y) + 0.5 }; continue; }
+      const prey = nearestOf(q, shooters.length ? shooters : foes);
+      if (prey) q.order = { t: 'attack', id: prey.id };
+      continue;
+    }
+    if (st.ranged > 0) {
+      // Shooters stay a little behind the line and shoot the nearest enemy in range.
+      if (cur && !cur.routed && dist(q, cur) <= st.range + 1) continue;
+      const tgt = nearestOf(q, foes);
+      if (tgt && dist(q, tgt) <= st.range + 2) q.order = { t: 'attack', id: tgt.id };
+      else if (dist(q, s.flag) > lineDist + F.shooterGap) q.order = toward(q, F.step);
+      else q.order = { t: 'hold' };
+      continue;
+    }
+    // Foot: fight whoever is close, else advance with the line.
+    if (cur && !cur.routed && dist(q, cur) < F.engage + 2) continue;
+    const close = foes.filter((f) => dist(q, f) < F.engage);
+    const tgt = best(q, close);
+    if (tgt) { q.order = { t: 'attack', id: tgt.id }; continue; }
+    if (s.tick < scenarioOf(s).stormAfter) continue;
+    // Wait for stragglers: only those not ahead of the line step forward.
+    if (dist(q, s.flag) < lineDist - F.slack) q.order = { t: 'hold' };
+    else q.order = toward(q, F.step);
   }
 }
 

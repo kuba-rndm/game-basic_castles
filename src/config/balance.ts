@@ -277,6 +277,8 @@ export const BATTLE = {
   formationSpan: 3,
   /** Field battles: the flag holder's AI meets enemies that come this close to the flag (tiles). */
   fieldGuard: 12,
+  /** Field attacker AI: line step (tiles per decision), how far ahead of the line a squad may be, engage radius, shooters' distance behind the line, horsemen's flank point offset from the flag. */
+  fieldAttack: { step: 3, slack: 1.5, engage: 6, shooterGap: 2, wingX: 7, wingY: 9 },
   /** Range bonus on walls and towers (tiles). */
   wallRange: 0,
   towerRange: 1,
@@ -296,9 +298,11 @@ export const BATTLE = {
   /** Veterans: enemy men killed for levels 1, 2, 3; damage bonus per level. */
   vetXp: [10, 30, 60],
   vetBonus: 0.1,
+  /** Missiles in field battles: volleys into men in the open, no walls to hide behind. */
+  fieldRanged: 2,
   /** Melee damage multipliers, attacker kind -> target kind (the counters). Anything not listed is 1. */
   vs: {
-    knights: { archers: 1.5, gunners: 1.5, catapult: 1.5, cannon: 1.5, crossbows: 1.5, swords: 1.7 },
+    knights: { archers: 1.5, gunners: 1.5, catapult: 1.5, cannon: 1.5, crossbows: 1.5, swords: 1.7, militia: 1.6 },
     spearmen: { knights: 2.5 },
     swords: { infantry: 1.3, militia: 1.4, spearmen: 1.5 },
     infantry: { spearmen: 1.3 },
@@ -337,7 +341,7 @@ export const BATTLE = {
    */
   units: {
     infantry: { men: 30, hp: 10, melee: 0.05, ranged: 0, range: 0, speed: 0.085, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 40, train: 8 },
-    militia: { men: 30, hp: 7, melee: 0.032, ranged: 0, range: 0, speed: 0.08, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 15, train: 4 },
+    militia: { men: 30, hp: 7, melee: 0.032, ranged: 0, range: 0, speed: 0.08, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 25, train: 4 },
     knights: { men: 12, hp: 24, melee: 0.11, ranged: 0, range: 0, speed: 0.13, siege: 0, reload: 1, missileTaken: 0.6, armor: 1, cost: 90, train: 15, charge: true },
     archers: { men: 24, hp: 7, melee: 0.02, ranged: 0.016, range: 7, speed: 0.09, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 45, train: 10 },
     gunners: { men: 24, hp: 8, melee: 0.025, ranged: 0.03, range: 6, speed: 0.08, siege: 0, reload: 4, missileTaken: 1, armor: 1, cost: 60, train: 12 },

@@ -632,7 +632,6 @@ export const BATTLES: BattleScenario[] = [
       { side: 'atk', kind: 'knights', name: 'horse2', x: 38, y: 22 },
       { side: 'atk', kind: 'swords', name: 'guard', x: 43, y: 14, aura: true },
       { side: 'atk', kind: 'infantry', name: 'foot5', x: 39, y: 10 },
-      { side: 'atk', kind: 'infantry', name: 'foot6', x: 39, y: 18 },
       { side: 'atk', kind: 'swords', name: 'guard4', x: 41, y: 14 },
       { side: 'atk', kind: 'archers', name: 'bows4', x: 45, y: 10 },
     ],
