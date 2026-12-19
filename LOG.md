@@ -3,13 +3,12 @@
 Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projects`. Interní, nesdílet. Bez cen, hesel a osobních údajů.
 
 ## Stav teď
-- Děláme: kampaň podle dokumentu Příběh a úkoly (5 kapitol); hotové fáze 1 a 2 a kapitoly 1 až 3 (30. 11.).
-- Poslední hotové (a kde): scénáře 4. a 5. 12.: menu, 5 krizí (mor, mráz, hlad, požár 1541, obležené Brno), 9 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans, Alesie, Konstantinopol, Vítkov), testy 124/124, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
-- Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
-- Další krok: sobotní plán `docs/plan-zpetna-vazba-2026-12-08.md`: 2a až 2c, 3b, 3c, 5a až 5c hotové 19. 12.; 1a hotové, 4a už bylo; 3d, 1c a 2d hotové; 4b kopec hotový (Vítkov); dál 3a mapka (čeká na Kubu), 4c obranná výbava; 4 otázky čekají v Ke schválení; Kubovo hraní scénářů a doladění obtížnosti; rozhodnutí o zvucích je na Kubovi; kampaň fáze 3 a kapitola 4.
-- Nově (4. 12.): scénáře vedle kampaně: krize (jen vyhlášky) a bitvy (obléhání, reálný čas nebo tahy), návrh `docs/scenare.md`. Boj už není mimo rozsah.
-- Nedělat: izometrický renderer, ukládání, zvuky.
-- (Stav teď obnovil večerní správce 30. 11. podle záznamů níže.)
+- Děláme: sobotní plán `docs/plan-zpetna-vazba-2026-12-08.md` (Kubova zpětná vazba 8. 12.); kampaň stojí na kapitole 3.
+- Poslední hotové (19. 12., vše na `main` a na Pages): krize s 5 vyhláškami jako přepínači (únava konšelů), „Věděli jste?“, hlavní postavy s portréty a postojem, prosby jako karty se šipkami, postavy se ozývají, kronika vlády, nenadálé události z vyřazených vyhlášek; bitvy s nepřetržitým útokem (tábor na mapě) a kopcem ve Vítkově. Testy 135/135.
+- Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11.), Kronika 2 přes `?style=kronika2`.
+- Čeká na Kubu: 4 otázky v Ke schválení (deck Denní 19. 12., `hra-1219-*`): brzda vyhlášek, čísla vs šipky, mapka, nepřetržitý režim; postaveno podle tipů, jiná odpověď = úprava. Zvuky: rozhodnutí Kubovo.
+- Další krok: Kubovo hraní a odpovědi; 3a mapka města (po odpovědi), 4c obranná výbava v bitvách, obležení nemá statickou sadu vyhlášek na 3 hvězdy (chce střídání, ověřit hraním).
+- Nedělat: izometrický renderer, ukládání.
 
 ## Záznamy
 
