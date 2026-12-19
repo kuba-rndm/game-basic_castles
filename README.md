@@ -39,7 +39,7 @@ Jeden sprite ručně: V `assets/manifest.json` nastav `file` na cestu od kořene
 `design/`: vizuální směry z Claude Design, odkaz na artefakt a doporučení v [design/README.md](design/README.md).
 
 ## Scénáře (krize a bitvy)
-- Krize: data `src/config/crisis.ts`, simulace týdne `src/sim/crisis/crisis.ts`, obrazovka `src/view/crisis/`, panorama města `src/view/procgen/panorama.ts`.
+- Krize: data `src/config/crisis.ts`, simulace týdne `src/sim/crisis/crisis.ts`, obrazovka `src/view/crisis/`, panorama města `src/view/procgen/panorama.ts`, mapka města `src/view/procgen/citymap.ts` (čtvrti v `src/config/citymap.ts`, jména v `citymap.cs.ts`, rozdělení čísel města do čtvrtí `src/sim/crisis/districts.ts`).
 - Bitvy: mapy jako ASCII řádky a oddíly v `src/config/battles.ts`, simulace a AI `src/sim/battle/battle.ts`, kresba `src/view/battle/battleArt.ts`.
 - Texty: `src/config/scenarios.cs.ts` a `src/config/battles.cs.ts`. Čísla: `CRISIS` a `BATTLE` v `balance.ts`.
 - Nová bitva: přidej záznam do `BATTLES` (mapa, oddíly, časový limit), texty se stejnými klíči, test `tests/battle` ověří, že texty sedí.
