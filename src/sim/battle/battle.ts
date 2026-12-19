@@ -168,6 +168,12 @@ export function createBattle(id: string, seed = 1, mode: BattleMode = 'waves'): 
   return s;
 }
 
+/** Puts a new squad on the field (recruits, tests). Returns its id. */
+export function spawnSquad(s: BattleState, q: SquadSpec): number {
+  addSquad(s, q);
+  return s.nextId - 1;
+}
+
 function addSquad(s: BattleState, q: SquadSpec): void {
   {
     const st = U[q.kind];
@@ -477,7 +483,7 @@ function actSquad(s: BattleState, q: Squad): void {
     if (q.cd === 0) {
       q.cd = st.reload;
       const dmg = st.ranged * st.reload * men(q) * (0.8 + nextFloat(s.rng) * 0.4);
-      damage(s, target, dmg * missileMod(s, target), q);
+      damage(s, target, dmg * missileMod(s, target, 'pierce' in st), q);
       s.fx.push({ k: q.kind === 'gunners' ? 'shot' : 'arrow', x0: q.x, y0: q.y, x1: target.x, y1: target.y, t: s.tick });
     }
     return;
@@ -571,8 +577,9 @@ export function rangeBonus(s: BattleState, q: Squad): number {
   return t === Tile.Tower ? BATTLE.towerRange : isWallTile(t) ? BATTLE.wallRange : t === Tile.Hill ? BATTLE.hillRange : 0;
 }
 
-function missileMod(s: BattleState, t: Squad): number {
-  let m = U[t.kind].missileTaken;
+function missileMod(s: BattleState, t: Squad, pierce = false): number {
+  // Bolts that pierce leave only a third of the armour's protection.
+  let m = pierce ? 1 - (1 - U[t.kind].missileTaken) * BATTLE.pierceKeeps : U[t.kind].missileTaken;
   const tt = tileAt(s, t.x, t.y);
   if (isWallTile(tt) && t.side === 'def') m *= BATTLE.wallCover;
   if (tt === Tile.Trees) m *= BATTLE.treeCover;
@@ -609,7 +616,7 @@ function meleeHit(s: BattleState, q: Squad, t: Squad): void {
   const st = U[q.kind];
   let dmg = st.melee * men(q) * (0.8 + nextFloat(s.rng) * 0.4);
   if (onWall(s, t) && t.side === 'def' && !onWall(s, q) && !insideMask(s)[tileIndexAt(s, q.x, q.y)]) dmg *= BATTLE.wallCover;
-  if (q.kind === 'knights' && (t.kind === 'archers' || t.kind === 'gunners' || t.kind === 'catapult' || t.kind === 'cannon')) dmg *= 1.5;
+  dmg *= (BATTLE.vs[q.kind]?.[t.kind] ?? 1) * U[t.kind].armor;
   damage(s, t, dmg, q);
 }
 

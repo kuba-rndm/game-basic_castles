@@ -274,6 +274,13 @@ export const BATTLE = {
   /** Range bonus on walls and towers (tiles). */
   wallRange: 0,
   towerRange: 1,
+  pierceKeeps: 0.3,
+  /** Melee damage multipliers, attacker kind -> target kind (the counters). Anything not listed is 1. */
+  vs: {
+    knights: { archers: 1.5, gunners: 1.5, catapult: 1.5, cannon: 1.5, crossbows: 1.5, swords: 1.7 },
+    spearmen: { knights: 2.5 },
+    swords: { infantry: 1.3, militia: 1.4, spearmen: 1.5 },
+  } as Record<string, Record<string, number>>,
   /** Range bonus for shooters standing on a hill (tiles). */
   hillRange: 1,
   /** Damage taken by a squad on a wall or tower from missiles and from below. */
@@ -301,15 +308,26 @@ export const BATTLE = {
   speed: { rough: 0.6, road: 1.15, ladder: 0.35, rubble: 0.6, trees: 0.6, hill: 0.75 },
   /** Hit points of wall pieces. */
   hp: { wall: 600, tower: 900, gate: 600 },
+  /**
+   * Unit kinds. men, hp per man, melee and ranged damage per man per hit, range (tiles), speed (tiles per tick),
+   * siege damage, reload (ticks), missileTaken and armor (share of missile and melee damage that gets through),
+   * pierce (bolts leave only `pierceKeeps` of the target's missile armour), cost (gold) and train (seconds) for recruiting.
+   */
   units: {
-    infantry: { men: 30, hp: 10, melee: 0.05, ranged: 0, range: 0, speed: 0.085, siege: 0, reload: 1, missileTaken: 1 },
-    militia: { men: 30, hp: 7, melee: 0.032, ranged: 0, range: 0, speed: 0.08, siege: 0, reload: 1, missileTaken: 1 },
-    knights: { men: 12, hp: 24, melee: 0.11, ranged: 0, range: 0, speed: 0.13, siege: 0, reload: 1, missileTaken: 0.6 },
-    archers: { men: 24, hp: 7, melee: 0.02, ranged: 0.016, range: 7, speed: 0.09, siege: 0, reload: 1, missileTaken: 1 },
-    gunners: { men: 24, hp: 8, melee: 0.025, ranged: 0.03, range: 6, speed: 0.08, siege: 0, reload: 4, missileTaken: 1 },
-    ladders: { men: 24, hp: 9, melee: 0.045, ranged: 0, range: 0, speed: 0.075, siege: 0, reload: 1, missileTaken: 1 },
-    ram: { men: 12, hp: 20, melee: 0, ranged: 0, range: 0, speed: 0.045, siege: 0.22, reload: 1, missileTaken: 0.15 },
-    catapult: { men: 8, hp: 16, melee: 0, ranged: 0, range: 14, speed: 0.03, siege: 70, reload: 90, missileTaken: 0.6 },
-    cannon: { men: 8, hp: 16, melee: 0, ranged: 0, range: 16, speed: 0.03, siege: 90, reload: 130, missileTaken: 0.6 },
+    infantry: { men: 30, hp: 10, melee: 0.05, ranged: 0, range: 0, speed: 0.085, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 40, train: 8 },
+    militia: { men: 30, hp: 7, melee: 0.032, ranged: 0, range: 0, speed: 0.08, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 15, train: 4 },
+    knights: { men: 12, hp: 24, melee: 0.11, ranged: 0, range: 0, speed: 0.13, siege: 0, reload: 1, missileTaken: 0.6, armor: 1, cost: 90, train: 15 },
+    archers: { men: 24, hp: 7, melee: 0.02, ranged: 0.016, range: 7, speed: 0.09, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 45, train: 10 },
+    gunners: { men: 24, hp: 8, melee: 0.025, ranged: 0.03, range: 6, speed: 0.08, siege: 0, reload: 4, missileTaken: 1, armor: 1, cost: 60, train: 12 },
+    ladders: { men: 24, hp: 9, melee: 0.045, ranged: 0, range: 0, speed: 0.075, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 25, train: 6 },
+    ram: { men: 12, hp: 20, melee: 0, ranged: 0, range: 0, speed: 0.045, siege: 0.22, reload: 1, missileTaken: 0.15, armor: 1, cost: 60, train: 20 },
+    catapult: { men: 8, hp: 16, melee: 0, ranged: 0, range: 14, speed: 0.03, siege: 70, reload: 90, missileTaken: 0.6, armor: 1, cost: 120, train: 30 },
+    cannon: { men: 8, hp: 16, melee: 0, ranged: 0, range: 16, speed: 0.03, siege: 90, reload: 130, missileTaken: 0.6, armor: 1, cost: 150, train: 35 },
+    /** Long spears: cheap, slow, the answer to horsemen. */
+    spearmen: { men: 30, hp: 10, melee: 0.04, ranged: 0, range: 0, speed: 0.078, siege: 0, reload: 1, missileTaken: 1, armor: 1, cost: 35, train: 7 },
+    /** Armoured swordsmen: few, expensive, hard to kill with arrows or in the press. */
+    swords: { men: 20, hp: 14, melee: 0.07, ranged: 0, range: 0, speed: 0.072, siege: 0, reload: 1, missileTaken: 0.55, armor: 0.7, cost: 75, train: 12 },
+    /** Crossbows: shorter range and slow to span, but the bolt goes through armour. */
+    crossbows: { men: 20, hp: 8, melee: 0.022, ranged: 0.032, range: 6, speed: 0.08, siege: 0, reload: 3, missileTaken: 1, armor: 1, cost: 55, train: 10, pierce: true },
   },
 } as const;

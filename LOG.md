@@ -12,6 +12,11 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-19 večer, nová priorita od Kuby: velké bitvy, ovládání jako v žánru, jednotky s vlastnostmi
+- **Kuba (přes rozcestník):** „chtěl jsem detailnější ty velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“. Žánr jen jako reference ovládání, jména, grafika a mapy vlastní.
+- **Krok 1, jednotky:** nové druhy kopiníci (levní, pomalí, ×2,5 proti jízdě), mečníci (pancíř: v boji projde 70 % ran, šípů 55 %; ×1,3 až 1,5 proti pěchotě, domobraně, kopiníkům), kušiníci (dostřel 6, pomalé nabíjení, šipka prorazí pancíř: zůstane jen 30 % jeho ochrany). Každý druh má `armor`, `cost` a `train` (sekundy výcviku), protitypy v jedné tabulce `BATTLE.vs` (jízda ×1,5 na střelce a stroje, ×1,7 na mečníky). Staré bitvy beze změny. Kresba všech tří ve všech výstrojích, ikony, přehled `?play=units`.
+- **Ověřeno:** testy 140/140 (souboje 1 na 1 na 3 seedech: kopí porazí jízdu, jízda střelce a kušiníky i mečníky, mečníci kopiníky a pěchotu), build, přehled jednotek v prohlížeči.
+
 ### 2026-12-19 večer, 4b kopec v bitvách
 - **Stav terénu:** les už kryl před šípy a zpomaloval, hrubý terén zpomaloval, hradby a věže přidávaly dostřel. Nově dlaždice kopec (`h`): střelci na něm dostřelí o pole dál (`BATTLE.hillRange`), do kopce se jde pomaleji (0,75). Kreslí se jako světlejší plošina se stínem na jižním a východním svahu.
 - **Mapa:** jen Vítkov (srub na hřebeni, kolem něj kopec); jiné mapy beze změny, ať se nehne balanc. Test dostřelu z kopce, bitvy dál projdou „kdo jedná, vyhraje“ (testy 135/135).

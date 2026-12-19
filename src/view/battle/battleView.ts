@@ -177,7 +177,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     let any = false;
     for (const sel of targets) {
       let order: Order;
-      const ranged = sel.kind === 'archers' || sel.kind === 'gunners';
+      const ranged = BATTLE.units[sel.kind].ranged > 0;
       if (sel.kind === 'ladders' && tt === Tile.Wall) order = { t: 'ladder', tile }; // a manned wall is still a wall to climb
       else if (hit && !isSiege(sel)) order = { t: 'attack', id: hit.id };
       else if (isSiege(sel) && isBreakable(tt) && (sel.kind !== 'ram' || tt === Tile.Gate)) order = { t: 'siege', tile };
@@ -481,6 +481,9 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     ram: ['.......', '.#####.', '#######', '..###.#', '#######', '.#...#.', '.......'],
     catapult: ['.....#.', '....#..', '...#...', '..###..', '.#.#.#.', '#######', '.#...#.'],
     cannon: ['.......', '.......', '.#####.', '######.', '.##.##.', '.#...#.', '.......'],
+    spearmen: ['...#...', '..###..', '...#...', '...#...', '...#...', '...#...', '...#...'],
+    swords: ['....#..', '...#...', '..#....', '.##....', '#.#....', '.....#.', '.......'],
+    crossbows: ['.#.....', '.#.....', '#######', '.#..#..', '.#.....', '.#.....', '.......'],
   };
   function drawIcon(kind: string, x: number, y: number, color: string): void {
     ctx.fillStyle = 'rgba(20,16,30,0.8)';

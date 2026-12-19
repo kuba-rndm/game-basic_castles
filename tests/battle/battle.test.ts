@@ -4,7 +4,7 @@ import { BT } from '../../src/config/battles.cs';
 import { CRISES } from '../../src/config/crisis';
 import { SC } from '../../src/config/scenarios.cs';
 import { BATTLE } from '../../src/config/balance';
-import { breached, createBattle, hasEnemyWaves, rangeBonus, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
+import { breached, createBattle, hasEnemyWaves, rangeBonus, spawnSquad, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
 
 const run = (s: BattleState, ticks: number, ai: ('atk' | 'def')[] = []) => {
   for (let i = 0; i < ticks && !s.outcome; i++) tickBattle(s, { ai });
@@ -205,6 +205,45 @@ describe('battle balance', () => {
       expect(idleLosses).toBeGreaterThanOrEqual(2);
     });
   }
+});
+
+describe('unit counters', () => {
+  // One squad against another on open grass (Vitkov's southern field), both told to attack. Returns the winner.
+  type K = Parameters<typeof spawnSquad>[1]['kind'];
+  const duel = (a: K, b: K, seed = 1, gap = 1.2) => {
+    const s = createBattle('vitkov', seed);
+    for (const id of Object.keys(s.squads)) delete s.squads[Number(id)];
+    const ia = spawnSquad(s, { side: 'def', kind: a, name: 'a', x: 26, y: 20 });
+    const ib = spawnSquad(s, { side: 'atk', kind: b, name: 'b', x: Math.round(26 + gap), y: 20 });
+    dispatchBattle(s, { type: 'order', id: ia, order: { t: 'attack', id: ib } });
+    dispatchBattle(s, { type: 'order', id: ib, order: { t: 'attack', id: ia } });
+    for (let i = 0; i < 1500; i++) {
+      tickBattle(s, { ai: [] });
+      const A = s.squads[ia];
+      const B = s.squads[ib];
+      if (!A || A.routed) return b;
+      if (!B || B.routed) return a;
+    }
+    return 'draw';
+  };
+  const wins = (a: K, b: K) => [1, 2, 3].filter((seed) => duel(a, b, seed) === a).length;
+  it('spearmen beat horsemen', () => expect(wins('spearmen', 'knights')).toBeGreaterThanOrEqual(2));
+  it('horsemen ride down archers and crossbows', () => {
+    expect(wins('knights', 'archers')).toBeGreaterThanOrEqual(2);
+    expect(wins('knights', 'crossbows')).toBeGreaterThanOrEqual(2);
+  });
+  it('swordsmen beat spearmen and common foot', () => {
+    expect(wins('swords', 'spearmen')).toBeGreaterThanOrEqual(2);
+    expect(wins('swords', 'infantry')).toBeGreaterThanOrEqual(2);
+  });
+  it('a horse charge breaks swordsmen, so nothing wins everything', () => expect(wins('knights', 'swords')).toBeGreaterThanOrEqual(2));
+  it('crossbow bolts go through armour better than arrows', () => {
+    const s = createBattle('vitkov');
+    const t = spawnSquad(s, { side: 'atk', kind: 'swords', name: 't', x: 30, y: 20 });
+    expect(t).toBeGreaterThan(0);
+    expect(BATTLE.units.crossbows.pierce).toBe(true);
+    expect(1 - (1 - BATTLE.units.swords.missileTaken) * BATTLE.pierceKeeps).toBeGreaterThan(BATTLE.units.swords.missileTaken);
+  });
 });
 
 describe('terrain', () => {

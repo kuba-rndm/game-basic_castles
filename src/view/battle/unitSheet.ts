@@ -6,7 +6,7 @@ import { SC } from '../../config/scenarios.cs';
 import { bannerSprite, unitSprite } from './battleArt';
 
 const LOOKS: Look[] = ['roman', 'gaul', 'greek', 'trojan', 'medieval', 'saxon', 'hussite', 'byzantine', 'ottoman', 'pikeshot'];
-const FOOT: UnitKind[] = ['infantry', 'militia', 'archers', 'gunners', 'ladders', 'knights'];
+const FOOT: UnitKind[] = ['infantry', 'spearmen', 'swords', 'militia', 'archers', 'crossbows', 'gunners', 'ladders', 'knights'];
 const ENGINES: UnitKind[] = ['ram', 'catapult', 'cannon'];
 
 export function mountUnitSheet(root: HTMLElement): void {

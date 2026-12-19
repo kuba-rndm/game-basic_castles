@@ -97,6 +97,9 @@ export const BT = {
     ram: 'beranidlo',
     catapult: 'prak',
     cannon: 'děla',
+    spearmen: 'kopiníci',
+    swords: 'mečníci',
+    crossbows: 'kušiníci',
   } as Record<UnitKind, string>,
   battles: {
     brno: {

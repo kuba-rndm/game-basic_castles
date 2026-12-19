@@ -8,7 +8,7 @@
 export type Side = 'atk' | 'def';
 /** How a side's soldiers are dressed and armed (view only). */
 export type Look = 'roman' | 'gaul' | 'greek' | 'trojan' | 'medieval' | 'saxon' | 'hussite' | 'pikeshot' | 'ottoman' | 'byzantine';
-export type UnitKind = 'infantry' | 'militia' | 'knights' | 'archers' | 'gunners' | 'ladders' | 'ram' | 'catapult' | 'cannon';
+export type UnitKind = 'infantry' | 'militia' | 'knights' | 'archers' | 'gunners' | 'ladders' | 'ram' | 'catapult' | 'cannon' | 'spearmen' | 'swords' | 'crossbows';
 
 export interface SquadSpec {
   side: Side;

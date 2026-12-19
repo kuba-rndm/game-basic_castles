@@ -472,7 +472,7 @@ function soldier(kind: UnitKind, look: Look, pal: RGB[], frame: number, act: boo
   const hair = HAIR[v % HAIR.length];
   const peasant = kind === 'militia';
   const helmet = peasant ? (look === 'pikeshot' ? 'hat' : look === 'roman' || look === 'medieval' || look === 'byzantine' ? 'hood' : L.helmet === 'crest' || L.helmet === 'great' ? 'none' : L.helmet) : kind === 'archers' && L.helmet === 'kettle' ? 'hood' : L.helmet;
-  const armor = peasant ? 'cloth' : kind === 'archers' || kind === 'gunners' || kind === 'ladders' ? (L.armor === 'plate' || L.armor === 'mail' ? 'cloth' : L.armor) : L.armor;
+  const armor = peasant ? 'cloth' : kind === 'swords' ? (L.armor === 'cloth' ? 'mail' : L.armor) : kind === 'archers' || kind === 'gunners' || kind === 'crossbows' || kind === 'ladders' ? (L.armor === 'plate' || L.armor === 'mail' ? 'cloth' : L.armor) : L.armor;
   const box = (x: number, y: number, w: number, h: number, c: RGB | ((x: number, y: number) => RGB | null)) => {
     for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) g.set(xx, yy, typeof c === 'function' ? c(xx, yy) : c);
   };
@@ -523,8 +523,9 @@ function soldier(kind: UnitKind, look: Look, pal: RGB[], frame: number, act: boo
 
   // Weapon and shield by kind.
   const wood = LEATHER[2];
-  if (kind === 'infantry' || kind === 'militia' || kind === 'ladders') {
+  if (kind === 'infantry' || kind === 'militia' || kind === 'ladders' || kind === 'spearmen') {
     const flail = look === 'hussite' && kind === 'infantry';
+    const pike = kind === 'spearmen';
     const fork = peasant;
     if (kind === 'ladders') {
       // Ladder on the back.
@@ -532,24 +533,43 @@ function soldier(kind: UnitKind, look: Look, pal: RGB[], frame: number, act: boo
     }
     if (!act) {
       // Shaft upright in the front hand.
-      for (let y = flail ? 2 : -2; y < 18; y++) g.set(13, y, wood);
+      // A pike is carried slanted forward over the shoulder, so it reads longer than a spear within the sprite.
+      if (pike) { for (let y = -4; y < 19; y++) g.set(Math.round(17 - (y + 4) * 0.42), y, y < -1 ? STEEL[4 - ((y + 4) % 2)] : wood); }
+      else for (let y = flail ? 2 : -2; y < 18; y++) g.set(13, y, wood);
       if (flail) { g.set(14, 2, STEEL[1]); g.set(15, 3, STEEL[1]); box(15, 4, 2, 3, LEATHER[1]); g.set(16, 7, STEEL[3]); }
+      else if (pike) { /* tip drawn with the shaft */ }
       else if (fork) { g.set(12, -3, STEEL[2]); g.set(14, -3, STEEL[2]); g.set(12, -2, STEEL[2]); g.set(14, -2, STEEL[2]); }
       else { g.set(13, -4, STEEL[4]); g.set(13, -3, STEEL[4]); g.set(13, -2, STEEL[3]); g.set(12, -2, STEEL[2]); g.set(14, -2, STEEL[2]); }
       g.set(12, 11, SKIN);
     } else {
       // Thrust: shaft levelled forward (or the flail swung down).
       if (flail) { for (let i = 0; i < 7; i++) g.set(11 + i, 6 + Math.floor(i / 2), wood); box(16, 10, 2, 3, LEATHER[1]); g.set(17, 13, STEEL[3]); }
+      else if (pike) { for (let x = 4; x < 21; x++) g.set(x, 11, wood); g.set(21, 11, STEEL[4]); g.set(20, 10, STEEL[3]); g.set(20, 12, STEEL[3]); }
       else { for (let x = 9; x < 18; x++) g.set(x, 11, wood); g.set(17, 11, STEEL[4]); g.set(17, 10, STEEL[3]); if (fork) g.set(17, 12, STEEL[3]); }
       g.set(12, 11, SKIN);
     }
-    const sh = peasant || kind === 'ladders' ? 'none' : L.shield;
+    const sh = peasant || kind === 'ladders' || pike ? 'none' : L.shield;
     const sc = pal;
     if (sh === 'rect') { box(8, 8, 5, 9, (x, y) => (x === 8 || x === 12 || y === 8 || y === 16 ? sc[1] : sc[3])); g.set(10, 12, GOLD); g.set(10, 11, BRONZE[3]); g.set(10, 13, BRONZE[3]); g.set(9, 12, BRONZE[3]); g.set(11, 12, BRONZE[3]); }
     if (sh === 'round') { for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (Math.hypot(x, y) < 3.6) g.set(10 + x, 12 + y, Math.hypot(x, y) > 2.6 ? (look === 'saxon' ? LEATHER[2] : BRONZE[2]) : (x + y) % 2 && look === 'trojan' ? sc[4] : sc[3]); g.set(10, 12, look === 'saxon' ? STEEL[3] : GOLD); }
     if (sh === 'oval') { for (let y = -4; y <= 4; y++) for (let x = -2; x <= 2; x++) if (Math.hypot(x * 1.7, y) < 4.4) g.set(10 + x, 12 + y, Math.abs(y) < 1 ? sc[4] : x === 0 ? sc[2] : sc[3]); g.set(10, 12, GOLD); }
     if (sh === 'kite') { for (let y = 0; y < 9; y++) { const w = y < 3 ? 2 : y < 6 ? 1.5 : 2.5 - (y - 5) * 0.8; for (let x = -2; x <= 2; x++) if (Math.abs(x) <= w) g.set(10 + x, 8 + y, x < 0 ? sc[4] : sc[2]); } g.set(10, 10, GOLD); g.set(10, 11, GOLD); g.set(9, 10, GOLD); g.set(11, 10, GOLD); }
     if (sh === 'pavise') { box(8, 7, 5, 12, (x, y) => (x === 10 ? sc[4] : y === 7 || y === 18 ? LEATHER[1] : sc[2])); g.set(10, 10, [220, 40, 40]); g.set(9, 11, [220, 40, 40]); g.set(11, 11, [220, 40, 40]); g.set(10, 11, GOLD); }
+  } else if (kind === 'swords') {
+    // Sword raised (or cutting down when fighting) and a big shield.
+    if (act) { for (let i = 0; i < 7; i++) g.set(12 + i, 6 + i, i < 2 ? LEATHER[1] : STEEL[4 - (i % 2)]); g.set(12, 7, GOLD); }
+    else { for (let y = -1; y < 9; y++) g.set(14, y, y > 6 ? LEATHER[1] : STEEL[y % 2 ? 3 : 4]); g.set(13, 7, GOLD); g.set(15, 7, GOLD); }
+    g.set(13, 9, SKIN);
+    const sc = pal;
+    box(6, 8, 6, 10, (x, y) => (x === 6 || x === 11 || y === 8 || y === 17 ? M[1] : y === 12 || x === 8 ? GOLD : sc[3]));
+  } else if (kind === 'crossbows') {
+    // Crossbow held level at the chest; the bow arms stick up and down at the front, a bolt when shooting.
+    for (let x = 8; x < 16; x++) g.set(x, 10, LEATHER[3]);
+    for (let y = 7; y < 14; y++) g.set(15, y, act ? STEEL[2] : wood);
+    g.set(16, 7, STEEL[1]); g.set(16, 13, STEEL[1]);
+    if (act) { for (let x = 11; x < 19; x++) g.set(x, 9, STEEL[4]); g.set(19, 9, STEEL[3]); }
+    g.set(11, 11, SKIN);
+    g.set(3, 8, LEATHER[1]); g.set(3, 9, LEATHER[2]); g.set(3, 10, LEATHER[2]); // bolt case
   } else if (kind === 'archers') {
     // Quiver on the back, bow in front; drawn with an arrow when shooting.
     g.set(3, 7, LEATHER[1]); g.set(3, 8, LEATHER[2]); g.set(3, 9, LEATHER[2]); g.set(2, 6, [246, 240, 226]); g.set(3, 6, [246, 240, 226]);
@@ -743,7 +763,7 @@ export function fallenSprite(friend: boolean, v: number): HTMLCanvasElement {
 function formation(n: number, kind: UnitKind): [number, number][] {
   const out: [number, number][] = [];
   const mounted = kind === 'knights';
-  const perRow = mounted ? 3 : kind === 'archers' || kind === 'gunners' ? 5 : 4;
+  const perRow = mounted ? 3 : kind === 'archers' || kind === 'gunners' || kind === 'crossbows' ? 5 : 4;
   const sx = mounted ? 19 : 11;
   const sy = mounted ? 11 : 8;
   const rows = Math.ceil(n / perRow);
