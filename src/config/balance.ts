@@ -217,8 +217,11 @@ export const BALANCE = {
 
 /** Crisis scenarios (decrees only, one turn = one week). Scenario-specific numbers live in config/crisis.ts. */
 export const CRISIS = {
-  /** Most decrees in force at once (the council cannot enforce more). */
-  slots: 3,
+  /**
+   * Decrees are switches (every one can be on). Council fatigue brakes "all on": order lost per week (per hour in a fire)
+   * by the number of decrees in force (index = count; last value repeats).
+   */
+  fatigue: [0, 0, 0, 0, 2, 4.5],
   /** Weekly tax and trade income per 1000 inhabitants (gold). */
   incomePer1000: 4.5,
   /** Grain carts eaten per 1000 inhabitants per week at full rations. */

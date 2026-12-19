@@ -105,7 +105,8 @@ export const SC = {
     harvestIn: (times: number, week: number) => `×${times} v ${week}. týdnu`,
     foodWeeks: (w: number) => (w >= 20 ? 'na dlouho' : w <= 0.02 ? 'došlo' : w < 1 ? 'na pár dní' : `na ${Math.floor(w)} týd.`),
     decreesTitle: 'Vyhlášky',
-    slots: (n: number, max: number) => `v platnosti ${n} z ${max}`,
+    slots: (n: number, max: number, fatigue: number, hourly: boolean) =>
+      `zapnuto ${n} z ${max}` + (fatigue > 0 ? ` · konšelé nestíhají: −${String(fatigue).replace('.', ',')} klidu ${hourly ? 'za hodinu' : 'týdně'}` : ''),
     enact: 'Vyhlásit',
     repeal: 'Zrušit',
     inForce: 'platí',
@@ -113,7 +114,6 @@ export const SC = {
     upkeep: (u: number) => `${plural(u, 'kopa', 'kopy', 'kop')} týdně`,
     free: 'zdarma',
     why: {
-      slots: 'Víc než tři vyhlášky konšelé neuhlídají. Nejdřív nějakou zruš.',
       gold: 'Na to v pokladně nemáš.',
       excluded: 'Odporuje jiné platné vyhlášce.',
       over: 'Krize skončila.',

@@ -146,7 +146,6 @@ export function canEnact(s: CrisisState, id: string): CrisisResult {
   if (!d) return { ok: false, reason: 'unknown' };
   if (s.outcome) return { ok: false, reason: 'over' };
   if (s.decrees.includes(id)) return { ok: true };
-  if (s.decrees.length >= CRISIS.slots) return { ok: false, reason: 'slots' };
   if (d.excludes?.some((x) => s.decrees.includes(x))) return { ok: false, reason: 'excluded' };
   if (s.gold < d.cost) return { ok: false, reason: 'gold' };
   return { ok: true };
@@ -234,12 +233,17 @@ export function combinedEffects(s: CrisisState): Combined {
   return out;
 }
 
+/** Order lost per turn because the council has too many decrees to enforce. */
+export function fatigueOf(s: CrisisState): number {
+  return at(CRISIS.fatigue, s.decrees.length);
+}
+
 export function upkeepOf(s: CrisisState): number {
   const sc = scenarioOf(s);
   return s.decrees.reduce((sum, id) => sum + decreeOf(sc, id)!.upkeep, 0);
 }
 
-const at = (list: number[], i: number) => list[Math.min(i, list.length - 1)];
+const at = (list: readonly number[], i: number) => list[Math.min(i, list.length - 1)];
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /** Resolves one week. Exported for tests; the game goes through dispatchCrisis({type:'endWeek'}). */
@@ -331,7 +335,7 @@ export function stepWeek(s: CrisisState): void {
 
   // Order: decrees, fear of death, hunger, cold, unpaid wages, slow drift back toward calm.
   const why: OrderWhy = {
-    decrees: e.order,
+    decrees: e.order - fatigueOf(s),
     deaths: -(died / Math.max(1, popStart)) * 100 * CRISIS.fearPerPercentDead,
     hunger: -hunger * CRISIS.starveOrder,
     cold: -cold * CRISIS.frost.coldSickOrder,
@@ -411,7 +415,7 @@ function stepSiegeWeek(s: CrisisState, sc: CrisisScenario): void {
   s.dead += died;
   s.enemy = Math.max(0, s.enemy - enemyLost);
   const why: OrderWhy = {
-    decrees: e.order,
+    decrees: e.order - fatigueOf(s),
     deaths: -(died / Math.max(1, popStart)) * 100 * 0.9,
     hunger: -hunger * CRISIS.starveOrder,
     cold: s.walls < 30 ? -3 : 0, // walls in ruins
@@ -481,7 +485,7 @@ function stepFireHour(s: CrisisState, sc: CrisisScenario): void {
   s.pop -= died;
   s.dead += died;
   const why: OrderWhy = {
-    decrees: e.order,
+    decrees: e.order - fatigueOf(s),
     deaths: -died * F.orderPerDeath,
     hunger: 0,
     cold: -((burnedOut + pulled) / fire.houses) * 100 * F.orderPerPercent, // houses lost

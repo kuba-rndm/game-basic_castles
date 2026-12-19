@@ -118,8 +118,6 @@ export interface CrisisScenario {
   siege?: { walls: number; enemy: number; assaults: number[]; bombard: number; attrition: number[]; mouths: number };
 }
 
-const guards: Decree = { id: 'guards', cost: 0, upkeep: 18, effects: { order: 4, flee: -0.5 } };
-
 export const CRISES: CrisisScenario[] = [
   {
     id: 'plague',
@@ -128,15 +126,11 @@ export const CRISES: CrisisScenario[] = [
     trade: { food: 8, fuel: 0 },
     plague: { outside: [0, 6, 8, 10, 10, 8, 6, 5, 4, 3, 2, 2, 1, 1, 0] },
     decrees: [
-      { id: 'gates', cost: 0, upkeep: 0, effects: { outside: -0.9, income: -0.55, trade: -1, flee: -0.8, order: -3 }, excludes: ['quarantine'] },
-      { id: 'quarantine', cost: 120, upkeep: 22, effects: { outside: -0.75, spread: -0.25, income: -0.1, order: -1 }, excludes: ['gates'] },
+      { id: 'quarantine', cost: 120, upkeep: 22, effects: { outside: -0.75, spread: -0.25, income: -0.1, order: -1 } },
       { id: 'burials', cost: 20, upkeep: 10, effects: { spread: -0.2, order: 1 } },
       { id: 'physicians', cost: 80, upkeep: 25, effects: { lethality: -0.18, spread: -0.15, order: 2 } },
       { id: 'taverns', cost: 0, upkeep: 0, effects: { spread: -0.3, income: -0.3, order: -2 } },
       { id: 'procession', cost: 30, upkeep: 0, effects: { spread: 0.5, order: 7 } },
-      { id: 'bread', cost: 0, upkeep: 6, effects: { eat: 0.15, order: 4 } },
-      { id: 'burnhouses', cost: 0, upkeep: 0, effects: { spread: -0.35, order: -9 } },
-      guards,
     ],
     petitions: [
       { id: 'merchants', week: 2, choices: [
@@ -176,14 +170,9 @@ export const CRISES: CrisisScenario[] = [
     decrees: [
       { id: 'woodcut', cost: 0, upkeep: 0, effects: { fuelIn: 7, order: -2 } },
       { id: 'warmrooms', cost: 50, upkeep: 14, effects: { cold: -0.5, fuelUse: -0.15, order: 2 } },
-      { id: 'pricecap', cost: 0, upkeep: 0, effects: { order: 6, trade: -0.5 } },
       { id: 'register', cost: 40, upkeep: 4, effects: { foodIn: 3, order: -2 } },
       { id: 'ice', cost: 0, upkeep: 16, effects: { mills: 0.45 } },
-      { id: 'handmills', cost: 90, upkeep: 0, effects: { mills: 0.3 } },
       { id: 'sleds', cost: 0, upkeep: 38, effects: { foodIn: 4, fuelIn: 4 } },
-      { id: 'fuelpoor', cost: 0, upkeep: 5, effects: { fuelUse: 0.15, cold: -0.35, order: 3 } },
-      { id: 'nobrandy', cost: 0, upkeep: 0, effects: { eat: -0.12, order: -3 } },
-      guards,
     ],
     petitions: [
       { id: 'bakers', week: 1, choices: [
@@ -219,12 +208,8 @@ export const CRISES: CrisisScenario[] = [
       { id: 'nobeer', cost: 0, upkeep: 0, effects: { eat: -0.12, order: -3, income: -0.1 } },
       { id: 'export', cost: 0, upkeep: 0, effects: { trade: 0.5, income: -0.15, order: 1 } },
       { id: 'buygrain', cost: 0, upkeep: 40, effects: { foodIn: 2 } },
-      { id: 'pricecap', cost: 0, upkeep: 0, effects: { order: 6, trade: -0.6 } },
       { id: 'soup', cost: 0, upkeep: 8, effects: { eat: 0.08, order: 5 } },
-      { id: 'ponds', cost: 60, upkeep: 6, effects: { foodIn: 1.5 } },
       { id: 'eatseed', cost: 0, upkeep: 0, effects: { seedEat: 6, order: 2 } },
-      { id: 'pease', cost: 90, upkeep: 0, effects: { harvest: 0.3 } },
-      guards,
     ],
     petitions: [
       { id: 'speculator', week: 2, choices: [
@@ -261,10 +246,8 @@ export const CRISES: CrisisScenario[] = [
       { id: 'buckets', cost: 0, upkeep: 0, effects: { douse: 0.7 } },
       { id: 'bells', cost: 0, upkeep: 0, effects: { douse: 0.35, lethality: -0.3, order: -1 } },
       { id: 'firebreak', cost: 0, upkeep: 0, effects: { spread: -0.4, demolish: 5, order: -3 } },
-      { id: 'shingles', cost: 0, upkeep: 10, effects: { spread: -0.25 } },
       { id: 'barrels', cost: 60, upkeep: 20, effects: { douse: 0.5 } },
       { id: 'evacuate', cost: 0, upkeep: 0, effects: { lethality: -0.6, douse: -0.25, order: 3 } },
-      { id: 'watch', cost: 0, upkeep: 15, effects: { order: 5 } },
     ],
     petitions: [
       { id: 'tables', week: 1, choices: [
@@ -295,10 +278,6 @@ export const CRISES: CrisisScenario[] = [
       { id: 'students', cost: 40, upkeep: 0, effects: { defense: 0.2 } },
       { id: 'oxmill', cost: 30, upkeep: 4, effects: { foodIn: 1.2 } },
       { id: 'ration', cost: 0, upkeep: 0, effects: { eat: -0.3, order: -4 } },
-      { id: 'powder', cost: 0, upkeep: 0, effects: { fuelUse: -0.5, defense: -0.15 } },
-      { id: 'sermons', cost: 0, upkeep: 0, effects: { order: 5 } },
-      { id: 'roofs', cost: 30, upkeep: 0, effects: { bombard: -0.2 } },
-      { id: 'covered', cost: 0, upkeep: 8, effects: { defense: 0.12 } },
     ],
     petitions: [
       { id: 'surrender', week: 0, choices: [

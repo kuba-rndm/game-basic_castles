@@ -5,7 +5,7 @@ import { CRISIS } from '../../config/balance';
 import { crisisById, type PetitionChoice } from '../../config/crisis';
 import { SC } from '../../config/scenarios.cs';
 import { BT } from '../../config/battles.cs';
-import { canEnact, choiceAllowed, combinedEffects, createCrisis, dispatchCrisis, garrisonShare, housesSaved, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
+import { canEnact, choiceAllowed, combinedEffects, createCrisis, dispatchCrisis, fatigueOf, garrisonShare, housesSaved, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
 import { drawPanorama } from '../procgen/panorama';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('cs-CZ');
@@ -314,7 +314,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const pet = q('petition');
     pet.hidden = !s.pending;
     if (s.pending) pet.innerHTML = renderPetition();
-    q('slots').textContent = C.slots(s.decrees.length, CRISIS.slots);
+    q('slots').textContent = C.slots(s.decrees.length, sc.decrees.length, fatigueOf(s), !!sc.fire);
     q('decrees').innerHTML = renderDecrees();
     q('flash').textContent = flash;
     (q('next') as HTMLButtonElement).classList.toggle('dim', !!s.pending);

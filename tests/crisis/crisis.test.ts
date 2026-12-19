@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRISES } from '../../src/config/crisis';
-import { combinedEffects, createCrisis, dispatchCrisis, garrisonShare, housesSaved, stepWeek, type CrisisState } from '../../src/sim/crisis/crisis';
+import { combinedEffects, createCrisis, dispatchCrisis, fatigueOf, garrisonShare, housesSaved, stepWeek, type CrisisState } from '../../src/sim/crisis/crisis';
 
 type Policy = (s: CrisisState) => void;
 /** Keeps exactly these decrees in force (repeals the rest first). */
@@ -24,17 +24,29 @@ function play(id: string, pol: Policy, seed = 1): CrisisState {
 }
 
 describe('crisis rules', () => {
-  it('limits decrees to three, honours exclusions and charges the cost', () => {
+  it('decrees are switches: all five can be on, the fourth and fifth tire the council, the cost is charged', () => {
     const s = createCrisis('plague');
     const gold = s.gold;
     expect(dispatchCrisis(s, { type: 'enact', id: 'quarantine' }).ok).toBe(true);
     expect(s.gold).toBe(gold - 120);
-    expect(dispatchCrisis(s, { type: 'enact', id: 'gates' })).toEqual({ ok: false, reason: 'excluded' });
-    dispatchCrisis(s, { type: 'enact', id: 'burials' });
-    dispatchCrisis(s, { type: 'enact', id: 'taverns' });
-    expect(dispatchCrisis(s, { type: 'enact', id: 'guards' })).toEqual({ ok: false, reason: 'slots' });
-    dispatchCrisis(s, { type: 'repeal', id: 'taverns' });
-    expect(dispatchCrisis(s, { type: 'enact', id: 'guards' }).ok).toBe(true);
+    for (const id of ['burials', 'taverns']) dispatchCrisis(s, { type: 'enact', id });
+    expect(fatigueOf(s)).toBe(0);
+    for (const id of ['physicians', 'procession']) expect(dispatchCrisis(s, { type: 'enact', id }).ok).toBe(true);
+    expect(s.decrees).toHaveLength(5);
+    expect(fatigueOf(s)).toBeGreaterThan(0);
+    dispatchCrisis(s, { type: 'repeal', id: 'procession' });
+    expect(fatigueOf(s)).toBeGreaterThan(0);
+    dispatchCrisis(s, { type: 'repeal', id: 'physicians' });
+    expect(fatigueOf(s)).toBe(0);
+  });
+
+  it('every crisis has five decrees and "all on" is never the best choice', () => {
+    for (const sc of CRISES) {
+      expect(sc.decrees).toHaveLength(5);
+      const stars = (st: CrisisState) => (st.outcome?.kind === 'won' ? st.outcome.stars : 0);
+      const all = stars(play(sc.id, keep(sc.decrees.map((d) => d.id))));
+      expect(all, sc.id).toBeLessThan(3);
+    }
   });
 
   it('combines multiplier effects multiplicatively', () => {
@@ -100,11 +112,6 @@ describe('plague balance', () => {
       stepWeek(proc);
     }
     expect(proc.dead).toBeGreaterThan(none.dead * 1.5);
-  });
-  it('closed gates starve the town without grain trade', () => {
-    const s = play('plague', keep(['gates', 'burials', 'taverns']));
-    expect(s.outcome?.kind).toBe('revolt');
-    expect(s.history.some((h) => h.hunger > 0)).toBe(true);
   });
   it('quarantine, burials outside the walls and closed taverns give three stars', () => {
     expect(play('plague', keep(['quarantine', 'burials', 'taverns'])).outcome).toEqual({ kind: 'won', stars: 3 });
