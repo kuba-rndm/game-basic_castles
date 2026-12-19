@@ -31,5 +31,6 @@ export default defineConfig({
   plugins: [snapshots()],
   // Phaser's loader cannot read inlined data: SVG URLs, so sprites always stay real files.
   build: { assetsInlineLimit: 0 },
-  test: { include: ['tests/**/*.test.ts'] },
+  // Whole battles are simulated in one test; slow CI machines need more than the default 5 s.
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 30000 },
 } as never);

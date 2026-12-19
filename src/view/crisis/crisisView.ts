@@ -10,8 +10,15 @@ import { portrait } from '../procgen/portrait';
 import { BT } from '../../config/battles.cs';
 import { canEnact, choiceAllowed, combinedEffects, createCrisis, dispatchCrisis, fatigueOf, garrisonShare, housesSaved, upkeepOf, type CrisisState, type WeekLog } from '../../sim/crisis/crisis';
 import { drawPanorama } from '../procgen/panorama';
+import { drawCityMap } from '../procgen/citymap';
+import { CITY_MAPS, MAP_H, MAP_W } from '../../config/citymap';
+import { CM } from '../../config/citymap.cs';
+import { districtLoad } from '../../sim/crisis/districts';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('cs-CZ');
+/** Pixels a petition card must be dragged sideways to count as an answer. */
+const SWIPE = 90;
+const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
@@ -22,6 +29,10 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
   let lastResult = '';
   let flash = '';
   let person = '';
+  const mapDef = CITY_MAPS[id];
+  const kind = sc.siege ? 'siege' : sc.fire ? 'fire' : sc.frost ? 'frost' : sc.harvest ? 'famine' : 'plague';
+  let view = localStorage.getItem('crisisView') === 'map' && mapDef ? 'map' : 'pano';
+  let district = '';
   (window as unknown as { crisis: unknown }).crisis = { get state() { return s; } };
 
   document.body.classList.add('sc-page');
@@ -34,7 +45,11 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       </header>
       <div class="sc-cgrid">
         <section class="sc-city">
-          <div class="sc-pano"><canvas data-k="pano"></canvas><canvas class="sc-snow" data-k="snow"></canvas></div>
+          <div class="sc-views" data-k="views" data-view="${view}">
+            ${mapDef ? `<div class="sc-vtabs" role="group" aria-label="${CM.viewLabel}"><button data-view="pano">${CM.tabs.pano}</button><button data-view="map">${CM.tabs.map}</button></div>` : ''}
+            <div class="sc-pano"><canvas data-k="pano"></canvas><canvas class="sc-snow" data-k="snow"></canvas></div>
+            ${mapDef ? `<div class="sc-map"><div class="sc-mapbox" style="aspect-ratio:${MAP_W}/${MAP_H}"><canvas data-k="map"></canvas><div class="sc-mlabels" data-k="mlabels"></div></div><div class="sc-minfo" data-k="minfo"></div></div>` : ''}
+          </div>
           <div class="sc-stats" data-k="stats"></div>
           <div class="sc-chart" data-k="chart"></div>
         </section>
@@ -63,6 +78,18 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       showNumbers = !showNumbers;
       localStorage.setItem('crisisNumbers', showNumbers ? '1' : '0');
       render();
+      return;
+    }
+    if (b.dataset.view) {
+      view = b.dataset.view;
+      localStorage.setItem('crisisView', view);
+      q('views').dataset.view = view;
+      renderMapInfo();
+      return;
+    }
+    if (b.dataset.district) {
+      district = district === b.dataset.district ? '' : b.dataset.district;
+      renderMapInfo();
       return;
     }
     if (b.dataset.person !== undefined) {
@@ -304,6 +331,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     const who = petitioner(p.id);
     const face = who ? `<img class="sc-pface" src="${portrait(sc.id + who.id, who.look)}" alt="">` : '';
     return `<div class="sc-phead">${face}<div><div class="sc-plabel">${C.petition} · ${t.who}</div><h3>${t.title}</h3></div></div><p>${t.body}</p>${factNote(FACTS[sc.id]?.petitions[p.id])}<div class="sc-choices">${btns}</div>
+      ${p.choices.length === 2 && p.choices.every((c) => choiceAllowed(s, c)) && coarse ? `<p class="sc-swipe"><span>← ${choiceLabel(t.choices[p.choices[0].id])}</span><span>${choiceLabel(t.choices[p.choices[1].id])} →</span></p>` : ''}
       <button class="sc-numbers" data-numbers="1" aria-pressed="${showNumbers}">${showNumbers ? C.hideNumbers : C.showNumbers}</button>`;
   }
 
@@ -411,6 +439,36 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       <div class="sc-mbtns"><button data-again="1">${O.again}</button><a class="sc-btn" href="?">${SC.menu.menu}</a></div></div>`;
   }
 
+  /** One line about a quarter, from the same numbers the map is drawn from. */
+  function districtStatus(d: string): string {
+    const L = districtLoad(s)[d];
+    const S = CM.status;
+    if (sc.fire) {
+      const all = Math.round(L.weight * sc.fire.houses);
+      return S.fire(Math.round(L.hit * all), Math.round(L.lost * all), all);
+    }
+    if (sc.siege) return S.siege(L.hit);
+    if (sc.plague) return S.plague(Math.round(L.hit * L.weight * s.pop));
+    return sc.frost ? S.frost(L.hit) : S.famine(L.hit);
+  }
+
+  function renderMapInfo(): void {
+    if (!mapDef) return;
+    const load = districtLoad(s);
+    const names = CM.districts[id];
+    q('mlabels').innerHTML = mapDef.districts
+      .map((d) => {
+        const L = load[d.id];
+        const lvl = L.hit + L.lost <= 0 ? '' : L.hit + L.lost < 0.34 ? 'some' : 'much';
+        const style = `left:${(d.x / MAP_W) * 100}%;top:${(d.y / MAP_H) * 100}%;width:${(d.w / MAP_W) * 100}%;height:${(d.h / MAP_H) * 100}%`;
+        return `<button data-district="${d.id}" class="${lvl} ${district === d.id ? 'on' : ''}" style="${style}" aria-pressed="${district === d.id}"><span>${names[d.id].name}</span></button>`;
+      })
+      .join('');
+    const legend = CM.legend[kind].map(([k, t]) => `<span><i class="sc-lg ${k}"></i>${t}</span>`).join('');
+    const info = district ? `<p class="sc-mdist"><b>${names[district].name}.</b> ${districtStatus(district)} <span>${names[district].note}</span></p>` : `<p class="sc-mdist dim">${CM.pick}</p>`;
+    q('minfo').innerHTML = `${info}<p class="sc-mlegend">${legend}</p><p class="sc-mnote">${CM.schematic}</p>`;
+  }
+
   let lastPanoKey = '';
   function render(): void {
     const prev = s.history[s.history.length - 1];
@@ -433,7 +491,7 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
     if (key !== lastPanoKey) {
       lastPanoKey = key;
       const c = drawPanorama({
-        kind: sc.siege ? 'siege' : sc.fire ? 'fire' : sc.frost ? 'frost' : sc.harvest ? 'famine' : 'plague',
+        kind,
         walls: sc.siege ? s.walls / 100 : 1,
         burning: sc.fire ? s.burning / sc.fire.houses : 0,
         burned: sc.fire ? s.burned / sc.fire.houses : 0,
@@ -450,6 +508,54 @@ export function mountCrisis(root: HTMLElement, id: string, seed: number): void {
       pano.height = c.height;
       pano.getContext('2d')!.drawImage(c, 0, 0);
     }
+    if (mapDef) {
+      const last = s.history[s.history.length - 1];
+      const m = drawCityMap(id, mapDef, {
+        kind,
+        load: districtLoad(s),
+        dead: s.dead / sc.start.pop,
+        order: s.order,
+        enemy: sc.siege ? s.enemy / sc.siege.enemy : 0,
+        harvested: !!sc.harvest && s.week > sc.harvest.week,
+        milled: last?.milled ?? 1,
+        decrees: s.decrees,
+      });
+      const cv = q('map') as HTMLCanvasElement;
+      cv.width = m.width;
+      cv.height = m.height;
+      cv.getContext('2d')!.drawImage(m, 0, 0);
+      renderMapInfo();
+    }
+  }
+
+  // Swipe on a touch screen: a petition with two answers can be dragged left (first answer) or right (second).
+  {
+    const card = q('petition');
+    let sx = 0, sy = 0, dx = 0, drag = false;
+    const two = () => { const b = [...card.querySelectorAll<HTMLButtonElement>('button[data-choice]')]; return b.length === 2 && b.every((x) => !x.disabled) ? b : null; };
+    const reset = () => { drag = false; dx = 0; card.style.transform = ''; card.style.transition = ''; card.classList.remove('left', 'right'); };
+    card.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || !two() || (e.target as HTMLElement).closest('button')) return;
+      sx = e.clientX; sy = e.clientY; dx = 0; drag = true;
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      dx = e.clientX - sx;
+      if (Math.abs(e.clientY - sy) > Math.abs(dx) + 12) return reset();
+      card.style.transition = 'none';
+      card.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`;
+      card.classList.toggle('left', dx < -SWIPE / 2);
+      card.classList.toggle('right', dx > SWIPE / 2);
+    });
+    const end = () => {
+      if (!drag) return;
+      const b = two();
+      const pickBtn = b && Math.abs(dx) >= SWIPE ? b[dx < 0 ? 0 : 1] : null;
+      reset();
+      pickBtn?.click();
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', reset);
   }
 
   if (sc.frost) snowfall(q('snow') as HTMLCanvasElement);

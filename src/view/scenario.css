@@ -264,3 +264,49 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 /* Field campaign: survivors between battles */
 .sc-carmy { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 14px; font-size: 14px; }
 .sc-carmy small { color: var(--ink2); }
+
+/* Crisis: view of the town (panorama) and the city map; a switch on wide screens, both under each other on a phone. */
+.sc-views { position: relative; }
+.sc-vtabs { position: absolute; top: 8px; right: 8px; z-index: 3; display: flex; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+.sc-vtabs button { border-radius: 0; border: 0; padding: 5px 12px; font-size: 13px; font-weight: 700; background: rgba(28, 22, 16, 0.82); color: var(--ink2); }
+.sc-views[data-view="pano"] .sc-vtabs [data-view="pano"], .sc-views[data-view="map"] .sc-vtabs [data-view="map"] { background: var(--gold); color: #2a1c0c; }
+.sc-views[data-view="pano"] .sc-map, .sc-views[data-view="map"] .sc-pano { display: none; }
+.sc-mapbox { position: relative; background: #2a3a26; }
+.sc-mapbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.sc-mlabels button { position: absolute; display: flex; align-items: flex-start; justify-content: flex-start; padding: 0; background: none; border: 1px solid transparent; border-radius: 6px; min-height: 0; }
+.sc-mlabels button span { font-size: 11px; font-weight: 700; line-height: 1.1; text-align: left; white-space: nowrap; color: #fff3d6; background: rgba(24, 18, 14, 0.8); padding: 2px 5px; border-radius: 5px; margin: -7px 0 0 -3px; border-left: 3px solid #7fae6a; }
+.sc-mlabels button.some span { border-left-color: var(--gold); }
+.sc-mlabels button.much span { border-left-color: var(--neg); }
+.sc-mlabels button:hover, .sc-mlabels button.on { border-color: #fff3d6; background: rgba(255, 243, 214, 0.12); }
+.sc-mlabels button.on span { background: var(--gold); color: #2a1c0c; }
+.sc-minfo { padding: 8px 12px 10px; border-top: 1px solid var(--line); }
+.sc-minfo p { margin: 0; }
+.sc-mdist { font-size: 14px; min-height: 2.7em; }
+.sc-mdist b { color: #fff3d6; }
+.sc-mdist span, .sc-mdist.dim { color: var(--ink2); }
+.sc-mlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink2); margin-top: 6px !important; }
+.sc-mlegend span { display: inline-flex; align-items: center; gap: 5px; }
+.sc-lg { width: 11px; height: 9px; border-radius: 2px; display: inline-block; background: #888; }
+.sc-lg.sick { background: linear-gradient(#faf0e4 33%, #d62c2c 33% 66%, #faf0e4 66%); }
+.sc-lg.grave { background: #e8e1dc; width: 4px; }
+.sc-lg.cold { background: #5c77b0; border-top: 2px solid #88a6d6; }
+.sc-lg.smoke { background: #c6403f; border-top: 2px solid #fbfdff; }
+.sc-lg.hungry { background: #4f4f78; border: 2px solid #aaa6bc; }
+.sc-lg.field { background: repeating-linear-gradient(90deg, #7f5560 0 2px, #b07a5c 2px 4px); }
+.sc-lg.burning { background: linear-gradient(#ffec96, #ffa03c, #e2542e); }
+.sc-lg.burned { background: #30263a; border: 1px solid #8a7f90; }
+.sc-lg.breach { background: repeating-linear-gradient(90deg, #d4cfd8 0 3px, #7f5560 3px 6px); }
+.sc-lg.camp { background: #fff7e8; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.sc-mnote { font-size: 11.5px; color: var(--ink2); opacity: 0.75; margin-top: 4px !important; }
+@media (max-width: 720px) {
+  .sc-vtabs { display: none; }
+  .sc-views[data-view] .sc-map, .sc-views[data-view] .sc-pano { display: block; }
+  .sc-mlabels button span { font-size: 10px; padding: 2px 3px; border-left-width: 2px; }
+}
+
+/* Petition card: swipe on a touch screen (left = first answer, right = second). */
+.sc-petition { touch-action: pan-y; transition: transform 0.18s; }
+.sc-petition.left { box-shadow: -6px 0 0 var(--gold); }
+.sc-petition.right { box-shadow: 6px 0 0 var(--gold); }
+.sc-swipe { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; font-size: 12px; color: var(--ink2); }
+.sc-swipe span:last-child { text-align: right; }
