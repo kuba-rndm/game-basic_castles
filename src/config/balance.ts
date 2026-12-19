@@ -274,6 +274,8 @@ export const BATTLE = {
   /** Range bonus on walls and towers (tiles). */
   wallRange: 0,
   towerRange: 1,
+  /** Range bonus for shooters standing on a hill (tiles). */
+  hillRange: 1,
   /** Damage taken by a squad on a wall or tower from missiles and from below. */
   wallCover: 0.55,
   /** Damage taken by a squad in trees from missiles. */
@@ -296,7 +298,7 @@ export const BATTLE = {
   /** Unbarring a gate from inside takes this many ticks. */
   openTicks: 40,
   /** Movement cost multipliers. */
-  speed: { rough: 0.6, road: 1.15, ladder: 0.35, rubble: 0.6, trees: 0.6 },
+  speed: { rough: 0.6, road: 1.15, ladder: 0.35, rubble: 0.6, trees: 0.6, hill: 0.75 },
   /** Hit points of wall pieces. */
   hp: { wall: 600, tower: 900, gate: 600 },
   units: {

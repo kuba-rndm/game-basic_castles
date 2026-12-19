@@ -152,6 +152,19 @@ export function renderMap(s: BattleState): HTMLCanvasElement {
             return null;
           });
           break;
+        case Tile.Hill: {
+          // Raised ground: lit crest, contour lines, and a shaded slope where the hill ends (south and east).
+          const edgeS = t(tx, ty + 1) !== Tile.Hill;
+          const edgeE = t(tx + 1, ty) !== Tile.Hill;
+          const edgeN = t(tx, ty - 1) !== Tile.Hill;
+          each((x, y, lx, ly) => {
+            if ((edgeS && ly >= 26) || (edgeE && lx >= 27)) return dith(x, y, 0.55) ? pick(ground, 0.18, x, y) : pick(ground, 0.3, x, y);
+            if (edgeN && ly <= 2) return pick(ground, 0.75, x, y);
+            if ((ly + Math.floor(noise(x, y * 0.5) * 8)) % 12 === 0) return pick(ground, 0.3, x, y);
+            return dith(x, y, 0.3) ? pick(ground, 0.68, x, y) : null;
+          });
+          break;
+        }
         case Tile.Cliff:
           // Rock strata falling away, ledges catching the light.
           each((x, y) => {

@@ -6,11 +6,11 @@ import { battleById, type BattleScenario, type Side, type SquadSpec, type UnitKi
 import { createRng, nextFloat, type RngState } from '../rng';
 
 export enum Tile {
-  Grass, Rough, Trees, Road, Water, Wall, Tower, Gate, House, Court, Flag, Rubble, BrokenGate, Hidden, Cliff,
+  Grass, Rough, Trees, Road, Water, Wall, Tower, Gate, House, Court, Flag, Rubble, BrokenGate, Hidden, Cliff, Hill,
 }
 const CHAR: Record<string, Tile> = {
   '.': Tile.Grass, ',': Tile.Rough, T: Tile.Trees, '=': Tile.Road, '~': Tile.Water, '#': Tile.Wall, O: Tile.Tower,
-  G: Tile.Gate, H: Tile.House, '+': Tile.Court, F: Tile.Flag, r: Tile.Rubble, L: Tile.Hidden, '^': Tile.Cliff,
+  G: Tile.Gate, H: Tile.House, '+': Tile.Court, F: Tile.Flag, r: Tile.Rubble, L: Tile.Hidden, '^': Tile.Cliff, h: Tile.Hill,
 };
 
 export type Order =
@@ -212,6 +212,7 @@ function costOf(s: BattleState, side: Side, i: number): number {
   if (side === 'atk' && (t === Tile.Wall || t === Tile.Tower || t === Tile.Hidden)) return 1 / S.ladder;
   if (t === Tile.Rough) return 1 / S.rough;
   if (t === Tile.Trees) return 1 / S.trees;
+  if (t === Tile.Hill) return 1 / S.hill;
   if (t === Tile.Rubble || t === Tile.BrokenGate) return 1 / S.rubble;
   if (t === Tile.Road) return 1 / S.road;
   return 1;
@@ -565,9 +566,9 @@ function becomeInfantry(s: BattleState, q: Squad, tile: number): void {
   q.pathGoal = -1;
 }
 
-function rangeBonus(s: BattleState, q: Squad): number {
+export function rangeBonus(s: BattleState, q: Squad): number {
   const t = tileAt(s, q.x, q.y);
-  return t === Tile.Tower ? BATTLE.towerRange : isWallTile(t) ? BATTLE.wallRange : 0;
+  return t === Tile.Tower ? BATTLE.towerRange : isWallTile(t) ? BATTLE.wallRange : t === Tile.Hill ? BATTLE.hillRange : 0;
 }
 
 function missileMod(s: BattleState, t: Squad): number {

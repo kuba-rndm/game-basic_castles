@@ -4,7 +4,7 @@ import { BT } from '../../src/config/battles.cs';
 import { CRISES } from '../../src/config/crisis';
 import { SC } from '../../src/config/scenarios.cs';
 import { BATTLE } from '../../src/config/balance';
-import { breached, createBattle, hasEnemyWaves, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
+import { breached, createBattle, hasEnemyWaves, rangeBonus, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
 
 const run = (s: BattleState, ticks: number, ai: ('atk' | 'def')[] = []) => {
   for (let i = 0; i < ticks && !s.outcome; i++) tickBattle(s, { ai });
@@ -14,6 +14,7 @@ const only = (s: BattleState, keep: (name: string) => boolean) => {
 };
 const byName = (s: BattleState, name: string) => Object.values(s.squads).find((q) => q.name === name)!;
 const idxOf = (s: BattleState, x: number, y: number) => y * s.w + x;
+const tileAtXY = (s: BattleState, x: number, y: number) => s.tiles[idxOf(s, Math.floor(x), Math.floor(y))];
 
 describe('scenario data', () => {
   it('every battle has a flag, rectangular map and texts for all squads and events', () => {
@@ -204,6 +205,19 @@ describe('battle balance', () => {
       expect(idleLosses).toBeGreaterThanOrEqual(2);
     });
   }
+});
+
+describe('terrain', () => {
+  it('shooters on a hill reach further, and the slope is slower to climb than grass', () => {
+    const s = createBattle('vitkov');
+    const q = Object.values(s.squads)[0];
+    q.x = 2.5; q.y = 9.5; // hill west of the fort
+    expect(tileAtXY(s, q.x, q.y)).toBe(Tile.Hill);
+    expect(rangeBonus(s, q)).toBe(BATTLE.hillRange);
+    q.x = 30.5; q.y = 9.5; // open grass east
+    expect(rangeBonus(s, q)).toBe(0);
+    expect(BATTLE.speed.hill).toBeLessThan(1);
+  });
 });
 
 describe('continuous attack mode', () => {
