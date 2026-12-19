@@ -1,6 +1,8 @@
 // Balance sweep over every combination of a crisis's decrees (2^5 = 32), several seeds and petition policies.
-// Skipped in `npm test`; run with `SWEEP=1 npx vitest run tests/crisis/sweep.test.ts` (optionally SWEEP=plague).
+// Skipped in `npm test`; run with `SWEEP=1 npx vitest run tests/crisis/sweep.test.ts` (optionally SWEEP=plague); table goes to SWEEP_OUT or the temp folder.
 import { appendFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'vitest';
 import { CRISES } from '../../src/config/crisis';
 import { choiceAllowed, createCrisis, dispatchCrisis, type CrisisState } from '../../src/sim/crisis/crisis';
@@ -50,7 +52,7 @@ describe.skipIf(!process.env.SWEEP)('decree sweep', () => {
       const all = rows.find((r) => r.set === ids.join('+'))!;
       const rank = rows.indexOf(all) + 1;
       const lines = rows.map((r) => `${r.avg.toFixed(2).padStart(5)} ${(r.win * 100).toFixed(0).padStart(4)}%  ${r.set}  [${r.outcomes}]`);
-      appendFileSync(process.env.SWEEP_OUT ?? 'sweep.txt', `\n== ${sc.id}: all-on rank ${rank}/32, avg ${all.avg.toFixed(2)}; sets with avg>=2.5: ${rows.filter((r) => r.avg >= 2.5).length}, winning anything: ${rows.filter((r) => r.win > 0).length}\n${lines.join('\n')}\n`);
+      appendFileSync(process.env.SWEEP_OUT ?? join(tmpdir(), 'crisis-sweep.txt'), `\n== ${sc.id}: all-on rank ${rank}/32, avg ${all.avg.toFixed(2)}; sets with avg>=2.5: ${rows.filter((r) => r.avg >= 2.5).length}, winning anything: ${rows.filter((r) => r.win > 0).length}\n${lines.join('\n')}\n`);
     });
   }
 });

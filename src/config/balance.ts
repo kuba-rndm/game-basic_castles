@@ -221,7 +221,7 @@ export const CRISIS = {
    * Decrees are switches (every one can be on). Council fatigue brakes "all on": order lost per week (per hour in a fire)
    * by the number of decrees in force (index = count; last value repeats).
    */
-  fatigue: [0, 0, 0, 0, 2, 4.5],
+  fatigue: [0, 0, 0, 0, 2.5, 7],
   /** Weekly tax and trade income per 1000 inhabitants (gold). */
   incomePer1000: 4.5,
   /** Grain carts eaten per 1000 inhabitants per week at full rations. */

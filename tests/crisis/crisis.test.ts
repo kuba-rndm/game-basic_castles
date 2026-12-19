@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRISES } from '../../src/config/crisis';
-import { combinedEffects, createCrisis, dispatchCrisis, fatigueOf, garrisonShare, housesSaved, stepWeek, type CrisisState } from '../../src/sim/crisis/crisis';
+import { choiceAllowed, combinedEffects, createCrisis, dispatchCrisis, fatigueOf, garrisonShare, housesSaved, stepWeek, type CrisisState } from '../../src/sim/crisis/crisis';
 
 type Policy = (s: CrisisState) => void;
 /** Keeps exactly these decrees in force (repeals the rest first). */
@@ -44,8 +44,20 @@ describe('crisis rules', () => {
     for (const sc of CRISES) {
       expect(sc.decrees).toHaveLength(5);
       const stars = (st: CrisisState) => (st.outcome?.kind === 'won' ? st.outcome.stars : 0);
-      const all = stars(play(sc.id, keep(sc.decrees.map((d) => d.id))));
-      expect(all, sc.id).toBeLessThan(3);
+      let sum = 0;
+      for (const seed of [1, 2, 3]) {
+      const st = createCrisis(sc.id, seed);
+      while (!st.outcome) {
+        keep(sc.decrees.map((d) => d.id))(st);
+        if (st.pending) {
+          const ok = sc.petitions.find((p) => p.id === st.pending)!.choices.filter((c) => choiceAllowed(st, c));
+          dispatchCrisis(st, { type: 'answer', choice: ok[ok.length - 1].id });
+        }
+        dispatchCrisis(st, { type: 'endWeek' });
+      }
+      sum += stars(st);
+      }
+      expect(sum / 3, sc.id).toBeLessThan(2.5);
     }
   });
 

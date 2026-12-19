@@ -76,7 +76,7 @@ export const SC = {
     goal: (weeks: number) => `Cíl: za ${weeks} týdnů mít naživu co nejvíc lidí (podle toho dostaneš hvězdy). Prohraješ, když klid ve městě klesne na nulu: přijde vzpoura.`,
     goalFire: 'Cíl: zachránit co nejvíc domů (podle toho dostaneš hvězdy). Klid ve městě tu nerozhoduje o prohře, ale rozzlobení lidé hasí hůř.',
     goalSiege: 'Cíl: vydržet 16 týdnů. Prohraješ, když velký útok prorazí hradby (v 11. a 16. týdnu), nebo když klid ve městě klesne na nulu.',
-    how: 'Každé kolo: přečti zprávu, rozhodni prosbu, nech v platnosti nejvýš tři vyhlášky (jdou kdykoli vyměnit) a klikni na další kolo.',
+    how: 'Každé kolo: přečti zprávu, rozhodni prosbu, zapni nebo vypni vyhlášky (tři konšelé uhlídají, čtvrtá a pátá berou klid) a klikni na další kolo.',
     orderHint: 'na nule vzpoura',
     orderHintFire: 'rozzlobení lidé hasí hůř',
     orderHintSiege: 'na nule město otevře brány',

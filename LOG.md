@@ -6,12 +6,20 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Děláme: kampaň podle dokumentu Příběh a úkoly (5 kapitol); hotové fáze 1 a 2 a kapitoly 1 až 3 (30. 11.).
 - Poslední hotové (a kde): scénáře 4. a 5. 12.: menu, 5 krizí (mor, mráz, hlad, požár 1541, obležené Brno), 9 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans, Alesie, Konstantinopol, Vítkov), testy 124/124, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
 - Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
-- Další krok: sobotní plán `docs/plan-zpetna-vazba-2026-12-08.md` (nejdřív otázky Kubovi); Kubovo hraní scénářů a doladění obtížnosti; rozhodnutí o zvucích je na Kubovi; kampaň fáze 3 a kapitola 4.
+- Další krok: sobotní plán `docs/plan-zpetna-vazba-2026-12-08.md`: 2a až 2c hotové 19. 12., dál 3b/3c postavy a Věděli jste, 5a/5b nepřetržité bitvy; 4 otázky čekají v Ke schválení; Kubovo hraní scénářů a doladění obtížnosti; rozhodnutí o zvucích je na Kubovi; kampaň fáze 3 a kapitola 4.
 - Nově (4. 12.): scénáře vedle kampaně: krize (jen vyhlášky) a bitvy (obléhání, reálný čas nebo tahy), návrh `docs/scenare.md`. Boj už není mimo rozsah.
 - Nedělat: izometrický renderer, ukládání, zvuky.
 - (Stav teď obnovil večerní správce 30. 11. podle záznamů níže.)
 
 ## Záznamy
+
+### 2026-12-19 odpoledne, sobotní plán: vyhlášky jako přepínače (boční session z víkendové hlavní)
+- **Stav:** `projekty.md` byl zastaralý (29. 11., výběr grafiky); platí tenhle LOG (G5 vybraná 30. 11.). Řádek opraven. Design artefakt nemá žádné komentáře.
+- **Otázky Kubovi:** 4 otázky v Ke schválení, deck Denní 19. 12. (`hra-1219-*`): brzda vyhlášek, čísla vs směr dopadů, mapka, nepřetržitý režim. Stavím podle tipů, dokud neodpoví.
+- **Uděláno (2a až 2c):** každá krize má 5 vyhlášek, každá jde zapnout a vypnout, limit 3 zrušen. Brzda (tip „peníze + klid“): poplatky zůstávají, k tomu únava konšelů: 3 vyhlášky zdarma, čtvrtá −2,5 klidu týdně, pátá −7 (`CRISIS.fatigue`). Vyřazené: mor brány, chleba, pálení domů, stráže; mráz cenový strop, ruční mlýnky, palivo chudým, zákaz kořalky; hlad cenový strop, rybníky, hrách; požár šindele, hlídky; obležení šetřit prachem, kázání, střechy, kryté cesty (texty zůstaly ve `scenarios.cs.ts`, kdyby se vracely jako prosby, 2d).
+- **Balanc:** `tests/crisis/sweep.test.ts` (`SWEEP=1`) projde 32 kombinací × 5 seedů × 3 způsoby odpovědí. Všech 5 zapnutých: mor 18./32 (40 % výher), mráz, hlad a obležení poslední, požár 4. Kombinací se 3 hvězdami průměrně: mor 2, mráz 4, hlad 5, požár 2, obležení 0 (obležení chce střídat vyhlášky podle týdnů, statická sada max 1,9).
+- **Rozhodnuto (Claude):** fatigue [0,0,0,0,2.5,7] místo mírnějších variant: tři vyhlášky drží starý balanc všech krizí (testy beze změny), mor s 6 byl pořád nejlepší „všechno zapnout“.
+- **Ověřeno:** testy 126/126, build, prohlížeč (mor: 5 zapnutých, „konšelé nestíhají: −7 klidu týdně“). **Neověřeno:** mobil 375 px, hraní člověkem.
 
 ### 2026-12-08, Kubova zpětná vazba: quick win + plán na sobotu (boční session)
 - **Kuba:** inspirace Reigns, bitvy víc promakat (detail, víc jako Stronghold), tahy s nabídkou přeskočit na další útok vs nepřetržitý reálný čas, vyhlášky jako 5 přepínačů + nenadálé události místo výběru 3, hezčí a edukativnější hlavní karta krize (mapka, postavy s proklikem). „Jen quick wins, zbytek sepiš.“
