@@ -3,11 +3,11 @@
 Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projects`. Interní, nesdílet. Bez cen, hesel a osobních údajů.
 
 ## Stav teď
-- Děláme: sobotní plán `docs/plan-zpetna-vazba-2026-12-08.md` (Kubova zpětná vazba 8. 12.); kampaň stojí na kapitole 3.
-- Poslední hotové (19. 12., vše na `main` a na Pages): krize s 5 vyhláškami jako přepínači (únava konšelů), „Věděli jste?“, hlavní postavy s portréty a postojem, prosby jako karty se šipkami, postavy se ozývají, kronika vlády, nenadálé události z vyřazených vyhlášek; bitvy s nepřetržitým útokem (tábor na mapě) a kopcem ve Vítkově. Testy 135/135.
+- Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“); vedle toho sobotní plán krizí (hotový).
+- Poslední hotové (19. 12., vše na `main` a na Pages): 12 druhů jednotek (nově kopiníci, mečníci, kušiníci) se zbrojí, cenou, výcvikem a tabulkou protitypů; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním. Krize: 5 vyhlášek jako přepínače, postavy, prosby jako karty, kronika. Testy 146/146.
 - Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11.), Kronika 2 přes `?style=kronika2`.
-- Čeká na Kubu: 4 otázky v Ke schválení (deck Denní 19. 12., `hra-1219-*`): brzda vyhlášek, čísla vs šipky, mapka, nepřetržitý režim; postaveno podle tipů, jiná odpověď = úprava. Zvuky: rozhodnutí Kubovo.
-- Další krok: Kubovo hraní a odpovědi; 3a mapka města (po odpovědi), 4c obranná výbava v bitvách, obležení nemá statickou sadu vyhlášek na 3 hvězdy (chce střídání, ověřit hraním).
+- Čeká na Kubu: 6 otázek v Ke schválení (deck Denní 19. 12., `hra-1219-*`), postaveno podle tipů; hlavní: kam dál s polními bitvami (tip: tažení 4 až 5 bitev), sedí ovládání myší.
+- Další krok: Kubovo hraní polní bitvy; podle odpovědi tažení nebo hloubka (boky, zálohy, veteráni); AI se samými kopiníky nebo mečníky taky vyhraje, doladit podle hraní.
 - Nedělat: izometrický renderer, ukládání.
 
 ## Záznamy
