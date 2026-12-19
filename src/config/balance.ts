@@ -254,6 +254,11 @@ export const CRISIS = {
 
 /** Battle mode (squads, 10 Hz). Per-kind stats; damage is per man per tick. */
 export const BATTLE = {
+  /**
+   * Continuous attack mode: enemy reinforcements wait in a camp on the map from the start and leave in small
+   * groups. A wave due at tick T starts leaving at T * compress, one squad every `stagger` ticks.
+   */
+  continuous: { compress: 0.8, stagger: 60 },
   /** Ticks per turn in turn-based mode (4 s). */
   turnTicks: 40,
   /** Seconds of uncontested presence near the flag needed to take it (in ticks). */

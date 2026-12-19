@@ -55,6 +55,10 @@ export interface Squad {
   rangeAdd: number;
   /** Leader whose presence steadies nearby squads. */
   aura: boolean;
+  /** Continuous mode: waits in the camp until this tick (0 = free). Released early when hit. */
+  held?: number;
+  /** Continuous mode: index of the spawn event this squad belongs to (its note shows when the first one leaves). */
+  wave?: number;
 }
 
 export interface Fx {
@@ -97,7 +101,11 @@ export interface BattleState {
   /** Tick when the alarm was raised (-1 = not yet, or never asleep). A surprised garrison needs a while to arm. */
   alarmTick: number;
   outcome: BattleOutcome;
+  /** waves: reinforcements arrive in waves (default); continuous: they wait in a camp and leave in small groups. */
+  mode?: BattleMode;
 }
+
+export type BattleMode = 'waves' | 'continuous';
 
 export type BattleCommand = { type: 'order'; id: number; order: Order };
 
@@ -109,7 +117,15 @@ export function scenarioOf(s: BattleState): BattleScenario {
   return sc;
 }
 
-export function createBattle(id: string, seed = 1): BattleState {
+/** Whether the battle has enemy reinforcements, so the continuous mode changes anything. */
+export function hasEnemyWaves(id: string): boolean {
+  const sc = battleById(id);
+  if (!sc) return false;
+  const foe: Side = sc.player === 'atk' ? 'def' : 'atk';
+  return sc.events.some((e) => e.kind === 'spawn' && e.squads.some((q) => q.side === foe));
+}
+
+export function createBattle(id: string, seed = 1, mode: BattleMode = 'waves'): BattleState {
   const sc = battleById(id);
   if (!sc) throw new Error(`unknown battle ${id}`);
   const h = sc.map.length;
@@ -132,6 +148,23 @@ export function createBattle(id: string, seed = 1): BattleState {
     flag, capture: 0, mapVersion: 0, fx: [], fires: [], notes: [], eventsDone: [], opened: [], alarm: !sc.asleep, alarmTick: -1, outcome: null,
   };
   for (const q of sc.squads) addSquad(s, q);
+  if (mode === 'continuous') {
+    s.mode = mode;
+    const foe: Side = sc.player === 'atk' ? 'def' : 'atk';
+    const C = BATTLE.continuous;
+    sc.events.forEach((e, i) => {
+      if (e.kind !== 'spawn' || !e.squads.some((q) => q.side === foe)) return;
+      // The whole wave is on the map from the start; its notes (arrival messages) are shown on release instead.
+      s.eventsDone.push(i);
+      e.squads.forEach((q, k) => {
+        addSquad(s, q);
+        if (q.side !== foe) return;
+        const sq = s.squads[s.nextId - 1];
+        sq.held = Math.max(1, Math.round(e.tick * C.compress) + k * C.stagger);
+        sq.wave = i;
+      });
+    });
+  }
   return s;
 }
 
@@ -354,6 +387,11 @@ function runEvents(s: BattleState, sc: BattleScenario): void {
 }
 
 function actSquad(s: BattleState, q: Squad): void {
+  if (q.held) {
+    if (s.tick < q.held) return void q.calm++;
+    q.held = 0;
+  }
+  if (q.wave !== undefined && !s.notes.includes(q.wave)) s.notes.push(q.wave);
   q.calm++;
   if (q.cd > 0) q.cd--;
   if (q.calm > 30 && !q.routed) q.morale = Math.min(130, q.morale + BATTLE.moraleRegen);
@@ -578,6 +616,7 @@ function damage(s: BattleState, t: Squad, dmg: number, by: Squad | null): void {
   if (t.routed) dmg *= BATTLE.routedTaken;
   t.hp -= dmg;
   t.calm = 0;
+  if (t.held) t.held = s.tick; // a camp under fire joins the fight
   if (t.side === 'def') s.alarm = true;
   if (by) by.calm = 0;
   t.morale -= (dmg / t.maxHp) * 100 * BATTLE.moralePerPercent;
@@ -608,7 +647,7 @@ function nearestEnemy(s: BattleState, q: Squad, range: number, needReach = false
   let best: Squad | undefined;
   let bd = range;
   for (const t of Object.values(s.squads)) {
-    if (t.side === q.side) continue;
+    if (t.side === q.side || t.held) continue; // the camp is out of reach unless ordered at it
     const d = dist(q, t);
     if (d > bd) continue;
     if (needReach && !canMelee(s, q, t) && d <= BATTLE.meleeRange) continue;
@@ -844,7 +883,7 @@ export function insideMask(s: BattleState): Uint8Array {
 
 function runAi(s: BattleState, side: Side): void {
   const sc = scenarioOf(s);
-  const mine = alive(s, side).filter((q) => !q.routed);
+  const mine = alive(s, side).filter((q) => !q.routed && !q.held);
   if (side === 'atk') attackAi(s, sc, mine);
   else defendAi(s, mine);
 }
@@ -880,7 +919,7 @@ function attackAi(s: BattleState, sc: BattleScenario, mine: Squad[]): void {
     if (st.ranged > 0) {
       // Shoot at what can be hit from outside: defenders on the walls, or anyone already within range.
       const inside = insideMask(s);
-      const targets = alive(s, 'def').filter((d) => !d.routed && (!inside[tileIndexAt(s, d.x, d.y)] || dist(q, d) <= st.range));
+      const targets = alive(s, 'def').filter((d) => !d.routed && !d.held && (!inside[tileIndexAt(s, d.x, d.y)] || dist(q, d) <= st.range));
       const t = nearestOf(q, targets);
       if (t && (o.t !== 'attack' || !s.squads[o.id])) q.order = { t: 'attack', id: t.id };
       else if (!t && storm && findPath(s, 'atk', tileIndexAt(s, q.x, q.y), flagTile)) q.order = { t: 'move', x: s.flag.x, y: s.flag.y };
@@ -977,7 +1016,7 @@ function ladderSpot(s: BattleState, q: Squad, flagTile: number, claimed: Set<num
 
 function defendAi(s: BattleState, mine: Squad[]): void {
   const inside = insideMask(s);
-  const atk = alive(s, 'atk').filter((q) => !q.routed);
+  const atk = alive(s, 'atk').filter((q) => !q.routed && !q.held);
   if (!s.alarm) {
     // Night: the garrison sleeps until someone fights or an enemy comes close to a sentry.
     if (atk.some((a) => mine.some((d) => dist(a, d) < 3)) || s.opened.length) s.alarm = true;

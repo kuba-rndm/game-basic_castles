@@ -72,6 +72,9 @@ Co nebrat: vzhled, jednotky, mapy, hlasy ani texty konkrétní hry.
 
 **[Kuba]** Má být nepřetržitý režim jen jiné tempo stejné bitvy, nebo samostatné scénáře? Doporučení: stejné bitvy, jiné tempo (méně práce, víc znovuhratelnosti).
 
+## Hotovo 19. 12.
+2a až 2c (5 vyhlášek jako přepínače, únava konšelů, sweep 32 kombinací), 3b (postavy s proklikem), 3c („Věděli jste?“), 5a až 5c (nepřetržitý útok). Otázky [Kuba] v Ke schválení, stavěno podle tipů. Detail v `LOG.md`.
+
 ## Pořadí pro sobotu (návrh)
 1. Kubovi předložit otázky [Kuba] najednou (jedna stránka, doporučení předvybraná).
 2. 2a až 2c vyhlášky jako přepínače (největší změna dojmu z krizí, Kubův hlavní požadavek u krizí).

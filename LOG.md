@@ -6,12 +6,17 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Děláme: kampaň podle dokumentu Příběh a úkoly (5 kapitol); hotové fáze 1 a 2 a kapitoly 1 až 3 (30. 11.).
 - Poslední hotové (a kde): scénáře 4. a 5. 12.: menu, 5 krizí (mor, mráz, hlad, požár 1541, obležené Brno), 9 bitev (Brno, Karlštejn, Torquilstone, Gaillard, Trója, Orléans, Alesie, Konstantinopol, Vítkov), testy 124/124, `main` na GitHubu `kuba-rndm/game-basic_castles` (veřejné, Pages). Kampaň: kapitola 3 Tvrz.
 - Grafika: výchozí G5 procedurální pixel art (Kuba 30. 11. „G5“), Kronika 2 přes `?style=kronika2`.
-- Další krok: sobotní plán `docs/plan-zpetna-vazba-2026-12-08.md`: 2a až 2c hotové 19. 12., dál 3b/3c postavy a Věděli jste, 5a/5b nepřetržité bitvy; 4 otázky čekají v Ke schválení; Kubovo hraní scénářů a doladění obtížnosti; rozhodnutí o zvucích je na Kubovi; kampaň fáze 3 a kapitola 4.
+- Další krok: sobotní plán `docs/plan-zpetna-vazba-2026-12-08.md`: 2a až 2c, 3b, 3c, 5a až 5c hotové 19. 12.; dál 4a figurky v oddílu, 1a prosby jako karty, 3a mapka (čeká na Kubu); 4 otázky čekají v Ke schválení; Kubovo hraní scénářů a doladění obtížnosti; rozhodnutí o zvucích je na Kubovi; kampaň fáze 3 a kapitola 4.
 - Nově (4. 12.): scénáře vedle kampaně: krize (jen vyhlášky) a bitvy (obléhání, reálný čas nebo tahy), návrh `docs/scenare.md`. Boj už není mimo rozsah.
 - Nedělat: izometrický renderer, ukládání, zvuky.
 - (Stav teď obnovil večerní správce 30. 11. podle záznamů níže.)
 
 ## Záznamy
+
+### 2026-12-19 večer, 5a až 5c nepřetržitý útok v bitvách
+- **Uděláno:** v bitvách s nepřátelskými posilami (Brno, Trója, Alesie, Konstantinopol, Vítkov) úvod nabízí „Po vlnách“ / „Nepřetržitý útok“ (tip z dotazníku: stejné bitvy, jiné tempo). Nepřetržitě: celé vojsko stojí od začátku průsvitně v táboře na mapě a odchází po jednom oddílu, vlna z času T začíná v 0,8 T a další oddíl jde každých 6 s (`BATTLE.continuous`). Tábor AI ani automatická palba neberou za cíl; kdo do něj hráč vlastním rozkazem střelí, ten oddíl hned vyrazí. Hláška vlny se ukáže, když vyrazí první oddíl. Režim volí i reálný čas.
+- **Balanc (5c):** test „kdo jedná, vyhraje; kdo nic nedělá, prohraje“ i pro nepřetržitý režim, 3 seedy. 0,6 a 0,9 nevycházely (Alesie, Vítkov, Konstantinopol), 0,8 / 60 ticků projde všech 5. Dřív se tábor dal ostřelovat, AI obránci ho rozbudili a celé vojsko útočilo naráz.
+- **Ověřeno:** testy 133/133, build, prohlížeč (Alesie: volba v úvodu, tábor na celé mapě). **Neověřeno:** hraní člověkem v nepřetržitém režimu, mobil.
 
 ### 2026-12-19 podvečer, 3b hlavní postavy s proklikem
 - **Uděláno:** v každé krizi pod zprávou purkmistra „Hlavní postavy“ (3 až 4): generovaný pixelový portrét (`src/view/procgen/portrait.ts`), po kliknutí karta: co chce, jak to bylo (u vymyšlených měst skutečný úřad, u Brna skutečné osoby: de Souches, Středa, Ogilvy, Torstensson; jen z rešerše) a postoj k tobě podle toho, jak jsi odpověděl na jejich prosby (`src/config/people.cs.ts`, pole `likes`). Test hlídá, že `likes` míří na existující prosby a volby.

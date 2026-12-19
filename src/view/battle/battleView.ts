@@ -6,7 +6,7 @@ import { battleById } from '../../config/battles';
 import { BT } from '../../config/battles.cs';
 import { SC } from '../../config/scenarios.cs';
 import {
-  createBattle, dispatchBattle, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleState, type Order, type Squad,
+  createBattle, dispatchBattle, hasEnemyWaves, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleMode, type BattleState, type Order, type Squad,
 } from '../../sim/battle/battle';
 import { drawFire, drawFlag, drawFx, drawSquad, fallenSprite, renderMap, TS } from './battleArt';
 
@@ -16,7 +16,10 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   const sc = battleById(id)!;
   const T = BT.battles[id];
   const U = BT.ui;
-  let s: BattleState = createBattle(id, seed);
+  /** Waves (default) or continuous attack, picked in the intro when the enemy has reinforcements. */
+  let mode: BattleMode = 'waves';
+  const modes = hasEnemyWaves(id);
+  let s: BattleState = createBattle(id, seed, mode);
   let selected: number | null = null;
   /** Orders go to every squad of the player's army (the "all" button). */
   let selectAll = false;
@@ -190,7 +193,14 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
-    if (b.dataset.mode) {
+    if (b.dataset.bmode) {
+      mode = b.dataset.bmode as BattleMode;
+      turnMode = mode === 'continuous' ? false : matchMedia('(pointer: coarse)').matches;
+      s = createBattle(id, seed, mode);
+      map = renderMap(s);
+      mapVersion = s.mapVersion;
+      showIntro();
+    } else if (b.dataset.mode) {
       turnMode = b.dataset.mode === 'turn';
       if (turnMode) { speed = 0; turnLeft = 0; } else if (speed === 0 && !s.outcome && started) speed = 1;
     } else if (b.dataset.speed) speed = Number(b.dataset.speed);
@@ -234,7 +244,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
   let breaches = 0;
   let ladderCount = 0;
   function restart(): void {
-    s = createBattle(id, seed + 1);
+    s = createBattle(id, seed + 1, mode);
     selected = null;
     selectAll = false;
     map = renderMap(s);
@@ -335,11 +345,17 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
     if (q('hint').dataset.html !== hint) { q('hint').innerHTML = hint; q('hint').dataset.html = hint; }
   }
 
+  function modePicker(): string {
+    const opt = (m: BattleMode, t: { name: string; desc: string }) =>
+      `<button data-bmode="${m}" class="sc-bmode ${mode === m ? 'on' : ''}" aria-pressed="${mode === m}"><b>${t.name}</b><small>${t.desc}</small></button>`;
+    return `<div class="sc-bmodes"><div class="sc-plabel">${U.modeTitle}</div>${opt('waves', U.modeWaves)}${opt('continuous', U.modeContinuous)}</div>`;
+  }
+
   function showIntro(): void {
     const m = q('modal');
     m.hidden = false;
     m.innerHTML = `<div class="sc-mcard"><div class="sc-plabel">${SC.menu.tag[T.tag]} · ${BT.ui[sc.player === 'atk' ? 'youAttack' : 'youDefend']}</div><h2>${T.name}</h2>
-      <p>${T.intro}</p><p><b>${T.goal}</b></p><p class="sc-hist">${U.help}</p>
+      <p>${T.intro}</p><p><b>${T.goal}</b></p>${modes ? modePicker() : ''}<p class="sc-hist">${U.help}</p>
       <div class="sc-mbtns"><button data-start="1" class="sc-primary">${U.start}</button><a class="sc-btn" href="?">${U.menu}</a></div></div>`;
   }
 
@@ -538,7 +554,9 @@ export function mountBattle(root: HTMLElement, id: string, seed: number): void {
         ctx.ellipse(Math.round(px), Math.round(py) + 5, 4 * TS - 10, 2 * TS, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
+      if (x.held) ctx.globalAlpha = 0.7; // waiting in the camp
       drawSquad(ctx, x, px, py, { friend: x.side === sc.player, look: sc.look?.[x.side] ?? 'medieval', moving, acting, left, tick: s.tick });
+      ctx.globalAlpha = 1;
       // Strength bar above the squad.
       const w = 30;
       const bx = Math.round(px - w / 2);

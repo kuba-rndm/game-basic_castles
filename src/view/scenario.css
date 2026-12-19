@@ -208,3 +208,9 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-pmood { font-weight: 600; }
 .sc-pmood.up { color: #9fd07a; }
 .sc-pmood.down { color: #e88a6a; }
+
+/* Battle intro: waves or continuous attack. */
+.sc-bmodes { display: grid; gap: 6px; margin: 10px 0; }
+.sc-bmode { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 12px; }
+.sc-bmode small { font-size: 13px; opacity: 0.85; line-height: 1.3; }
+.sc-bmode.on { outline: 2px solid #d9b24f; }

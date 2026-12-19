@@ -4,7 +4,7 @@ import { BT } from '../../src/config/battles.cs';
 import { CRISES } from '../../src/config/crisis';
 import { SC } from '../../src/config/scenarios.cs';
 import { BATTLE } from '../../src/config/balance';
-import { breached, createBattle, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
+import { breached, createBattle, hasEnemyWaves, dispatchBattle, insideMask, nextEnemyWave, skipToNextWave, tickBattle, Tile, type BattleState } from '../../src/sim/battle/battle';
 
 const run = (s: BattleState, ticks: number, ai: ('atk' | 'def')[] = []) => {
   for (let i = 0; i < ticks && !s.outcome; i++) tickBattle(s, { ai });
@@ -202,6 +202,41 @@ describe('battle balance', () => {
       }
       expect(wins).toBeGreaterThanOrEqual(2);
       expect(idleLosses).toBeGreaterThanOrEqual(2);
+    });
+  }
+});
+
+describe('continuous attack mode', () => {
+  const withWaves = BATTLES.filter((b) => hasEnemyWaves(b.id));
+  it('puts every enemy wave on the map at the start, waiting in the camp', () => {
+    for (const b of withWaves) {
+      const w = createBattle(b.id, 1);
+      const c = createBattle(b.id, 1, 'continuous');
+      expect(Object.keys(c.squads).length, b.id).toBeGreaterThan(Object.keys(w.squads).length);
+      const held = Object.values(c.squads).filter((q) => q.held);
+      expect(held.length, b.id).toBeGreaterThan(0);
+      const q = held[0];
+      const x = q.x;
+      const y = q.y;
+      run(c, Math.max(1, q.held! - 2), [b.player === 'atk' ? 'def' : 'atk']);
+      if (c.squads[q.id]?.held) expect([c.squads[q.id].x, c.squads[q.id].y], b.id).toEqual([x, y]);
+    }
+  });
+  for (const b of withWaves) {
+    const enemy = b.player === 'atk' ? 'def' : 'atk';
+    it(`${b.id} continuous: acting wins, idling loses`, () => {
+      let wins = 0;
+      let idleLosses = 0;
+      for (const seed of [1, 2, 3]) {
+        const active = createBattle(b.id, seed, 'continuous');
+        while (!active.outcome && active.tick < 7000) tickBattle(active, { ai: ['atk', 'def'] });
+        if (active.outcome?.winner === b.player) wins++;
+        const idle = createBattle(b.id, seed, 'continuous');
+        run(idle, 7000, [enemy]);
+        if (idle.outcome?.winner === enemy) idleLosses++;
+      }
+      expect(wins, 'wins').toBeGreaterThanOrEqual(2);
+      expect(idleLosses, 'idle losses').toBeGreaterThanOrEqual(2);
     });
   }
 });
