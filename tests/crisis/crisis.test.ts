@@ -263,3 +263,19 @@ describe('siege from inside (Brno 1645)', () => {
     expect(starved.history[0].assault!).toBeGreaterThan(fed.history[0].assault! * 1.4);
   });
 });
+
+describe('crisis characters', () => {
+  it('every character likes only petitions and answers that exist', async () => {
+    const { PEOPLE } = await import('../../src/config/people.cs');
+    for (const [cid, people] of Object.entries(PEOPLE)) {
+      const sc = CRISES.find((c) => c.id === cid)!;
+      expect(sc, cid).toBeTruthy();
+      for (const p of people)
+        for (const [pid, choices] of Object.entries(p.likes)) {
+          const pet = sc.petitions.find((x) => x.id === pid);
+          expect(pet, `${cid}.${p.id}.${pid}`).toBeTruthy();
+          for (const c of choices) expect(pet!.choices.some((x) => x.id === c), `${cid}.${p.id}.${pid}.${c}`).toBe(true);
+        }
+    }
+  });
+});
