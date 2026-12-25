@@ -8,7 +8,7 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Hotové 19. 12. noc: tažení `?play=tazeni` (Dubový brod, Lipový mlýn, útok na vévodův tábor), přeživší se zkušenostmi a zlato se přenáší, jen v paměti stránky.
 - Hotové 19. 12. pozdě večer: v krizích mapka města se čtvrtěmi (přepínač Pohled / Mapa, na mobilu pod sebou) a swipe u proseb se dvěma volbami. Testy 163/163.
 - Čeká na Kubu: 6 otázek v Ke schválení (deck Denní 19. 12., `hra-1219-*`), stavěno podle tipů.
-- Hotové 25. 12. (větev `claude/project-thread-3af9fp`, PR čeká na Kubovo ano: merge nasadí veřejné Pages): obranná výbava, bažina a brod, podrobnější mapy a hustší oddíly. Testy 173/173.
+- Hotové 25. 12. (nasazeno na Pages po Kubově ano, PR 2): obranná výbava, bažina a brod, podrobnější mapy a hustší oddíly. Testy 173/173.
 - Z plánu 8. 12. zbývá jen 2d „velké“ události krizí s vlastním obrázkem.
 - Dluh: boky, náraz, panika a veteráni jen v polních bitvách (obléhací bitvy jsou vyladěné na hraně a každá z mechanik je překlopí); balanc polní bitvy měřený AI proti AI, pro člověka neověřený.
 - Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
