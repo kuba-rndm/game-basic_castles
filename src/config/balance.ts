@@ -335,8 +335,32 @@ export const BATTLE = {
   wakeTicks: 150,
   /** Unbarring a gate from inside takes this many ticks. */
   openTicks: 40,
+  /** Melee damage dealt by men standing in a marsh or a ford (bad footing). */
+  footing: 0.8,
+  /**
+   * Defence works, built by a defending player. Sieges pay with points (start + income per minute), field battles
+   * with the army's gold. build = ticks during the battle (before it starts everything is ready at once).
+   */
+  works: {
+    start: 100,
+    income: 20,
+    /** Own men must be this close to build during the battle; no enemy closer than foeGap (before the start: foeGapStart). */
+    builders: 7,
+    foeGap: 2.5,
+    foeGapStart: 4,
+    /** Nothing may be built this close to the flag (tiles). */
+    flagGap: 2,
+    /** Hot water or pitch from the wall: hits everyone below for a share of full strength; needs men within `crew` tiles. */
+    cauldron: { cost: 40, build: 100, uses: 4, reload: 150, reach: 1.7, crew: 4, bite: 0.16 },
+    /** Stakes: attackers crawl through (and hack them down, damage per man per tick), horses get hurt every tick. */
+    palisade: { cost: 15, build: 60, hp: 260, hack: 0.05, speed: 0.15, horse: 0.002, tangled: 0.6 },
+    /** Covered pits: the first squads to step in lose men and stop for a while. */
+    pits: { cost: 20, build: 80, uses: 2, bite: 0.14, stuck: 30 },
+    /** Masons patch a damaged (still standing) wall, tower or gate. */
+    repair: { cost: 20, build: 80, hp: 300 },
+  },
   /** Movement cost multipliers. */
-  speed: { rough: 0.6, road: 1.15, ladder: 0.35, rubble: 0.6, trees: 0.6, hill: 0.75 },
+  speed: { marsh: 0.4, ford: 0.55, rough: 0.6, road: 1.15, ladder: 0.35, rubble: 0.6, trees: 0.6, hill: 0.75 },
   /** Hit points of wall pieces. */
   hp: { wall: 600, tower: 900, gate: 600 },
   /**

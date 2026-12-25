@@ -2,7 +2,8 @@
 """Generates the two campaign field-battle maps (mill, duke) as rectangular ASCII rows.
 
 Run: python3 scripts/campaign-maps.py  -> prints TypeScript arrays to paste into src/config/battles.ts.
-Legend as in battles.ts: . grass  , rough  T trees  = road  ~ water  h hill  H house  F flag.
+Legend as in battles.ts: . grass  , rough  T trees  = road  ~ water  h hill  H house  F flag  % ford.
+Marshes (m) were added by hand in battles.ts on 25. 12. 2026.
 """
 import random
 
@@ -62,7 +63,7 @@ def mill():
     for y in range(3, 14):
         g[y][17] = '='
     for x in range(17, 26):
-        g[3][x] = '='  # ford over the stream in the north (the road crosses the water)
+        g[3][x] = '%' if g[3][x] == '~' else '='  # ford over the stream in the north (the road crosses the water)
     # Mill on the bank, flag in the mill yard; village houses along the road.
     put(g, 20, 12, 'H')
     put(g, 20, 13, 'H')
@@ -87,7 +88,7 @@ def duke():
         g[y][x] = '~'
     for y in (6, 21):
         x = 23 + (y // 9)
-        g[y][x] = ','  # fords
+        g[y][x] = '%'  # fords
     # The rise with the camp.
     blob(g, 41, 14, 7, 9, 'h')
     # Ditch (rough) ringing the camp with two gaps (east-west road and a northern track).

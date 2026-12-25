@@ -75,6 +75,9 @@ Co nebrat: vzhled, jednotky, mapy, hlasy ani texty konkrétní hry.
 ## Hotovo 19. 12.
 1a až 1c (prosby jako karty, swipe, postavy se ozývají), 2a až 2d (5 vyhlášek jako přepínače, únava konšelů, sweep 32 kombinací, vyřazené vyhlášky jako prosby), 3a až 3d (mapka města, postavy s proklikem, „Věděli jste?“, kronika), 4a a 4b (figurky, kopec), 5a až 5c (nepřetržitý útok). Zbývá: 4c obranná výbava, 4d dlaždice, bažina, „velké“ události s obrázkem. Otázky [Kuba] v Ke schválení, stavěno podle tipů. Detail v `LOG.md`.
 
+## Hotovo 25. 12.
+4c obranná výbava (kotel, palisáda, vlčí jámy, oprava), zbytek 4b (bažina, brod), 4d dlaždice a drobnosti. Zbývá jen 2d „velké“ události s obrázkem.
+
 ## Pořadí pro sobotu (návrh)
 1. Kubovi předložit otázky [Kuba] najednou (jedna stránka, doporučení předvybraná).
 2. 2a až 2c vyhlášky jako přepínače (největší změna dojmu z krizí, Kubův hlavní požadavek u krizí).

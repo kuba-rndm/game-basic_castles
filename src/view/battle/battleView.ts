@@ -6,9 +6,10 @@ import { battleById } from '../../config/battles';
 import { BT } from '../../config/battles.cs';
 import { SC } from '../../config/scenarios.cs';
 import {
-  createBattle as createBattleRaw, dispatchBattle, hasEnemyWaves, vetLevel, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleMode, type BattleState, type Carry, type Order, type Squad, type Stance,
+  canBuild, workFunds, workKinds,
+  createBattle as createBattleRaw, dispatchBattle, hasEnemyWaves, vetLevel, insideMask, isBreakable, men, nextEnemyWave, skipToNextWave, tickBattle, Tile, tileIndexAt, type BattleMode, type BattleState, type Carry, type Order, type Squad, type Stance, type WorkKind,
 } from '../../sim/battle/battle';
-import { drawFire, drawFlag, drawFx, drawSquad, fallenSprite, renderMap, TS } from './battleArt';
+import { drawFire, drawFlag, drawFx, drawSquad, drawWork, fallenSprite, renderMap, TS } from './battleArt';
 
 const TICK_MS = 1000 / TICKS_PER_SECOND;
 
@@ -55,6 +56,10 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
   let mapVersion = s.mapVersion;
   let hpKey = '';
   let notesSeen = 0;
+  /** Defence work being placed (the next taps on the map build it), and the tiles where it can stand. */
+  let placing: WorkKind | null = null;
+  let spots: number[] = [];
+  let spotsKey = '';
   let marker: { x: number; y: number; t: number } | null = null;
   /** Last enemy squad the player tapped (shown in the hint line). */
   let inspect: number | null = null;
@@ -74,7 +79,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
         </div>
         <div class="sc-speed" data-k="speed"></div>
       </header>
-      <div class="sc-field" data-k="field"><canvas data-k="cv"></canvas><div class="sc-toast" data-k="toast" hidden></div></div>
+      <div class="sc-fieldwrap"><div class="sc-field" data-k="field"><canvas data-k="cv"></canvas></div><div class="sc-toast" data-k="toast" hidden></div></div>
       <footer class="sc-units">
         <button class="sc-skip" data-skip="1" data-k="skip" hidden></button>
         <button class="sc-zoom" data-zoom="1" data-k="zoom" hidden></button>
@@ -82,6 +87,8 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
         <div class="sc-ticker" data-k="ticker"></div>
         <div class="sc-cardsb" data-k="cards"></div>
         <button class="sc-bigturn" data-turn="1" data-k="bigturn" hidden></button>
+        <button class="sc-skip" data-begin="1" data-k="begin" hidden></button>
+        <div class="sc-recruit sc-works" data-k="works" hidden></div>
         <div class="sc-recruit" data-k="recruit" hidden></div>
         <div class="sc-hint" data-k="hint"></div>
       </footer>
@@ -193,7 +200,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
   let down: { x: number; y: number; scroll: number } | null = null;
   cv.addEventListener('pointerdown', (e) => {
     down = { x: e.clientX, y: e.clientY, scroll: field.scrollLeft + field.scrollTop };
-    if (e.pointerType === 'mouse' && e.button === 0) { const m = toMap(e); box = { x0: m.px, y0: m.py, x1: m.px, y1: m.py }; }
+    if (e.pointerType === 'mouse' && e.button === 0 && !placing) { const m = toMap(e); box = { x0: m.px, y0: m.py, x1: m.px, y1: m.py }; }
   });
   window.addEventListener('pointermove', (e) => { if (box && e.buttons & 1) { const m = toMap(e); box.x1 = m.px; box.y1 = m.py; } }, wopt);
   cv.addEventListener('pointerup', (e) => {
@@ -216,6 +223,11 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
     if (s.outcome) return;
     const orderOnly = e.pointerType === 'mouse' && e.button === 2; // right click: always an order, never a pick
     const { x, y } = toMap(e);
+    if (placing) {
+      if (orderOnly) placing = null; // right click: done building
+      else placeWork(tileIndexAt(s, x, y));
+      return renderUi();
+    }
     let hit: Squad | undefined;
     let bd = 0.9;
     for (const t of Object.values(s.squads)) {
@@ -290,7 +302,9 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
     else if (b.dataset.turn) { if (turnLeft <= 0) { turnLeft = BATTLE.turnTicks; speed = 1; } }
     else if (b.dataset.hold) for (const m of targetsNow()) dispatchBattle(s, { type: 'order', id: m.id, order: { t: 'hold' } });
     else if (b.dataset.stance) for (const m of targetsNow()) dispatchBattle(s, { type: 'stance', id: m.id, stance: b.dataset.stance as Stance });
-    else if (b.dataset.start) { started = true; q('modal').hidden = true; speed = turnMode ? 0 : 1; const f = focusPoint(); centerOn(f.x, f.y); }
+    else if (b.dataset.start) { started = true; q('modal').hidden = true; speed = turnMode || prep() ? 0 : 1; const f = focusPoint(); centerOn(f.x, f.y); if (prep()) toast(U.works.prep, 7000); }
+    else if (b.dataset.begin) { placing = null; if (turnMode) turnLeft = BATTLE.turnTicks; speed = 1; q('toast').hidden = true; }
+    else if (b.dataset.work) { placing = placing === b.dataset.work ? null : (b.dataset.work as WorkKind); if (placing) { q('toast').hidden = true; refreshSpots(); if (!spots.length) { toast(U.works.noRoom); placing = null; } } }
     else if (b.dataset.skip) skipWave();
     else if (b.dataset.help) { toast(U.help, 9000); }
     else if (b.dataset.again) restart();
@@ -329,6 +343,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
       renderUi();
       return;
     }
+    if (e.code === 'Escape' && placing) { placing = null; renderUi(); return; }
     if (e.code === 'Escape') { pick.clear(); selected = null; selectAll = false; renderUi(); return; }
     if (pan[e.code]) { field.scrollLeft += pan[e.code][0] * 96; field.scrollTop += pan[e.code][1] * 96; e.preventDefault(); return; }
     if (e.code === 'Space' && started && !s.outcome) {
@@ -368,11 +383,39 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
     ordersGiven = 0;
     lastMen.clear();
     facing.clear();
+    placing = null;
     started = true;
     q('modal').hidden = true;
-    speed = turnMode ? 0 : 1;
+    speed = turnMode || prep() ? 0 : 1;
     const f = focusPoint();
     centerOn(f.x, f.y);
+  }
+
+  // ---------- defence works ----------
+  /** Before the first tick a player who can build gets a pause to set the defence up. */
+  function prep(): boolean {
+    return started && s.tick === 0 && !s.outcome && workKinds(s).length > 0;
+  }
+  function refreshSpots(): void {
+    spots = placing ? s.tiles.map((_, i) => i).filter((i) => canBuild(s, placing!, i)) : [];
+    spotsKey = `${placing}:${s.tick}:${s.works?.length}`;
+  }
+  function placeWork(tile: number): void {
+    const kind = placing!;
+    if (workFunds(s) < BATTLE.works[kind].cost) { placing = null; return toast(U.works.poor); }
+    if (!dispatchBattle(s, { type: 'work', kind, tile })) return toast(U.works.wrong);
+    marker = { x: (tile % s.w) + 0.5, y: Math.floor(tile / s.w) + 0.5, t: performance.now() };
+    if (workFunds(s) < BATTLE.works[kind].cost) placing = null;
+    refreshSpots();
+    if (!spots.length) placing = null;
+  }
+  function worksBar(): string {
+    const W = U.works;
+    const btns = workKinds(s)
+      .map((k) => `<button data-work="${k}" class="${placing === k ? 'on' : ''}" aria-pressed="${placing === k}" ${workFunds(s) >= BATTLE.works[k].cost ? '' : 'disabled'} title="${W.kinds[k].desc}">${W.kinds[k].name} <small>${BATTLE.works[k].cost}</small></button>`)
+      .join('');
+    const funds = s.points !== undefined ? `<span class="sc-rgold">${W.points(s.points)} (${W.income(BATTLE.works.income)})</span> ` : '';
+    return `${funds}<span class="sc-rlabel">${W.title}</span> ${btns}`;
   }
 
   // ---------- UI ----------
@@ -424,6 +467,15 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
           <span class="sc-hp" title="${U.barMen}"><i style="width:${pct}%"></i></span><span class="sc-mor" title="${U.morale}"><i style="width:${mor}%"></i></span></button>`;
       })
       .join('');
+    if (workKinds(s).length) {
+      const wb = q('works');
+      wb.hidden = !started || !!s.outcome;
+      const html = worksBar();
+      if (wb.dataset.html !== html) { wb.innerHTML = html; wb.dataset.html = html; }
+    }
+    const bg = q('begin') as HTMLButtonElement;
+    bg.hidden = !(prep() && speed === 0);
+    if (bg.textContent !== U.works.begin) bg.textContent = U.works.begin;
     if (sc.muster) {
       const rb = q('recruit');
       rb.hidden = !started || !!s.outcome;
@@ -443,7 +495,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
       if (skip.textContent !== label) skip.textContent = label;
     }
     const big = q('bigturn') as HTMLButtonElement;
-    big.hidden = !(turnMode && started && !s.outcome);
+    big.hidden = !(turnMode && started && !s.outcome) || !bg.hidden;
     big.textContent = turnLeft > 0 ? U.turnRunning : U.nextTurn;
     big.classList.toggle('dim', turnLeft > 0);
     q('caplabel').textContent = s.capture > 0 ? (sc.player === 'atk' ? U.capYou : U.capEnemy) : U.capture;
@@ -455,7 +507,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
     const stances = (['hold', 'guard', 'charge'] as Stance[]).map((k) => `<button data-stance="${k}" class="${stanceNow === k ? 'on' : ''}" title="${U.stanceHint[k]}">${U.stance[k]}</button>`).join('');
     const count = sel.length > 1 ? `<b>${U.picked(sel.length)}</b> · ` : '';
     const helpBtn = ` <button data-help="1" aria-label="${U.helpTitle}">?</button>`;
-    const hint = (sel.length ? `${count}${touch ? U.helpShort : U.helpMouse} <button data-hold="1">${U.hold}</button> <span class="sc-stances">${U.stanceLabel} ${stances}</span>` : ordersGiven > 0 ? U.helpPick : touch ? U.helpTouch : U.helpMouseShort) + foeText + helpBtn;
+    const hint = placing ? `<span class="sc-winfo"><b>${U.works.kinds[placing].place}</b> ${U.works.kinds[placing].desc}</span>` : (sel.length ? `${count}${touch ? U.helpShort : U.helpMouse} <button data-hold="1">${U.hold}</button> <span class="sc-stances">${U.stanceLabel} ${stances}</span>` : ordersGiven > 0 ? U.helpPick : touch ? U.helpTouch : U.helpMouseShort) + foeText + helpBtn;
     if (q('hint').dataset.html !== hint) { q('hint').innerHTML = hint; q('hint').dataset.html = hint; }
   }
 
@@ -604,17 +656,29 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
       const d = Math.hypot(t.x - x, t.y - y - 0.15);
       if (d < bd) { bd = d; hit = t; }
     }
-    if (!hit) { tip.hidden = true; return; }
+    const place = (html: string) => {
+      if (tip.dataset.html !== html) { tip.innerHTML = html; tip.dataset.html = html; }
+      tip.hidden = false;
+      const fr = (root.firstElementChild as HTMLElement).getBoundingClientRect();
+      tip.style.left = `${Math.min(fr.width - 270, e.clientX - fr.left + 14)}px`;
+      tip.style.top = `${Math.max(4, e.clientY - fr.top - 90)}px`;
+    };
+    if (!hit) {
+      // No squad here: what stands on the tile, or what the ground does.
+      const ti = tileIndexAt(s, x, y);
+      const w = s.works?.find((o) => o.tile === ti);
+      const g = U.ground[Tile[s.tiles[ti]]];
+      if (w) place(`<b>${U.works.kinds[w.kind].name}</b><small>${U.works.kinds[w.kind].desc}</small>`);
+      else if (g) place(`<small>${g}</small>`);
+      else tip.hidden = true;
+      return;
+    }
     const M = U.muster;
     const vet = vetLevel(hit);
     const stance = hit.side === sc.player ? ` · ${U.stanceLabel} ${U.stance[hit.stance ?? 'guard']}` : '';
     const html = `<b>${unitName(hit.name)}</b> <span>${hit.side === sc.player ? U.yours : U.enemy}</span>${vet ? ` <i>${'★'.repeat(vet)} ${U.veteran}</i>` : ''}
       <small>${BT.kind[hit.kind]} · ${U.men(men(hit))} · ${U.morale} ${Math.max(0, Math.round(hit.morale))}${hit.routed ? ` · ${U.routed}` : ''}${hit.held ? ` · ${U.inCamp}` : ''}${stance}</small>${kindInfo(hit.kind)}`;
-    if (tip.dataset.html !== html) { tip.innerHTML = html; tip.dataset.html = html; }
-    tip.hidden = false;
-    const fr = (root.firstElementChild as HTMLElement).getBoundingClientRect();
-    tip.style.left = `${Math.min(fr.width - 270, e.clientX - fr.left + 14)}px`;
-    tip.style.top = `${Math.max(4, e.clientY - fr.top - 90)}px`;
+    place(html);
   });
   cv.addEventListener('pointerleave', () => { tip.hidden = true; });
 
@@ -748,6 +812,12 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
         for (let k = 0; k < 10; k++) ctx.fillRect(lx + off + 1, ly - 4 + k * 4, 3, 1);
       }
     }
+    for (const w of s.works ?? []) if (w.kind !== 'cauldron' || w.ready > s.tick) drawWork(ctx, s, w);
+    if (placing) {
+      if (spotsKey !== `${placing}:${s.tick}:${s.works?.length}`) refreshSpots();
+      ctx.fillStyle = `rgba(255, 226, 122, ${(0.26 + 0.1 * Math.sin(now / 220)).toFixed(2)})`;
+      for (const i of spots) ctx.fillRect((i % s.w) * TS + 1, Math.floor(i / s.w) * TS + 1, TS - 2, TS - 2);
+    }
     for (const f of s.fires) drawFire(ctx, f.x + 0.5, f.y + 0.5, s.tick);
     if (sc.asleep || sc.night) {
       // Night fading into dawn toward the time limit. Only the ground is darkened: the men stay readable.
@@ -830,6 +900,7 @@ export function mountBattle(root: HTMLElement, id: string, seed: number, camp?: 
         ctx.fillRect(bx, by + 5, Math.round((w * x.busy) / (x.order.t === 'open' ? BATTLE.openTicks : BATTLE.ladderTicks)), 2);
       }
     }
+    for (const w of s.works ?? []) if (w.kind === 'cauldron' && w.ready <= s.tick) drawWork(ctx, s, w);
     for (const f of s.fx) drawFx(ctx, f, s.tick, alpha);
     if (box && Math.hypot(box.x1 - box.x0, box.y1 - box.y0) > 6) {
       ctx.strokeStyle = '#ffe27a';

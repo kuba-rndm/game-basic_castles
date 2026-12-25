@@ -7,22 +7,41 @@ import { CRISES } from '../config/crisis';
 // Router: no ?play shows the menu; ?play=campaign | crisis:<id> | battle:<id> | tazeni (field campaign) starts a mode.
 // Old links with only ?seed= still go straight to the campaign.
 const params = new URLSearchParams(location.search);
-const play = params.get('play') ?? (params.has('seed') ? 'campaign' : '');
 const seed = Number(params.get('seed')) || Math.floor(Math.random() * 1e9);
 const hud = document.getElementById('hud')!;
-const known = (kind: string) => (kind === 'crisis' ? CRISES : BATTLES).some((x) => x.id === play.slice(kind.length + 1));
-if (play !== 'campaign') document.documentElement.classList.add('sc-page', ...((play.startsWith('battle:') && known('battle')) || play === 'tazeni' ? ['sc-battle-page'] : []));
 
-if (play === 'campaign') {
-  void import('./campaign').then((m) => m.startCampaign(seed));
-} else if (play.startsWith('crisis:') && known('crisis')) {
-  void import('./crisis/crisisView').then((m) => m.mountCrisis(hud, play.slice(7), seed));
-} else if (play.startsWith('battle:') && known('battle')) {
-  void import('./battle/battleView').then((m) => m.mountBattle(hud, play.slice(7), seed));
-} else if (play === 'tazeni') {
-  void import('./battle/campaignView').then((m) => m.mountCampaign(hud, seed));
-} else if (play === 'units') {
-  void import('./battle/unitSheet').then((m) => m.mountUnitSheet(hud));
-} else {
-  void import('./menu').then((m) => m.mountMenu(hud));
+function open(play: string): void {
+  const known = (kind: string) => (kind === 'crisis' ? CRISES : BATTLES).some((x) => x.id === play.slice(kind.length + 1));
+  const battle = (play.startsWith('battle:') && known('battle')) || play === 'tazeni';
+  document.documentElement.classList.toggle('sc-page', play !== 'campaign');
+  document.documentElement.classList.toggle('sc-battle-page', battle);
+  if (play === 'campaign') {
+    void import('./campaign').then((m) => m.startCampaign(seed));
+  } else if (play.startsWith('crisis:') && known('crisis')) {
+    void import('./crisis/crisisView').then((m) => m.mountCrisis(hud, play.slice(7), seed));
+  } else if (play.startsWith('battle:') && known('battle')) {
+    void import('./battle/battleView').then((m) => m.mountBattle(hud, play.slice(7), seed));
+  } else if (play === 'tazeni') {
+    void import('./battle/campaignView').then((m) => m.mountCampaign(hud, seed));
+  } else if (play === 'units') {
+    void import('./battle/unitSheet').then((m) => m.mountUnitSheet(hud));
+  } else {
+    void import('./menu').then((m) => m.mountMenu(hud));
+  }
+}
+
+open(params.get('play') ?? (params.has('seed') ? 'campaign' : ''));
+
+// Embedded in another page (a preview frame) the address may not carry ?play=, so menu links switch in place.
+if (window.self !== window.top) {
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="?"]');
+    if (!a) return;
+    e.preventDefault();
+    if (document.querySelector('#game canvas')) return location.reload(); // the city builder does not unmount
+    hud.innerHTML = '';
+    document.body.classList.remove('sc-page', 'sc-battle-page');
+    window.scrollTo(0, 0);
+    open(new URLSearchParams(a.getAttribute('href')!.slice(1)).get('play') ?? '');
+  });
 }

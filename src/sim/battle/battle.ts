@@ -6,11 +6,12 @@ import { battleById, type BattleScenario, type Side, type SquadSpec, type UnitKi
 import { createRng, nextFloat, type RngState } from '../rng';
 
 export enum Tile {
-  Grass, Rough, Trees, Road, Water, Wall, Tower, Gate, House, Court, Flag, Rubble, BrokenGate, Hidden, Cliff, Hill,
+  Grass, Rough, Trees, Road, Water, Wall, Tower, Gate, House, Court, Flag, Rubble, BrokenGate, Hidden, Cliff, Hill, Marsh, Ford,
 }
 const CHAR: Record<string, Tile> = {
   '.': Tile.Grass, ',': Tile.Rough, T: Tile.Trees, '=': Tile.Road, '~': Tile.Water, '#': Tile.Wall, O: Tile.Tower,
   G: Tile.Gate, H: Tile.House, '+': Tile.Court, F: Tile.Flag, r: Tile.Rubble, L: Tile.Hidden, '^': Tile.Cliff, h: Tile.Hill,
+  m: Tile.Marsh, '%': Tile.Ford,
 };
 
 export type Order =
@@ -65,6 +66,8 @@ export interface Squad {
   stance?: Stance;
   /** Campaign: came over from the previous battle (cannot be dismissed for gold). */
   carried?: boolean;
+  /** Fell into a pit: cannot move or fight until this tick. */
+  stuck?: number;
   /** Continuous mode: waits in the camp until this tick (0 = free). Released early when hit. */
   held?: number;
   /** Continuous mode: index of the spawn event this squad belongs to (its note shows when the first one leaves). */
@@ -72,12 +75,26 @@ export interface Squad {
 }
 
 export interface Fx {
-  k: 'arrow' | 'shot' | 'ball' | 'stone' | 'hit' | 'fire';
+  k: 'arrow' | 'shot' | 'ball' | 'stone' | 'hit' | 'fire' | 'pour' | 'trap';
   x0: number;
   y0: number;
   x1: number;
   y1: number;
   t: number;
+}
+
+/** What a defending player can build (rules in BATTLE.works). */
+export type WorkKind = 'cauldron' | 'palisade' | 'pits' | 'repair';
+export interface Work {
+  kind: WorkKind;
+  tile: number;
+  /** Tick when the men finish building it. */
+  ready: number;
+  /** Uses left (cauldron, pits) or strength (palisade). */
+  left: number;
+  cd: number;
+  /** Squads already caught in these pits. */
+  hit?: number[];
 }
 
 export type BattleOutcome = null | { winner: Side; reason: 'flag' | 'routed' | 'time' };
@@ -117,6 +134,9 @@ export interface BattleState {
   gold?: number;
   training?: { kind: UnitKind; ready: number }[];
   raised?: number;
+  /** Defence works on the map and, in sieges, the points left to build more. */
+  works?: Work[];
+  points?: number;
 }
 
 export type BattleMode = 'waves' | 'continuous';
@@ -131,6 +151,8 @@ export type Stance = 'hold' | 'guard' | 'charge';
 export type BattleCommand =
   | { type: 'order'; id: number; order: Order }
   | { type: 'stance'; id: number; stance: Stance }
+  /** Defending player: build a work on this tile. */
+  | { type: 'work'; kind: WorkKind; tile: number }
   /** Field battles: pay for a squad; before the battle starts (tick 0) it stands in the camp at once, later it trains first. */
   | { type: 'recruit'; kind: UnitKind }
   /** Field battles, before the start only: dismiss a mustered squad and get the gold back. */
@@ -180,6 +202,10 @@ export function createBattle(id: string, seed = 1, mode: BattleMode = 'waves', c
     flag, capture: 0, mapVersion: 0, fx: [], fires: [], notes: [], eventsDone: [], opened: [], alarm: !sc.asleep, alarmTick: -1, outcome: null,
   };
   for (const q of sc.squads) addSquad(s, q);
+  if (sc.player === 'def') {
+    s.works = [];
+    if (!sc.muster) s.points = BATTLE.works.start;
+  }
   if (sc.muster) {
     s.gold = sc.muster.budget;
     s.training = [];
@@ -329,6 +355,9 @@ export function passable(s: BattleState, side: Side, i: number): boolean {
 function costOf(s: BattleState, side: Side, i: number): number {
   const t = s.tiles[i];
   const S = BATTLE.speed;
+  if (side === 'atk' && s.works?.length && workAt(s, i)?.kind === 'palisade') return 1 / BATTLE.works.palisade.speed;
+  if (t === Tile.Marsh) return 1 / S.marsh;
+  if (t === Tile.Ford) return 1 / S.ford;
   if (side === 'atk' && (t === Tile.Wall || t === Tile.Tower || t === Tile.Hidden)) return 1 / S.ladder;
   if (t === Tile.Rough) return 1 / S.rough;
   if (t === Tile.Trees) return 1 / S.trees;
@@ -414,9 +443,123 @@ export function men(q: Squad): number {
   return Math.max(0, Math.ceil(q.hp / U[q.kind].hp - 1e-6));
 }
 
+// ---------- defence works ----------
+/** Finished work on a tile. */
+export function workAt(s: BattleState, tile: number): Work | undefined {
+  return s.works?.find((w) => w.tile === tile && w.ready <= s.tick);
+}
+
+/** What the player can build in this battle: walls make cauldrons and repairs possible, open fields do not. */
+export function workKinds(s: BattleState): WorkKind[] {
+  if (!s.works) return [];
+  return s.points === undefined ? ['palisade', 'pits'] : ['cauldron', 'palisade', 'pits', 'repair'];
+}
+
+/** Points (sieges) or gold (field battles) left for works. */
+export function workFunds(s: BattleState): number {
+  return s.points ?? s.gold ?? 0;
+}
+
+export const wallMaxHp = (t: number) => (t === Tile.Tower ? BATTLE.hp.tower : t === Tile.Gate ? BATTLE.hp.gate : BATTLE.hp.wall);
+
+/** Whether this work can be built on this tile right now (money aside). */
+export function canBuild(s: BattleState, kind: WorkKind, tile: number): boolean {
+  if (!workKinds(s).includes(kind) || s.outcome || !Number.isInteger(tile) || tile < 0 || tile >= s.tiles.length) return false;
+  const W = BATTLE.works;
+  const t = s.tiles[tile];
+  const c = tileCenter(s, tile);
+  // One thing per tile, except that masons can patch the wall under a cauldron.
+  if (s.works!.some((w) => w.tile === tile && (kind === 'repair' ? w.kind === 'repair' : w.kind !== 'repair'))) return false;
+  if (kind === 'cauldron') {
+    if (!isWallTile(t) || t === Tile.Hidden || !facesOutside(s, tile)) return false;
+  } else if (kind === 'repair') {
+    if (!isBreakable(t) || s.hp[tile] >= wallMaxHp(t)) return false;
+  } else {
+    const soft = t === Tile.Grass || t === Tile.Rough || t === Tile.Hill;
+    if (!soft && !(kind === 'palisade' && (t === Tile.Road || t === Tile.Court || t === Tile.Rubble || t === Tile.BrokenGate))) return false;
+    if (dist(c, s.flag) <= W.flagGap) return false;
+    const gap = s.tick === 0 ? W.foeGapStart : W.foeGap;
+    if (alive(s, 'atk').some((q) => dist(q, c) < gap)) return false;
+  }
+  return s.tick === 0 || alive(s, 'def').some((q) => !q.routed && dist(q, c) <= W.builders);
+}
+
+/** A wall piece with ground outside the walls right next to it. */
+function facesOutside(s: BattleState, tile: number): boolean {
+  const inside = insideMask(s);
+  const x = tile % s.w;
+  const y = Math.floor(tile / s.w);
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const nx = x + dx;
+    const ny = y + dy;
+    if (nx < 0 || ny < 0 || nx >= s.w || ny >= s.h) continue;
+    const ni = idx(s, nx, ny);
+    if (!inside[ni] && !isWallTile(s.tiles[ni]) && passable(s, 'atk', ni)) return true;
+  }
+  return false;
+}
+
+function build(s: BattleState, kind: WorkKind, tile: number): boolean {
+  const W = BATTLE.works[kind];
+  if (!canBuild(s, kind, tile) || workFunds(s) < W.cost) return false;
+  if (s.points !== undefined) s.points -= W.cost;
+  else s.gold = (s.gold ?? 0) - W.cost;
+  s.works!.push({ kind, tile, ready: s.tick === 0 ? 0 : s.tick + W.build, left: 'uses' in W ? W.uses : W.hp, cd: 0 });
+  if (s.tick === 0 && kind === 'palisade') s.mapVersion++;
+  return true;
+}
+
+/** Works do their job: cauldrons pour, stakes hold men up, pits swallow them, masons finish repairs. */
+function runWorks(s: BattleState): void {
+  if (!s.works) return;
+  const W = BATTLE.works;
+  if (s.points !== undefined) s.points += W.income / (60 * TICKS_PER_SECOND);
+  const gone = new Set<Work>();
+  for (const w of s.works) {
+    if (w.ready > s.tick) continue;
+    const c = tileCenter(s, w.tile);
+    if (w.kind === 'repair') {
+      // A piece that fell in the meantime is past mending.
+      if (isBreakable(s.tiles[w.tile])) s.hp[w.tile] = Math.min(wallMaxHp(s.tiles[w.tile]), s.hp[w.tile] + w.left);
+      gone.add(w);
+    } else if (w.kind === 'cauldron') {
+      if (!isBreakable(s.tiles[w.tile])) { gone.add(w); continue; }
+      if (w.cd > 0) { w.cd--; continue; }
+      if (!alive(s, 'def').some((q) => !q.routed && dist(q, c) <= W.cauldron.crew)) continue;
+      const inside = insideMask(s);
+      const below = alive(s, 'atk').filter((q) => !q.routed && dist(q, c) <= W.cauldron.reach && !onWall(s, q) && !inside[tileIndexAt(s, q.x, q.y)]);
+      if (!below.length) continue;
+      s.fx.push({ k: 'pour', x0: c.x, y0: c.y, x1: below[0].x, y1: below[0].y, t: s.tick });
+      for (const q of below) damage(s, q, q.maxHp * W.cauldron.bite, null);
+      w.cd = W.cauldron.reload;
+      if (--w.left <= 0) gone.add(w);
+    } else if (w.kind === 'palisade') {
+      if (w.ready === s.tick) s.mapVersion++;
+      for (const q of alive(s, 'atk')) {
+        if (tileIndexAt(s, q.x, q.y) !== w.tile) continue;
+        w.left -= men(q) * W.palisade.hack;
+        if (q.kind === 'knights') damage(s, q, q.maxHp * W.palisade.horse, null);
+      }
+      if (w.left <= 0) { gone.add(w); s.mapVersion++; }
+    } else {
+      for (const q of alive(s, 'atk')) {
+        if (w.left <= 0 || q.routed || w.hit?.includes(q.id) || dist(q, c) > 0.6) continue;
+        (w.hit ??= []).push(q.id);
+        q.stuck = s.tick + W.pits.stuck;
+        s.fx.push({ k: 'trap', x0: c.x, y0: c.y, x1: c.x, y1: c.y, t: s.tick });
+        damage(s, q, q.maxHp * W.pits.bite, null);
+        w.left--;
+      }
+      if (w.left <= 0) gone.add(w);
+    }
+  }
+  if (gone.size) s.works = s.works.filter((w) => !gone.has(w));
+}
+
 // ---------- commands ----------
 export function dispatchBattle(s: BattleState, cmd: BattleCommand): boolean {
   if (cmd.type === 'recruit') return recruit(s, cmd.kind);
+  if (cmd.type === 'work') return build(s, cmd.kind, cmd.tile);
   if (cmd.type === 'dismiss') {
     const d = s.squads[cmd.id];
     const sc = scenarioOf(s);
@@ -460,6 +603,7 @@ export function tickBattle(s: BattleState, opt: TickOptions = {}): void {
   runEvents(s, sc);
   runMuster(s, sc);
   for (const q of alive(s)) if (s.squads[q.id]) actSquad(s, q);
+  runWorks(s);
   separate(s);
   s.fx = s.fx.filter((f) => s.tick - f.t < 14);
   s.fires = s.fires.filter((f) => f.until > s.tick);
@@ -529,6 +673,10 @@ function actSquad(s: BattleState, q: Squad): void {
   if (q.wave !== undefined && !s.notes.includes(q.wave)) s.notes.push(q.wave);
   q.calm++;
   if (q.cd > 0) q.cd--;
+  if (q.stuck) {
+    if (s.tick < q.stuck) return;
+    q.stuck = 0;
+  }
   if (q.calm > 30 && !q.routed) q.morale = Math.min(130, q.morale + BATTLE.moraleRegen);
   if (!q.aura && s.tick % 5 === 0 && Object.values(s.squads).some((l) => l.aura && l.side === q.side && dist(l, q) < 4)) {
     q.morale = Math.min(130, q.morale + BATTLE.auraRegen * 5);
@@ -744,6 +892,10 @@ function dropStones(s: BattleState, q: Squad): boolean {
 function meleeHit(s: BattleState, q: Squad, t: Squad): void {
   const st = U[q.kind];
   let dmg = st.melee * men(q) * (0.8 + nextFloat(s.rng) * 0.4);
+  const ground = tileAt(s, q.x, q.y);
+  if (ground === Tile.Marsh || ground === Tile.Ford) dmg *= BATTLE.footing;
+  // Fighting while climbing through stakes is worse still: that is what they are for.
+  if (q.side === 'atk' && s.works?.length && workAt(s, tileIndexAt(s, q.x, q.y))?.kind === 'palisade') dmg *= BATTLE.works.palisade.tangled;
   const field = fieldRules(s);
   if (field) dmg *= (1 + BATTLE.vetBonus * vetLevel(q)) * flankMult(t, q);
   // A charge: horsemen that ran up hit hard once; braced spears (met from the front) turn it back on the riders.
@@ -920,7 +1072,9 @@ function moveTo(s: BattleState, q: Squad, goal: number, within = 0): boolean {
   const sp = U[q.kind].speed / costOf(s, q.side, here);
   const d = dist(q, next);
   if (d > 0.01) q.face = Math.atan2(next.y - q.y, next.x - q.x);
-  q.run = (q.run ?? 0) + Math.min(d, sp);
+  // No horse gathers speed in a marsh, a ford or among stakes.
+  const deep = s.tiles[here] === Tile.Marsh || s.tiles[here] === Tile.Ford || (q.side === 'atk' && workAt(s, here)?.kind === 'palisade');
+  q.run = deep ? 0 : (q.run ?? 0) + Math.min(d, sp);
   if (d <= sp) {
     q.x = next.x;
     q.y = next.y;

@@ -5,7 +5,7 @@
 
 import { BATTLE } from '../../config/balance';
 import { battleById, type Look, type UnitKind } from '../../config/battles';
-import { createBattle, men, Tile, type BattleState, type Fx, type Squad } from '../../sim/battle/battle';
+import { createBattle, men, Tile, type BattleState, type Fx, type Squad, type Work } from '../../sim/battle/battle';
 import { DOOR, GOLD, R, SKIN, SNOW } from '../procgen/palette';
 import { dith, pick, Px, rng, vnoise, type RGB } from '../procgen/pixel';
 import { growTree, terrainTile } from '../procgen/sprites';
@@ -53,8 +53,24 @@ function houseBlocks(s: BattleState): Map<number, Block> {
     const y0 = Math.min(...ys);
     const w = Math.max(...xs) - x0 + 1;
     const h = Math.max(...ys) - y0 + 1;
-    const b = { id: id++ * 3 + x0 + y0, x0, y0, w, h, horiz: w >= h };
-    for (const c of cells) out.set(c, b);
+    // A big block is a row of houses, not one hall: cut it into plots two or three tiles wide.
+    const nx = Math.max(1, Math.round(w / 2.5));
+    const ny = Math.max(1, Math.round(h / 2.6));
+    const plots = new Map<number, Block>();
+    for (const c of cells) {
+      const px = Math.min(nx - 1, Math.floor((((c % s.w) - x0) * nx) / w));
+      const py = Math.min(ny - 1, Math.floor(((Math.floor(c / s.w) - y0) * ny) / h));
+      let b = plots.get(py * nx + px);
+      if (!b) {
+        const bx = x0 + Math.ceil((px * w) / nx);
+        const by = y0 + Math.ceil((py * h) / ny);
+        const bw = x0 + Math.ceil(((px + 1) * w) / nx) - bx;
+        const bh = y0 + Math.ceil(((py + 1) * h) / ny) - by;
+        b = { id: id++ * 3 + x0 + y0 + px * 3 + py, x0: bx, y0: by, w: bw, h: bh, horiz: bw >= bh };
+        plots.set(py * nx + px, b);
+      }
+      out.set(c, b);
+    }
   }
   return out;
 }
@@ -82,6 +98,36 @@ export function renderMap(s: BattleState): HTMLCanvasElement {
   const ground = winter ? SNOW : R.grass[season];
   const pathR = winter ? R.pathSnow : R.path;
 
+  /** 0 at an edge where the neighbouring tile is of another kind, 1 deep inside the patch (corners rounded). */
+  const fade = (tx: number, ty: number, lx: number, ly: number, kind: Tile): number => {
+    const same = (dx: number, dy: number) => { const n = t(tx + dx, ty + dy); return n === kind || n === -1 || (kind === Tile.Marsh && n === Tile.Water) || (kind === Tile.Hill && (n === Tile.Road || n === Tile.Flag || n === Tile.House || isWall(n) || n === Tile.Cliff)); };
+    const dx = lx < 16 ? -1 : 1;
+    const dy = ly < 16 ? -1 : 1;
+    const ex = lx < 16 ? lx : 31 - lx;
+    const ey = ly < 16 ? ly : 31 - ly;
+    const sx = same(dx, 0);
+    const sy = same(0, dy);
+    let d = 16;
+    if (!sx && !sy) d = 16 - Math.hypot(16 - ex, 16 - ey);
+    else if (!sx) d = ex;
+    else if (!sy) d = ey;
+    else if (!same(dx, dy)) d = Math.min(16, Math.hypot(ex, ey));
+    return Math.max(0, Math.min(1, d / 11));
+  };
+
+  /** An uneven bank along the edges of water and fords: grass, a muddy lip, a lighter rim. */
+  const shore = (tx: number, ty: number, each: (f: (x: number, y: number, lx: number, ly: number) => RGB | null) => void): void => {
+    each((x, y, lx, ly) => {
+    const wet = (dx: number, dy: number) => { const n = t(tx + dx, ty + dy); return n === Tile.Water || n === Tile.Ford || n === -1; };
+    const d = Math.min(wet(0, -1) ? 99 : ly, wet(0, 1) ? 99 : 31 - ly, wet(-1, 0) ? 99 : lx, wet(1, 0) ? 99 : 31 - lx) - 3 - noise(x * 2.5, y * 2.5) * 9;
+    if (d < 0) return pick(ground, 0.5 + noise(x, y) * 0.4, x, y);
+    if (d < 2) return winter ? SNOW[4] : pick(R.soil, 0.45, x, y);
+    if (d < 3.5) return winter ? R.ice[4] : R.water[5];
+    if (d < 7 && dith(x, y, 0.5)) return winter ? R.ice[3] : R.water[4];
+    return null;
+    });
+  };
+
   // ---- pass 1: ground ----
   for (let ty = 0; ty < s.h; ty++)
     for (let tx = 0; tx < s.w; tx++) {
@@ -93,18 +139,22 @@ export function renderMap(s: BattleState): HTMLCanvasElement {
       const each = (f: (x: number, y: number, lx: number, ly: number) => RGB | null) => {
         for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) g.set(ox + x, oy + y, f(ox + x, oy + y, x, y));
       };
-      g.blit(terrain(v === Tile.Water ? 'water' : v === Tile.Cliff ? 'rock' : 'grass', variant, season), ox, oy);
+      g.blit(terrain(v === Tile.Water || v === Tile.Ford ? 'water' : v === Tile.Cliff ? 'rock' : 'grass', variant, season), ox, oy);
       if (v === Tile.Trees) {
         // Forest floor under the trees: a soft round patch, not a square.
         const ff = terrain('forest', variant, season);
         for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) if (dith(ox + x, oy + y, 1.25 - Math.hypot(x - 16, y - 18) / 15)) g.set(ox + x, oy + y, ff.get(x, y));
       }
       // Soft light and dark patches across tiles, so the grid does not show.
-      if (v !== Tile.Water && v !== Tile.Trees) each((x, y) => (dith(x, y, Math.abs(noise(x, y)) * 1.6) ? pick(v === Tile.Cliff ? (winter ? SNOW : R.stone) : ground, (v === Tile.Cliff ? 0.5 : 0.42) + noise(x, y) * 0.55, x, y) : null));
+      if (v !== Tile.Water && v !== Tile.Ford && v !== Tile.Trees) each((x, y) => (dith(x, y, Math.abs(noise(x, y)) * 1.6) ? pick(v === Tile.Cliff ? (winter ? SNOW : R.stone) : ground, (v === Tile.Cliff ? 0.5 : 0.42) + noise(x, y) * 0.55, x, y) : null));
       switch (v) {
         case Tile.Rough:
           // Churned earth, stakes and tufts.
-          each((x, y) => (dith(x, y, 0.42 + noise(x * 3, y * 3) * 0.5) ? pick(winter ? SNOW : R.soil, 0.36 + (r() - 0.5) * 0.2, x, y) : null));
+          // The patch fades out where the ground next to it is not churned, so no squares show.
+          each((x, y, lx, ly) => {
+            const f = fade(tx, ty, lx, ly, Tile.Rough) + noise(x * 2, y * 2) * 0.7;
+            return dith(x, y, Math.min(0.5, f * 0.62) + noise(x * 3, y * 3) * 0.4) && f > 0.12 ? pick(winter ? SNOW : R.soil, 0.36 + (r() - 0.5) * 0.2, x, y) : null;
+          });
           for (let k = 0; k < 3; k++) {
             const bx = ox + 3 + Math.floor(r() * 26);
             const by = oy + 4 + Math.floor(r() * 24);
@@ -144,22 +194,50 @@ export function renderMap(s: BattleState): HTMLCanvasElement {
           break;
         }
         case Tile.Water:
-          // Shore: a lighter rim where the bank begins.
-          each((x, y, lx, ly) => {
-            const d = Math.min(t(tx, ty - 1) !== Tile.Water ? ly : 99, t(tx, ty + 1) !== Tile.Water ? 31 - ly : 99, t(tx - 1, ty) !== Tile.Water ? lx : 99, t(tx + 1, ty) !== Tile.Water ? 31 - lx : 99);
-            if (d < 2) return winter ? R.ice[4] : R.water[5];
-            if (d < 5 && dith(x, y, 0.5)) return winter ? R.ice[3] : R.water[4];
-            return null;
+          shore(tx, ty, each);
+          for (const side of [-1, 1]) {
+            const n = t(tx + side, ty);
+            if (n === Tile.Water || n === Tile.Ford || n === -1 || r() < 0.35) continue;
+            reeds(g, ox + (side < 0 ? 5 : 26), oy + 12 + Math.floor(r() * 16), winter, r);
+          }
+          break;
+        case Tile.Ford:
+          // Shallow water over gravel: the bottom shows through, stepping stones and ripples.
+          each((x, y) => {
+            const k = noise(x * 3, y * 3);
+            if (dith(x, y, 0.58 + k * 0.7)) return pick(winter ? R.pathSnow : R.path, 0.5 + k * 0.3, x, y);
+            return dith(x, y, 0.3) ? (winter ? R.ice[4] : R.water[5]) : null;
           });
+          for (let k = 0; k < 7; k++) {
+            const bx = ox + 1 + Math.floor(r() * 27);
+            const by = oy + 2 + Math.floor(r() * 26);
+            const sz = 2 + Math.floor(r() * 3);
+            rectf(g, bx, by, sz + 1, sz, (x, y) => pick(R.stone, 0.88 - (y - by) * 0.16, x, y));
+            for (let x = bx - 1; x < bx + sz + 2; x++) g.set(x, by + sz, winter ? R.ice[2] : R.water[2]);
+          }
+          shore(tx, ty, each);
+          break;
+        case Tile.Marsh:
+          // Wet moss with dark pools, tussocks and reeds; fades into the meadow at the edges.
+          each((x, y, lx, ly) => {
+            const f = fade(tx, ty, lx, ly, Tile.Marsh) + noise(x * 2, y * 2) * 0.7 - 0.12;
+            if (f < 0.15) return null;
+            const pool = noise(x * 2.2 + 90, y * 3.4 + 40);
+            if (f > 0.5 && pool > 0.1) return pool < 0.14 ? (winter ? R.ice[4] : R.water[4]) : winter ? pick(R.ice, 0.55 + pool * 0.4, x, y) : pick(R.water, 0.22 + pool * 0.35, x, y);
+            return dith(x, y, Math.min(0.85, f)) ? pick(winter ? SNOW : ground, 0.2 + noise(x * 4, y * 4) * 0.35, x, y) : null;
+          });
+          for (let k = 0; k < 3; k++) if (r() < 0.75) reeds(g, ox + 4 + Math.floor(r() * 24), oy + 12 + Math.floor(r() * 18), winter, r);
           break;
         case Tile.Hill: {
           // Raised ground: lit crest, contour lines, and a shaded slope where the hill ends (south and east).
-          const edgeS = t(tx, ty + 1) !== Tile.Hill;
-          const edgeE = t(tx + 1, ty) !== Tile.Hill;
-          const edgeN = t(tx, ty - 1) !== Tile.Hill;
           each((x, y, lx, ly) => {
-            if ((edgeS && ly >= 26) || (edgeE && lx >= 27)) return dith(x, y, 0.55) ? pick(ground, 0.18, x, y) : pick(ground, 0.3, x, y);
-            if (edgeN && ly <= 2) return pick(ground, 0.75, x, y);
+            const f = fade(tx, ty, lx, ly, Tile.Hill) + noise(x * 2, y * 2) * 0.35;
+            if (f < 0.2) return null;
+            if (f < 0.55) {
+              // The rim: lit where it faces the light (north and west), a shaded slope on the other sides.
+              const lit = (t(tx, ty - 1) !== Tile.Hill && ly < 16) || (t(tx - 1, ty) !== Tile.Hill && lx < 16 && ly < 24);
+              return lit ? (f < 0.34 ? pick(ground, 0.8, x, y) : null) : pick(ground, dith(x, y, 0.55) ? 0.16 : 0.3, x, y);
+            }
             if ((ly + Math.floor(noise(x, y * 0.5) * 8)) % 12 === 0) return pick(ground, 0.3, x, y);
             return dith(x, y, 0.3) ? pick(ground, 0.68, x, y) : null;
           });
@@ -177,6 +255,17 @@ export function renderMap(s: BattleState): HTMLCanvasElement {
         default:
           break;
       }
+    }
+
+  // Small things that make the ground lived in: tufts, stones and flowers in the open.
+  for (let ty = 0; ty < s.h; ty++)
+    for (let tx = 0; tx < s.w; tx++) {
+      if (t(tx, ty) !== Tile.Grass && t(tx, ty) !== Tile.Hill) continue;
+      const r = rng(`dc${tx},${ty}`);
+      const at = () => [tx * TS + 3 + Math.floor(r() * 26), ty * TS + 5 + Math.floor(r() * 24)] as const;
+      if (r() < 0.55) { const [x, y] = at(); for (const [dx, h] of [[-2, 2], [-1, 4], [0, 3], [1, 5], [2, 2]]) for (let k = 0; k < h; k++) g.set(x + dx, y - k, pick(ground, k === h - 1 ? 0.85 : 0.2, x, y)); }
+      if (r() < 0.13) { const [x, y] = at(); const w = 4 + Math.floor(r() * 4); rectf(g, x, y, w, 3, (xx, yy) => pick(R.stone, 0.85 - (yy - y) * 0.2 - (xx - x) * 0.04, xx, yy)); for (let xx = x; xx < x + w + 2; xx++) g.set(xx, y + 3, pick(ground, 0.1, xx, y)); if (winter) for (let xx = x; xx < x + w; xx++) g.set(xx, y - 1, SNOW[6]); }
+      if (!winter && season < 2 && r() < 0.12) { const [x, y] = at(); const c: RGB = r() < 0.5 ? [250, 240, 200] : [240, 190, 90]; for (const [dx, dy] of [[0, 0], [4, 2], [-3, 3], [2, 6], [7, -1]]) { g.set(x + dx, y + dy, c); g.set(x + dx, y + dy + 1, pick(ground, 0.2, x, y)); } }
     }
 
   // ---- pass 2: cast shadows of everything tall onto the ground ----
@@ -205,9 +294,16 @@ export function renderMap(s: BattleState): HTMLCanvasElement {
     for (let tx = 0; tx < s.w; tx++) {
       const v = t(tx, ty);
       const r = rng(`bo${tx},${ty}`);
-      if (v === Tile.House) drawRoof(g, blocks.get(ty * s.w + tx)!, tx, ty, winter, r);
+      if (v === Tile.House && sc?.tents) drawTent(g, tx, ty, winter, r);
+      else if (v === Tile.House) drawRoof(g, blocks.get(ty * s.w + tx)!, tx, ty, winter, r);
       else if (isWall(v) && v !== Tile.BrokenGate) drawWall(g, s, tx, ty, v, timber, winter, r);
       else if (v === Tile.BrokenGate) drawBrokenGate(g, tx, ty, timber, r);
+    }
+    // Barrels, crates and firewood along the south walls of houses.
+    for (let tx = 0; tx < s.w; tx++) {
+      const r = rng(`pr${tx},${ty}`);
+      const v = t(tx, ty);
+      if (ty > 0 && t(tx, ty - 1) === Tile.House && !sc?.tents && (v === Tile.Grass || v === Tile.Court) && r() < 0.5) drawProps(g, tx * TS + 4 + Math.floor(r() * 10), ty * TS + 1, r);
     }
     for (let tx = 0; tx < s.w; tx++)
       if (t(tx, ty) === Tile.Trees) {
@@ -251,7 +347,14 @@ function drawRoof(g: Px, b: Block, tx: number, ty: number, winter: boolean, r: (
       const along = b.horiz ? lx : ly;
       const mid = span / 2;
       // Walls peek out below the eaves on the south side.
-      if (b.horiz && across >= span - 5) { g.set(px, py, across >= span - 1 ? R.wall[0] : pick(R.wall, 0.7 - (along % 9 === 0 ? 0.25 : 0), px, py)); continue; }
+      const sy = b.h * TS - 1 - ly; // rows up from the south edge
+      if (sy < 11) {
+        const door = Math.abs(lx - Math.floor((b.w * TS) / 2)) < 3;
+        const win = !door && lx % 14 >= 6 && lx % 14 < 10 && sy >= 4 && sy < 8;
+        const beam = lx % 14 === 0 || sy === 10 || lx === 1 || lx === b.w * TS - 2;
+        g.set(px, py, sy === 0 ? R.wall[0] : door && sy < 8 ? (sy === 7 ? R.wood[2] : R.wood[0]) : win ? (sy === 7 ? R.wood[1] : [44, 48, 84]) : beam ? R.wood[1] : pick(R.wall, 0.74 - (10 - sy) * 0.012, px, py));
+        continue;
+      }
       if (across < 1 || along < 1 || along > long - 2) { g.set(px, py, roofR[0]); continue; }
       const lit = across < mid;
       const d = Math.abs(across - mid) / mid;
@@ -273,6 +376,55 @@ function drawRoof(g: Px, b: Block, tx: number, ty: number, winter: boolean, r: (
     rectf(g, cx + 1, cy + 1, 3, 2, DOOR);
     for (let k = 0; k < 7; k++) if (dith(cx + 2 + k, cy - 2 - k, 0.75 - k * 0.08)) { g.set(cx + 2 + Math.floor(k / 2), cy - 2 - k, R.stone[4]); g.set(cx + 3 + Math.floor(k / 2), cy - 2 - k, R.stone[3]); }
   }
+}
+
+/** A clump of reeds rooted at (x, y). */
+function reeds(g: Px, x: number, y: number, winter: boolean, r: () => number): void {
+  for (let i = -3; i <= 3; i++) {
+    if (r() < 0.25) continue;
+    const h = 5 + Math.floor(r() * 7);
+    const lean = r() < 0.3 ? 1 : 0;
+    for (let k = 0; k < h; k++) g.set(x + i + (k > h / 2 ? lean : 0), y - k, winter ? pick(R.wheat, 0.3, x, k) : pick(R.grass[1], 0.25 + (k / h) * 0.4, x, k));
+    if (h > 8) { g.set(x + i + lean, y - h, R.wood[1]); g.set(x + i + lean, y - h - 1, R.wood[1]); g.set(x + i + lean, y - h + 1, R.wood[2]); }
+  }
+}
+
+function drawProps(g: Px, x: number, y: number, r: () => number): void {
+  const kind = Math.floor(r() * 3);
+  if (kind === 0) {
+    // Barrels.
+    const n = 1 + Math.floor(r() * 2);
+    for (let i = 0; i < n; i++) rectf(g, x + i * 8, y + (i % 2), 7, 9, (xx, yy) => (yy === y + (i % 2) + 2 || yy === y + (i % 2) + 6 ? STEEL[1] : pick(R.wood, 0.75 - (xx - x - i * 8) * 0.08, xx, yy)));
+  } else if (kind === 1) {
+    // Stacked firewood: round ends.
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 5 - j; i++) rectf(g, x + i * 3 + j, y + 6 - j * 3, 3, 3, (xx, yy) => (xx === x + i * 3 + j + 1 && yy === y + 7 - j * 3 ? R.wood[4] : R.wood[1]));
+  } else {
+    rectf(g, x, y, 10, 8, (xx, yy) => (xx === x || xx === x + 9 || yy === y || yy === y + 7 || xx - x === yy - y + 1 ? R.wood[1] : R.wood[3]));
+  }
+  for (let xx = x; xx < x + 14; xx++) if (dith(xx, y + 9, 0.6)) g.set(xx, y + 9, [40, 44, 70]);
+}
+
+/** A field tent: a ridge along the tile, a lit and a shaded side, a dark door flap, guy ropes. */
+function drawTent(g: Px, tx: number, ty: number, winter: boolean, r: () => number): void {
+  const ox = tx * TS;
+  const oy = ty * TS;
+  const cloth: RGB[] = [[96, 84, 96], [150, 134, 126], [204, 188, 160], [236, 224, 196], [252, 246, 228]];
+  const stripe = r() < 0.5 ? FOE[2] : cloth[1];
+  for (let y = 0; y < 26; y++) {
+    const half = 3 + Math.floor((y / 25) * 12);
+    for (let x = -half; x <= half; x++) {
+      const lit = x < 0;
+      const edge = Math.abs(x) === half || y === 25;
+      const band = Math.abs(Math.round((x / half) * 6)) % 3 === 2;
+      let c = edge ? cloth[0] : band ? stripe : pick(cloth, (lit ? 0.85 : 0.5) - y * 0.004, ox + x, oy + y);
+      if (winter && y < 6) c = SNOW[6];
+      if (y > 9 && Math.abs(x) <= (y - 9) / 5) c = DOOR;
+      g.set(ox + 16 + x, oy + 3 + y, c);
+    }
+  }
+  for (let k = 0; k < 4; k++) { g.set(ox + 1 - k + 1, oy + 27 + Math.floor(k / 2), R.wood[1]); g.set(ox + 30 + k - 1, oy + 27 + Math.floor(k / 2), R.wood[1]); }
+  for (let y = -3; y < 4; y++) g.set(ox + 16, oy + y, R.wood[1]);
+  rectf(g, ox + 17, oy - 3, 6, 3, FOE[3]);
 }
 
 function drawBrokenGate(g: Px, tx: number, ty: number, timber: boolean, r: () => number): void {
@@ -763,8 +915,8 @@ export function fallenSprite(friend: boolean, v: number): HTMLCanvasElement {
 function formation(n: number, kind: UnitKind): [number, number][] {
   const out: [number, number][] = [];
   const mounted = kind === 'knights';
-  const perRow = mounted ? 3 : kind === 'archers' || kind === 'gunners' || kind === 'crossbows' ? 5 : 4;
-  const sx = mounted ? 19 : 11;
+  const perRow = mounted ? 4 : kind === 'archers' || kind === 'gunners' || kind === 'crossbows' ? 6 : 5;
+  const sx = mounted ? 16 : 10;
   const sy = mounted ? 11 : 8;
   const rows = Math.ceil(n / perRow);
   for (let i = 0; i < n; i++) {
@@ -805,7 +957,7 @@ export function drawSquad(ctx: CanvasRenderingContext2D, q: Squad, px: number, p
     return;
   }
   const mounted = q.kind === 'knights';
-  const n = Math.max(1, Math.min(mounted ? 6 : 10, Math.ceil(m / (mounted ? 2 : 3))));
+  const n = Math.max(1, Math.min(mounted ? 8 : 15, Math.ceil(m / (mounted ? 1.5 : 2))));
   const offs = formation(n, q.kind);
   const flagAt = Math.floor(n / 2);
   offs.forEach(([dx, dy], i) => {
@@ -813,8 +965,11 @@ export function drawSquad(ctx: CanvasRenderingContext2D, q: Squad, px: number, p
     const strike = acting && (Math.floor(tick / 5) + i) % 3 === 0;
     const c = unitSprite(q.kind, look, friend, frame, strike, i + q.id, left);
     const flee = q.routed ? ((tick + i * 3) % 6 < 3 ? -1 : 0) : 0;
-    const x = Math.round(px + (left ? -dx : dx) - c.width / 2);
-    const y = Math.round(py + dy - c.height + 8 + flee);
+    // Men do not stand on a grid: each keeps his own small offset, and steps forward when he strikes.
+    const seed = (q.id * 31 + i * 17) % 13;
+    const step = strike && BATTLE.units[q.kind].ranged === 0 ? 4 : 0;
+    const x = Math.round(px + (left ? -dx - step : dx + step) - c.width / 2) + (seed % 3) - 1;
+    const y = Math.round(py + dy - c.height + 8 + flee) + (seed % 4 === 0 ? 1 : 0);
     // Soft contact shadow so the men sit on the ground.
     ctx.fillStyle = 'rgba(30, 28, 70, 0.28)';
     ctx.fillRect(x + (mounted ? 5 : 4), y + c.height - 2, mounted ? 20 : 10, 2);
@@ -830,9 +985,88 @@ export function drawSquad(ctx: CanvasRenderingContext2D, q: Squad, px: number, p
 // Effects
 // =====================================================================================================
 
+/** Art of the defence works, drawn over the map (cauldrons over the men on the wall). */
+export function drawWork(ctx: CanvasRenderingContext2D, s: BattleState, w: Work): void {
+  const ox = (w.tile % s.w) * TS;
+  const oy = Math.floor(w.tile / s.w) * TS;
+  const W = BATTLE.works[w.kind];
+  if (w.ready > s.tick) {
+    // Under construction: timber, a mallet swinging, progress.
+    const p = 1 - (w.ready - s.tick) / W.build;
+    ctx.drawImage(sprite('wsite', siteArt), ox, oy);
+    if (Math.floor(s.tick / 4) % 2) { ctx.fillStyle = '#d6a46a'; ctx.fillRect(ox + 20, oy + 8, 2, 2); ctx.fillRect(ox + 24, oy + 10, 2, 2); }
+    ctx.fillStyle = 'rgba(20,16,30,0.8)';
+    ctx.fillRect(ox + 3, oy + 27, 26, 4);
+    ctx.fillStyle = '#ffd36b';
+    ctx.fillRect(ox + 4, oy + 28, Math.round(24 * p), 2);
+    return;
+  }
+  if (w.kind === 'palisade') {
+    const worn = w.left < BATTLE.works.palisade.hp / 2;
+    ctx.drawImage(sprite(`wpal${worn ? 1 : 0}`, () => palisadeArt(worn)), ox, oy);
+  } else if (w.kind === 'pits') ctx.drawImage(sprite(`wpit${w.left > 1 ? 0 : 1}`, () => pitsArt(w.left <= 1)), ox, oy);
+  else if (w.kind === 'cauldron') {
+    ctx.drawImage(sprite('wcau', cauldronArt), ox + 8, oy - 8);
+    const hot = w.cd <= 0;
+    for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? '#ff9a3c' : '#ffe08a'; ctx.fillRect(ox + 12 + ((i * 3 + Math.floor(s.tick / 2)) % 9), oy + 9 - ((s.tick + i * 3) % 4), 2, 2); }
+    if (hot) for (let i = 0; i < 4; i++) { const h = (s.tick * 0.7 + i * 6) % 20; ctx.fillStyle = `rgba(240, 240, 250, ${(0.6 - h * 0.028).toFixed(2)})`; ctx.fillRect(ox + 11 + ((i * 5) % 11) + Math.round(Math.sin(h / 3)), oy - 9 - Math.round(h), 3, 3); }
+    // Batches left.
+    for (let i = 0; i < w.left; i++) { ctx.fillStyle = '#1e1826'; ctx.fillRect(ox + 27, oy - 6 + i * 5, 4, 4); ctx.fillStyle = hot ? '#ffd36b' : '#8a7f90'; ctx.fillRect(ox + 28, oy - 5 + i * 5, 2, 2); }
+  }
+}
+
+function siteArt(): Px {
+  const g = new Px(TS, TS);
+  for (let k = 0; k < 4; k++) rectf(g, 4 + k * 2, 14 + k * 3, 20, 2, (x, y) => pick(R.wood, 0.8 - ((x + y) % 5) * 0.08, x, y));
+  g.line(6, 26, 14, 6, () => R.wood[2], 2);
+  g.line(26, 26, 18, 6, () => R.wood[1], 2);
+  return g;
+}
+
+function palisadeArt(worn: boolean): Px {
+  const g = new Px(TS, TS);
+  // Two rows of sharpened stakes leaning outward, with a rope between them.
+  for (const [row, y0] of [[0, 4], [1, 15]])
+    for (let i = 0; i < 6; i++) {
+      if (worn && (i * 5 + row * 3) % 4 === 0) { rectf(g, 1 + i * 5 + row * 2, y0 + 10, 4, 2, R.wood[1]); continue; }
+      const x = 1 + i * 5 + row * 2;
+      for (let y = 0; y < 14; y++) { g.set(x, y0 + y, y < 3 ? R.wood[4] : R.wood[3]); if (y > 0) g.set(x + 1, y0 + y, y < 3 ? R.wood[4] : R.wood[2]); if (y > 1) g.set(x + 2, y0 + y, R.wood[0]); }
+      g.set(x + 3, y0 + 14, [40, 44, 70]); g.set(x + 1, y0 + 14, [40, 44, 70]);
+    }
+  for (let x = 1; x < 30; x++) if (!worn || x % 7 > 1) g.set(x, 11 + (x % 5 === 2 ? 1 : 0), R.wheat[2]);
+  return g;
+}
+
+function pitsArt(used: boolean): Px {
+  const g = new Px(TS, TS);
+  for (const [i, [cx, cy]] of [[8, 9], [22, 8], [15, 17], [7, 25], [24, 25]].entries()) {
+    const open = used && i % 2 === 0;
+    for (let y = -4; y <= 4; y++) for (let x = -6; x <= 6; x++) {
+      const d = Math.hypot(x / 6, y / 4);
+      if (d > 1) continue;
+      g.set(cx + x, cy + y, d > 0.8 ? R.soil[3] : open ? [30, 24, 44] : (x + y * 2) % 3 === 0 ? R.wood[2] : R.soil[1]);
+    }
+    g.line(cx - 1, cy + 2, cx - 1, cy - 3, () => R.wood[4]);
+    g.set(cx + 2, cy, R.wood[4]); g.set(cx + 2, cy + 1, R.wood[3]);
+  }
+  return g;
+}
+
+function cauldronArt(): Px {
+  const g = new Px(18, 22);
+  g.line(1, 21, 8, 1, () => R.wood[1], 2);
+  g.line(16, 21, 9, 1, () => R.wood[2], 2);
+  for (let y = 2; y < 7; y++) g.set(8, y, STEEL[1]);
+  for (let y = 0; y < 9; y++) {
+    const half = y < 2 ? 6 : Math.round(6 - Math.max(0, y - 4) * 0.8);
+    for (let x = -half; x <= half; x++) g.set(8 + x, 7 + y, y === 0 ? STEEL[3] : y === 1 ? [206, 110, 60] : pick(STEEL, 0.38 - (x + half) * 0.025, x, y));
+  }
+  return g;
+}
+
 export function drawFx(ctx: CanvasRenderingContext2D, f: Fx, tick: number, alpha: number): void {
   const age = tick - f.t + alpha;
-  const life = f.k === 'ball' || f.k === 'stone' ? 11 : f.k === 'hit' ? 7 : f.k === 'shot' ? 12 : 6;
+  const life = f.k === 'ball' || f.k === 'stone' ? 11 : f.k === 'hit' ? 7 : f.k === 'pour' || f.k === 'trap' ? 13 : f.k === 'shot' ? 12 : 6;
   if (age > life || age < 0) return;
   const p = age / life;
   const X = (a: number) => Math.round(a * TS);
@@ -844,6 +1078,24 @@ export function drawFx(ctx: CanvasRenderingContext2D, f: Fx, tick: number, alpha
     for (let i = 0; i < 9; i++) {
       ctx.fillStyle = i % 3 ? '#d6a46a' : '#f6f1ea';
       ctx.fillRect(X(f.x0) + Math.round(Math.cos(i * 0.7) * age * 2.4), X(f.y0) + Math.round(Math.sin(i * 0.7) * age * 1.6 - age), 2, 2);
+    }
+    return;
+  }
+  if (f.k === 'pour') {
+    // Hot water over the wall, then a cloud of steam at its foot.
+    for (let i = 0; i < 12; i++) {
+      const pp = Math.min(1, p * 2 - (i % 6) * 0.08);
+      if (pp < 0) continue;
+      ctx.fillStyle = pp < 1 ? (i % 3 ? '#e8a05a' : '#fff0c0') : `rgba(244, 244, 252, ${(0.7 * (1 - p)).toFixed(2)})`;
+      const r = pp < 1 ? 3 : 5 + (i % 3) * 2;
+      ctx.fillRect(X(f.x0 + (f.x1 - f.x0) * pp) + ((i * 7) % 25) - 12, X(f.y0 + (f.y1 - f.y0) * pp) - (pp < 1 ? 6 : Math.round(p * 22)) + ((i * 5) % 9), r, r);
+    }
+    return;
+  }
+  if (f.k === 'trap') {
+    for (let i = 0; i < 14; i++) {
+      ctx.fillStyle = i % 3 ? '#7f5560' : '#d6a46a';
+      ctx.fillRect(X(f.x0) + Math.round(Math.cos(i * 0.9) * age * 1.9), X(f.y0) + Math.round(Math.sin(i * 0.9) * age - age * (1.6 - age * 0.1)), 3, 3);
     }
     return;
   }
