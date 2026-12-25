@@ -8,11 +8,24 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Hotové 19. 12. noc: tažení `?play=tazeni` (Dubový brod, Lipový mlýn, útok na vévodův tábor), přeživší se zkušenostmi a zlato se přenáší, jen v paměti stránky.
 - Hotové 19. 12. pozdě večer: v krizích mapka města se čtvrtěmi (přepínač Pohled / Mapa, na mobilu pod sebou) a swipe u proseb se dvěma volbami. Testy 163/163.
 - Čeká na Kubu: 6 otázek v Ke schválení (deck Denní 19. 12., `hra-1219-*`), stavěno podle tipů.
-- Z plánu 8. 12. zbývá: 4c obranná výbava za body, 4d podrobnější dlaždice, bažina; 2d „velké“ události s vlastním obrázkem.
+- Hotové 25. 12. (větev `claude/project-thread-3af9fp`, PR čeká na Kubovo ano: merge nasadí veřejné Pages): obranná výbava, bažina a brod, podrobnější mapy a hustší oddíly. Testy 173/173.
+- Z plánu 8. 12. zbývá jen 2d „velké“ události krizí s vlastním obrázkem.
 - Dluh: boky, náraz, panika a veteráni jen v polních bitvách (obléhací bitvy jsou vyladěné na hraně a každá z mechanik je překlopí); balanc polní bitvy měřený AI proti AI, pro člověka neověřený.
 - Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
 
 ## Záznamy
+
+### 2026-12-25 večer, bitvy: obranná výbava, terén, detail (Zerg it, položka 4c)
+- **Kuba:** „bitvy podle plánu, sekce 4 a 5 (detail jednotek a terénu, mechanika a hustota jako v budovatelských strategiích, vlastní, nic nekopírovat)“; „hcme dělat použitelné věci“. 4a, 4b (kopec) a celá 5 byly hotové 19. 12., dodělané zbylé 4b, 4c, 4d.
+- **Uděláno 4c, obranná výbava** (`BATTLE.works`, příkaz `work`, `canBuild`, `runWorks`): kotel na hradbě nebo bráně (4 dávky, musí u něj být lidé), palisáda (zdrží útočníky, zhorší jim boj, raní koně, časem ji rozsekají; i do průlomu), vlčí jámy (dva oddíly přijdou o 14 % a na 3 s uvíznou), oprava hradby (300 z 600). V obléhání za body (100 na začátku, 20 za minutu), v polních bitvách za zlato vojska, tam jen palisáda a jámy. Staví jen hráč, který brání. Před bitvou je pauza na přípravu s tlačítkem „Začít bitvu“ (stavba hned), za boje stavba trvá a chce vlastní lidi do 7 polí.
+- **Uděláno 4b:** bažina (`m`) a brod (`%`): pomalu, údery za 80 %, jízda nenabere rozběh. Tři brody u Dubového brodu, severní brod u mlýna, dva u vévodova tábora, bažiny u řek.
+- **Uděláno 4d a detail:** nepravidelné břehy s rákosím, měkké okraje rozryté země a kopců, trsy, kameny, květiny, bloky domů rozdělené na jednotlivé domy s okny a dveřmi, sudy a dřevo u zdí, stany ve vévodově táboře. Oddíl má až 15 figurek (dřív 10), nestojí v mřížce a při úderu vykročí.
+- **Balanc (AI za hráče, 8 seedů):** pomalý brod shlukl nepřítele a shodil Dubový brod z 8/8 na 2/8 výher; vyrovnané záměnou Vévodovy pěchoty `foot5` za 16 kopiníků (zase 8/8, nepřetržitě 7/8, samá jízda dál prohraje). Obléhání s rozumným stavitelem: v Brně, Konstantinopoli a na Vítkově přežije víc mužů, Karlštejn 8/8 místo 7/8. Hráč, který v poli jen drží linii, prohraje i s kůly, ale nepříteli zbude zhruba o čtvrtinu až polovinu méně mužů.
+- **Dluh balancu:** AI jako obránce vybíhá ze své linie, takže jí palisáda často škodí (Dubový brod s kůly 0 až 1/8, Alesie po vlnách 5/8 místo 8/8). Zdržení nepřítele shlukne a zaútočí najednou. Jak to vychází člověku, ukáže hraní.
+- **Rozhodnuto (Claude):** AI výbavu nestaví ani nepoužívá, když brání proti hráči (útočné bitvy jsou vyladěné bez ní).
+- **Router:** ve vloženém náhledu (iframe) odkazy menu přepínají obrazovku na místě, mimo rám beze změny.
+- **Ověřeno:** testy 173/173, build, Chromium 1440 px a emulace iPhone 13 (stavba klikem i ťuknutím, začátek bitvy, tah, tažení, útočná bitva bez výbavy), snímky 8 bitev, konzole bez chyb.
+- **Neověřeno:** hraní člověkem od začátku do konce, skutečný telefon.
 
 ### 2026-12-19 pozdě večer, 3a mapka města a 1b swipe (Kuba z mobilu: „A hradní hra, aspoň jedno Fable, jeď!“)
 - **Vybráno:** z plánu 8. 12. zbývaly bez Kubova rozhodnutí 3a (mapka) a 1b (swipe). Otázka mapky je v Ke schválení bez odpovědi, stavěno podle doporučení: přepínač Pohled / Mapa, na mobilu obojí pod sebou.

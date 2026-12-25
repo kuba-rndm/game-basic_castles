@@ -134,7 +134,8 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-clock { font-family: var(--head); font-weight: 700; font-size: 18px; color: var(--gold); margin-left: auto; font-variant-numeric: tabular-nums; }
 .sc-cap { display: flex; flex-direction: column; min-width: 90px; font-size: 12px; color: var(--ink2); }
 .sc-modes, .sc-speed { display: flex; gap: 4px; }
-.sc-field { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; background: #17221a; overflow: hidden; }
+.sc-fieldwrap { flex: 1; min-height: 0; display: flex; position: relative; }
+.sc-field { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; position: relative; background: #17221a; overflow: hidden; }
 .sc-field.pan { display: block; overflow: auto; scrollbar-width: none; cursor: grab; }
 .sc-field.pan::-webkit-scrollbar { display: none; }
 .sc-field.pan { place-items: start; }
@@ -310,3 +311,13 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
 .sc-petition.right { box-shadow: 6px 0 0 var(--gold); }
 .sc-swipe { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; font-size: 12px; color: var(--ink2); }
 .sc-swipe span:last-child { text-align: right; }
+
+/* Defence works: what to build, what it does, the pause before the battle. */
+.sc-works button.on { outline: 2px solid #ffe27a; background: #6b4a22; }
+.sc-winfo { flex-basis: 100%; color: var(--ink2); line-height: 1.35; }
+.sc-winfo b { color: #ffe27a; }
+@media (max-width: 720px) {
+  .sc-works { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  .sc-works .sc-rlabel { display: none; }
+  .sc-works button { flex: none; min-height: 40px; padding: 4px 10px; }
+}

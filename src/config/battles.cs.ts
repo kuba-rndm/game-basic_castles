@@ -2,6 +2,7 @@
 
 import { plural, type ScenarioTag } from './scenarios.cs';
 import type { UnitKind } from './battles';
+import type { WorkKind } from '../sim/battle/battle';
 
 export interface BattleText {
   name: string;
@@ -64,6 +65,25 @@ export const BT = {
       armor: (a: number) => (a < 1 ? `zbroj: v boji projde ${Math.round(a * 100)} % ran` : ''),
       pierce: 'šipky prorážejí zbroj',
     },
+    works: {
+      title: 'Postavit:',
+      points: (n: number) => `Obrana: ${plural(Math.floor(n), 'bod', 'body', 'bodů')}`,
+      income: (n: number) => `+${n} za minutu`,
+      prep: 'Příprava: postav obranu a rozdej rozkazy. Teď je stavba hotová hned, za boje chvíli trvá.',
+      begin: 'Začít bitvu',
+      stop: 'Nestavět',
+      noRoom: 'Teď není kde. Stavět jde jen poblízku vlastních lidí a ne těsně u nepřítele.',
+      wrong: 'Sem to nejde. Zkus zvýrazněné pole.',
+      poor: 'Na to teď nemáš.',
+      done: 'Hotovo',
+      kinds: {
+        cauldron: { name: 'Kotel', place: 'Vyber kus hradby nebo bránu.', desc: 'Vroucí voda nebo smola na každého, kdo stojí pod hradbou. Čtyři dávky, u kotle musí být tvoji lidé.' },
+        palisade: { name: 'Palisáda', place: 'Vyber volnou zem, cestu nebo průlom v hradbě.', desc: 'Zdrží útočníky, mezi kůly se jim bojuje hůř a koně se zraní. Tvoji projdou volně. Časem ji rozsekají.' },
+        pits: { name: 'Vlčí jámy', place: 'Vyber trávu nebo kopec, kudy nepřítel půjde.', desc: 'Zakryté jámy s kůly. Nepřítel o nich neví: dva oddíly, které do nich vejdou, ztratí muže a na chvíli uvíznou.' },
+        repair: { name: 'Oprava', place: 'Vyber poškozenou hradbu, věž nebo bránu.', desc: 'Zedníci vrátí hradbě polovinu síly. Zbořený kus už opravit nejde, tam postav palisádu.' },
+      } as Record<WorkKind, { name: string; place: string; desc: string }>,
+    },
+    ground: { Marsh: 'Bažina: velmi pomalu, údery jsou slabší, jízda nenabere rozběh.', Ford: 'Brod: pomalu, údery jsou slabší, jízda nenabere rozběh.', Hill: 'Kopec: střelci dostřelí o pole dál, do svahu se jde pomaleji.', Trees: 'Les: kryje před střelbou, jde se pomalu.' } as Record<string, string>,
     picked: (n: number) => `vybráno ${plural(n, 'oddíl', 'oddíly', 'oddílů')}`,
     stanceLabel: 'Postoj:',
     stance: { hold: 'Drž místo', guard: 'Braň', charge: 'Útoč' } as Record<string, string>,
@@ -445,7 +465,7 @@ export const BT = {
       name: 'Bitva u Dubového brodu',
       place: 'vymyšlené panství, podzim',
       tag: 'field',
-      intro: 'Sousední vévoda táhne přes řeku na tvé panství s pěchotou, kopiníky, střelci i obrněnou jízdou. Na kopci u Dubového brodu máš tábor a korouhev. Vojsko si najmi sám: z pokladny vybav oddíly ještě před bitvou, za boje pak přicházejí peníze z panství a nováčci se cvičí v táboře.',
+      intro: 'Sousední vévoda táhne přes řeku na tvé panství s pěchotou, kopiníky, střelci i obrněnou jízdou. Na kopci u Dubového brodu máš tábor a korouhev. Mezi vámi je řeka se třemi brody a bažiny, kde se nepřítel zdrží. Vojsko si najmi sám: z pokladny vybav oddíly ještě před bitvou, za boje pak přicházejí peníze z panství a nováčci se cvičí v táboře.',
       goal: 'Ubraň korouhev na kopci osm minut, nebo nepřítele rozprchni. Kopí na jízdu, jízdu na střelce, mečníky na pěchotu. Za ním přijdou ještě dvě vlny.',
       units: {
         foot: 'Vévodova pěchota',
