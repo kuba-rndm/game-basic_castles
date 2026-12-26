@@ -4,6 +4,7 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Stav teď
 - **26. 12. odpoledne: nový směr bitev od Kuby** („vrátil k tomu klasickému principu, mám různé jednotky, mapu a řeším taktku, rozmístění, plán útoku … fungují hradby … základní dobývací i bránící stroje“, „předělej do toho všechny ty mapy z původní verze“). Hotovo jako `?play=boj:<id>` na všech 12 mapách, v menu nahoře; tři bitvy v poli doladěné 26. 12. večer, každá má doloženou výhru i prohru. Nasazené na Pages 26. 12. v noci po jeho ano na kartě (PR 6). Zkušební A, B, C zůstávají hratelné, staré jádro (`?play=battle:`) už není v menu, drží ho jen tažení.
+- **26. 12. v noci: tři výtvarné směry** (snový pixel, robotí svět, papírová noc) na stejné obraně Karlštejna, jen ukázky, ve hře se nic neměnilo. Čeká na Kubovu volbu.
 - Dál u bitev: Kubovo hraní, pak převést tažení na nový princip a staré jádro smazat.
 - Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“; večer „udělej to 20x lepší“).
 - Hotové 19. 12. (vše na `main` a Pages): 12 druhů jednotek se zbrojí, cenou, výcvikem a protitypy; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním; v polních bitvách boky a týl, náraz jízdy, kopí proti nárazu, panika, veteráni; vévoda-AI v linii s jízdou na boku; minimapa, kartička jednotky pod myší, hvězdy veteránů. Krize: 5 vyhlášek jako přepínače, postavy, karty proseb, kronika. Testy 149/149.
@@ -16,6 +17,15 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
 
 ## Záznamy
+
+### 2026-12-26 noc, tři výtvarné směry
+- **Zadání (Kuba):** „ukaž mi pár artdirection víc detailní hradní hry … jen jdi víc do detailu a udělej to výraznější, buď takové snové jak ty počáteční X inspo, nebo někam klidně právě k tomu co máme v pohodkách, třeba ten robot“. Bez smyčky 30 verzí.
+- **Kde:** https://claude.ai/artifact/CCs66hr74iUdfofwuzLHtt (soukromé), obrázky ve Figmě https://www.figma.com/design/9235UNHxJPU0nPST48cNm0. Každý směr má celek a průlom zblízka, dole dnešní hra.
+- **1 Snový pixel:** navazuje na G4 (posunuté odstíny, šikmé světlo, růžová mlha, dlouhé tyrkysové stíny). **2 Robotí svět:** 1bit pixel z pohádky, bílí roboti s modrou proti černým, růžová linka je rozkaz hráče. **3 Papírová noc:** kyanotypie z pohádky, bílý papír proti korálovému.
+- **Vyřazeno:** tmavý soumrak (působil jako běžná fantasy) a papírové postavy ve špičatých kápích (bílá kápě bez tváře připomíná Ku Klux Klan), místo nich kulaté přilby.
+- **Předlohy:** příspěvky z X se z cloudu otevřít nedaly, snový směr vychází z vlastní explorace G4.
+- **Pozor při stavbě:** jsou to generované obrázky, ne render hry. Mají nižší úhel pohledu než hra a méně mužů, nejsou to hotové sprity. Heraldické lilie na praporcích u 3 nahradit vlastním znakem.
+- **Doporučení:** robotí svět.
 
 ### 2026-12-26 pozdě odpoledne, balanc tří bitev v poli
 - **Proč:** Dubový brod ani vévodův tábor nikdo nevyhrál, nevědělo se, jestli vyhrát jdou.
