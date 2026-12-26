@@ -3,6 +3,7 @@
 Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projects`. Interní, nesdílet. Bez cen, hesel a osobních údajů.
 
 ## Stav teď
+- **26. 12.: tři zkušební bitvy A, B, C nahoře v menu** (Kuba: „do hry přidej 3 nové bitvy každou podel jednoho principu, tak to otestuju, nějak je označ“). Čeká na Kubu: která má zůstat. Vybraná nahradí staré jádro bitev; do té doby staré bitvy neměnit a nic do nich nepřidávat.
 - Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“; večer „udělej to 20x lepší“).
 - Hotové 19. 12. (vše na `main` a Pages): 12 druhů jednotek se zbrojí, cenou, výcvikem a protitypy; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním; v polních bitvách boky a týl, náraz jízdy, kopí proti nárazu, panika, veteráni; vévoda-AI v linii s jízdou na boku; minimapa, kartička jednotky pod myší, hvězdy veteránů. Krize: 5 vyhlášek jako přepínače, postavy, karty proseb, kronika. Testy 149/149.
 - Hotové 19. 12. noc: tažení `?play=tazeni` (Dubový brod, Lipový mlýn, útok na vévodův tábor), přeživší se zkušenostmi a zlato se přenáší, jen v paměti stránky.
@@ -14,6 +15,18 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
 
 ## Záznamy
+
+### 2026-12-26 noc, bitvy od začátku: zkušební A, B, C
+- **Kuba:** „hra je slabá, furt, na ty bitv začni možná od začátku nevim“; „udělej třeb 30 VERZÍ, zadej to různě nastaveným subagentům … hodnoŤ subagenty, zapracuj, kombinuj“.
+- **Diagnóza staré verze:** pár oddílů leze po prázdné mapě, hráč jen vybírá a posílá, výsledek rozhodují neviditelné násobky, nic se neláme, panel zabírá čtvrtinu obrazovky. Přidávání funkcí to dvakrát nespravilo.
+- **Postup:** 6 různě zaměřených subagentů, 30 jader bitvy; 3 kritici (hráč, Kubův vkus, systémy). Shoda na třech, postavené jako samostatné jednostránkové hry.
+- **A Vpusť je dál:** 500 nájezdníků teče hradem, ťuknutím otevíráš a zavíráš brány, podržením a tahem shodíš jednu ze tří věží, tahem rozestavíš tři své skupiny (kopí, luky, těžkooděnci). Zavření nepřátelé se vzdají a zabírají místo.
+- **B Shoďte na ně kapli:** pohled z boku, trháš kusy vlastního hradu a házíš je přes hradbu; každá stavba do té doby něco dělá.
+- **C Korouhev:** 600 mužů v poli, jezdíš s korouhví; kde jsi, tam drží, držením na místě se nadechnou, puštěním vyrazí.
+- **Kde:** zdroj `prototypes/bitvy/<jméno>/src`, stránky `public/bitvy/<jméno>/` skládá `node scripts/build-bitvy.mjs`. Bez Phaseru a bez vazby na `src/sim`; vybraná se přepíše do pravidel repa (TypeScript, `balance.ts`, `*.cs.ts`).
+- **Boti (výhry, rozumný hráč / nejlepší hloupá strategie):** A na výšku 69 % / 0 %, na šířku podle rychlosti reakce 21 až 100 % / 0 %; B 68 % / 15 % (měřil subagent); C 58 % / 21 %. Nedělat nic vždy prohraje.
+- **Dluh:** A na šířku má skok v obtížnosti (bot s reakcí 0,55 s vyhraje jen 21 %, pomalejší i rychlejší víc), příčina nezjištěná. B skoro vždy skončí s hradem skoro celým rozebraným.
+- **Ověřeno:** A a C odehrané skriptem myší (1440 px) i dotykem (390 px) od titulu do konce, B totéž subagent; menu, vstup a návrat; konzole bez chyb. **Neověřeno:** člověk, skutečný telefon, zvuk nikdo neslyšel.
 
 ### 2026-12-25 večer, bitvy: obranná výbava, terén, detail (Zerg it, položka 4c)
 - **Kuba:** „bitvy podle plánu, sekce 4 a 5 (detail jednotek a terénu, mechanika a hustota jako v budovatelských strategiích, vlastní, nic nekopírovat)“; „hcme dělat použitelné věci“. 4a, 4b (kopec) a celá 5 byly hotové 19. 12., dodělané zbylé 4b, 4c, 4d.
