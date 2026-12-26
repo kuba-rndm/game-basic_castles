@@ -3,7 +3,8 @@
 Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projects`. Interní, nesdílet. Bez cen, hesel a osobních údajů.
 
 ## Stav teď
-- **26. 12.: tři zkušební bitvy A, B, C nahoře v menu** (Kuba: „do hry přidej 3 nové bitvy každou podel jednoho principu, tak to otestuju, nějak je označ“). Čeká na Kubu: která má zůstat. Vybraná nahradí staré jádro bitev; do té doby staré bitvy neměnit a nic do nich nepřidávat.
+- **26. 12. odpoledne: nový směr bitev od Kuby** („vrátil k tomu klasickému principu, mám různé jednotky, mapu a řeším taktku, rozmístění, plán útoku … fungují hradby … základní dobývací i bránící stroje“, „předělej do toho všechny ty mapy z původní verze“). Hotovo jako `?play=boj:<id>` na všech 12 mapách, v menu nahoře; tři bitvy v poli doladěné 26. 12. večer, každá má doloženou výhru i prohru. Nasazení čeká na jeho ano u PR. Zkušební A, B, C zůstávají hratelné, staré jádro (`?play=battle:`) už není v menu, drží ho jen tažení.
+- Dál u bitev: Kubovo hraní, pak převést tažení na nový princip a staré jádro smazat.
 - Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“; večer „udělej to 20x lepší“).
 - Hotové 19. 12. (vše na `main` a Pages): 12 druhů jednotek se zbrojí, cenou, výcvikem a protitypy; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním; v polních bitvách boky a týl, náraz jízdy, kopí proti nárazu, panika, veteráni; vévoda-AI v linii s jízdou na boku; minimapa, kartička jednotky pod myší, hvězdy veteránů. Krize: 5 vyhlášek jako přepínače, postavy, karty proseb, kronika. Testy 149/149.
 - Hotové 19. 12. noc: tažení `?play=tazeni` (Dubový brod, Lipový mlýn, útok na vévodův tábor), přeživší se zkušenostmi a zlato se přenáší, jen v paměti stránky.
@@ -15,6 +16,24 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
 
 ## Záznamy
+
+### 2026-12-26 pozdě odpoledne, balanc tří bitev v poli
+- **Proč:** Dubový brod ani vévodův tábor nikdo nevyhrál, nevědělo se, jestli vyhrát jdou.
+- **Měření:** skript hrál jako rozumný velitel, jen přes stejné rozkazy jako hráč (kopí na hraně kopce, luky za nimi, mečníci v záloze, jízda na střelce; v útoku luky z dálky na krajní oddíl a řada před nimi). Rychlý velitel (rozhlédne se každé 2 s, nejvýš tři rozkazy) uměl vyhrát už předtím, pomalejší (každých 5 s, nejvýš dva rozkazy) prohrál 56 z 60 bitev.
+- **Změna:** velikost nepřátelských oddílů v `EXTRA`: brod 0,76 na 0,66, mlýn 0,76 na 0,60, tábor 0,78 na 0,62.
+- **Po změně (pomalejší velitel, 5 bitev na sestavu):** smíšené vojsko 15 z 15, brod a tábor vyhraje i víc lučištníků nebo pěchota, samá domobrana prohraje všech 15. Kdo pošle v táboře všechny naráz na vlajku, prohraje (16 z 16). Kdo v brodě a u mlýna jen stojí, většinou prohraje (vyhrál 6 z 32).
+- **Hráno přes obrazovku (Claude, s pauzou na rozkazy):** Dubový brod stejné vojsko jednou prohra o 36 mužů, podruhé výhra (ztráty 152 z 318); rozdíl udělala jízda do zad střelců a mečníci v protiútoku. Vévodův tábor výhra (224 z 342), pokus čelem se rozpadl a nebyl dohraný. Mlýn po změně přes obrazovku nehraný.
+- **Texty:** úvod Dubového brodu sliboval peníze a nováčky za boje, které nové bitvy nemají, opraveno. Po prohře v útoku nová rada.
+- **Převod tažení, odhad:** přenést přeživší, zkušenosti a zlato do `createTactics`, napojit mezibitevní obrazovku (`campaignView.ts`) na nový pohled, znovu doladit tři bitvy s přeneseným vojskem, přesunout testy a smazat staré jádro (kolem 3 700 řádků). Peníze a verbování za boje rozhodne Kuba, výchozí návrh je vynechat.
+
+### 2026-12-26 odpoledne, taktické bitvy na všech 12 mapách
+- **Pravidla:** hradba je druhé patro. Nahoru vedou schody zevnitř, žebříky a obléhací věž, dovnitř vyražená nebo zevnitř otevřená brána a díra po praku či dělu. Oddíl poslaný za zavřenou hradbu počká a vyrazí, jakmile se cesta otevře. Muži jsou jednotlivci (100 až 400 na bitvu), bojují, stojí si v cestě, utíkají a zase se řadí. Útočník vyhraje, když u vlajky udrží přesilu 20 s (v poli 35 s), obránce časem, obě strany rozprášením druhé.
+- **Příprava:** rozestavení ve světlém poli, první rozkazy předem, nákup oddílů a strojů, kůly a vlčí jámy. „Znovu“ vrátí stejnou armádu.
+- **Kde:** `src/sim/tactics/` (pravidla, cesty, AI), `src/view/tactics/`, `src/config/tacticsMaps.ts` (odvozené z `BATTLES`), texty `tactics.cs.ts`, čísla `TACTICS`, testy `tests/sim/tactics.test.ts`. Grafika z A, B, C převedená do TypeScriptu.
+- **Balanc (AI proti AI, 2 až 3 seedy na mapu):** kdo nedělá nic, prohraje na všech 12. Hrady a města AI za hráče s nákupem vyhraje; tři bitvy v poli AI za hráče prohrává, tester Lipový mlýn jednou prohrál a jednou vyhrál. Dubový brod a vévodův tábor člověk nehrál.
+- **Testeři (8 subagentů, dvě kola, každý 1 až 2 bitvy):** nejlepší momenty jsou, když plán vyjde (díra stáhne obránce, jízda projede bránou k vlajce; jízda přes brod do zad). Opraveno po nich: věž nevysypala muže, děla šla s armádou do útoku, beranidlo projelo zdí, rychlý kolaps v poli, konec uprostřed boje, neohlášené posily, vlaječky přes bojující.
+- **Dluh:** karty stejných oddílů se nedají rozlišit jinak než najetím myši; vlny posil chodí pokaždé ve stejný čas; kopec v poli je daleko od vlajky; Konstantinopol byla v testu lehká, posílená o 18 %, znovu člověkem nehraná.
+- **Neověřeno:** skutečný telefon, přiblížení dvěma prsty, zvuk nikdo neslyšel.
 
 ### 2026-12-26 dopoledne, pravidla repa podle skutečné hry (revize nastavení)
 - **Proč:** `CLAUDE.md` popisoval hru bez bojů a starý styl a neříkal, že push na `main` zveřejňuje. Nálezy: `kuba-claude/reviews/2026-12-25-podklady-revize/kodova-repa.md`, body 3 až 6.

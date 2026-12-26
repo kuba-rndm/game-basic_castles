@@ -2,8 +2,8 @@
 
 General method and tone come from `kuba-claude`. This file only adds what is specific to this project.
 
-- What: Kuba's own side project, an original 2D browser game about running a castle and its town. Modes (router `src/view/main.ts`): **campaign** (city builder, peasants physically carry goods), **crises** (5, rule a town by decrees, week by week), **battles** (12 maps, real time or turns) and **tažení** (three field battles in a row, the army carries over).
-- Three **trial battles A, B, C** (`prototypes/bitvy/`, plain JS, outside `src/`) are candidates for a new battle core. What is frozen until Kuba picks one: `LOG.md`, Stav teď.
+- What: Kuba's own side project, an original 2D browser game about running a castle and its town. Modes (router `src/view/main.ts`): **campaign** (city builder, peasants physically carry goods), **crises** (5, rule a town by decrees, week by week), **battles** (12 maps, real-time tactics with deployment, working walls and siege engines, `src/sim/tactics/`) and **tažení** (three field battles in a row, still on the old core `src/sim/battle/`).
+- Three **trial battles A, B, C** (`prototypes/bitvy/`, plain JS, outside `src/`) are playable experiments; the battles Kuba chose on 26. 12. 2026 are the classic tactics above.
 - Done means: it is fun to watch, tune and play.
 - Decides: Kuba (any game-design change goes to him first).
 - Constraints: fully original names, art and UI; never recreate a specific existing game's look, assets or text.
