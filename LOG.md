@@ -16,6 +16,13 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Záznamy
 
+### 2026-12-26 dopoledne, pravidla repa podle skutečné hry (revize nastavení)
+- **Proč:** `CLAUDE.md` popisoval hru bez bojů a starý styl a neříkal, že push na `main` zveřejňuje. Nálezy: `kuba-claude/reviews/2026-12-25-podklady-revize/kodova-repa.md`, body 3 až 6.
+- **Uděláno:** `CLAUDE.md` přepsaný (módy, zveřejnění, testy, G5). `STYLE_GUIDE.md` označený jako starší styl, `PLAN.md` jako historie MVP. Nový skill `.claude/skills/verify`: adresy, tlačítka a co je správně.
+- **CI:** na PR běží testy a build bez nasazení, zápis jen do `*.md` nebo `runs/` nenasazuje, PR nezruší běžící nasazení.
+- **Zjištěno při ověření:** polní bitva bez najatých oddílů skončí porážkou na ticku 1, vypadá to jako zamrzlá hra. Je to záměr (hra na to v textu upozorňuje), zapsané ve skillu.
+- **Ověřeno:** testy 173/173, build, Chromium 1440 a 390 px: menu, kampaň, krize, bitvy, tažení a zkušební A, B, C bez chyb v konzoli. **Neověřeno:** nasazení z `main` s novým `ci.yml` (uvidí se až po merge).
+
 ### 2026-12-26 noc, bitvy od začátku: zkušební A, B, C
 - **Kuba:** „hra je slabá, furt, na ty bitv začni možná od začátku nevim“; „udělej třeb 30 VERZÍ, zadej to různě nastaveným subagentům … hodnoŤ subagenty, zapracuj, kombinuj“.
 - **Diagnóza staré verze:** pár oddílů leze po prázdné mapě, hráč jen vybírá a posílá, výsledek rozhodují neviditelné násobky, nic se neláme, panel zabírá čtvrtinu obrazovky. Přidávání funkcí to dvakrát nespravilo.

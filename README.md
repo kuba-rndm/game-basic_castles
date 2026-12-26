@@ -1,6 +1,6 @@
 # Hradní hra (pracovní název)
 
-2D hra v prohlížeči se třemi módy: **kampaň** (budovatelská ekonomika, poddaní fyzicky nosí zboží), **krize** (vládneš městu jen vyhláškami, tahy po týdnech) a **bitvy** (obléhání s hotovým vojskem, reálný čas nebo tahy). Návrh módů a zdroje faktů: [docs/scenare.md](docs/scenare.md). Originální názvy, grafika i UI. Plán a datový model: [PLAN.md](PLAN.md).
+2D hra v prohlížeči se třemi módy: **kampaň** (budovatelská ekonomika, poddaní fyzicky nosí zboží), **krize** (vládneš městu jen vyhláškami, tahy po týdnech) a **bitvy** (obléhání s hotovým vojskem, reálný čas nebo tahy). Návrh módů a zdroje faktů: [docs/scenare.md](docs/scenare.md). Originální názvy, grafika i UI. Původní plán MVP (historie): [PLAN.md](PLAN.md).
 
 ## Spuštění
 ```bash

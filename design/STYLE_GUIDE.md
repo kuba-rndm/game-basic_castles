@@ -1,10 +1,12 @@
 # Style guide: Kronika
 
+> **Starší styl.** Nová grafika je G5 a generuje ji kód v `src/view/procgen/`. Kronika 2 je starší styl jen pro `?style=kronika2`, tenhle dokument platí jen pro ni.
+
 Vizuální jazyk Hradní hry. Hra je původní: nenapodobujeme žádnou existující hru, její assety, UI ani ikony.
 
 Zdroj pravdy pro tvary: `design/kronika/sprites/*.svg`. Kontrola: `design/kronika/preview.html` (otevři přes běžící Vite server, třeba `http://localhost:5181/design/kronika/preview.html`). Artboard: https://claude.ai/artifact/Xc2jgsRc5MJBkhb5KkbSY5 (D: Kronika).
 
-## Kronika 2 (platí pro nové assety)
+## Kronika 2 (platí jen pro `?style=kronika2`)
 
 Verze 2 posouvá Kroniku blíž klasickým hradním budovatelským hrám: zemitější, těžší, víc zabydlená. Kde se tato sekce liší od zbytku dokumentu, platí tato sekce. Sprity: `kronika2/sprites/`, generátory: `kronika2/tools/` (`buildings.py`, `units.py`, `terrain.py`, `icons.py`, sdílené díly v `lib.py`), kontrola: `kronika2/preview.html` (přes Vite, např. `http://localhost:5181/design/kronika2/preview.html`). Přepnutí hry: `node scripts/use-sprites.mjs kronika2`.
 
