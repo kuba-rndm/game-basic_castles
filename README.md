@@ -38,6 +38,9 @@ Jeden sprite ručně: V `assets/manifest.json` nastav `file` na cestu od kořene
 ## Explorace grafiky
 `design/`: vizuální směry z Claude Design, odkaz na artefakt a doporučení v [design/README.md](design/README.md).
 
+## Zkušební bitvy A, B, C
+Tři samostatné prototypy nového jádra bitev, v menu nahoře. Zdroj `prototypes/bitvy/<jméno>/src`, po změně `node scripts/build-bitvy.mjs` (složí `public/bitvy/<jméno>/index.html`, tu needituj ručně).
+
 ## Scénáře (krize a bitvy)
 - Krize: data `src/config/crisis.ts`, simulace týdne `src/sim/crisis/crisis.ts`, obrazovka `src/view/crisis/`, panorama města `src/view/procgen/panorama.ts`, mapka města `src/view/procgen/citymap.ts` (čtvrti v `src/config/citymap.ts`, jména v `citymap.cs.ts`, rozdělení čísel města do čtvrtí `src/sim/crisis/districts.ts`).
 - Bitvy: mapy jako ASCII řádky a oddíly v `src/config/battles.ts`, simulace a AI `src/sim/battle/battle.ts`, kresba `src/view/battle/battleArt.ts`.

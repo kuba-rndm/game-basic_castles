@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Shoďte na ně kapli</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#2a1f36;color:#fff7e8;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100vw;height:100%;touch-action:none;display:block}
+.ov{position:fixed;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s}.ov.on{opacity:1;visibility:visible}.ov.on .hit,.ov.on button{pointer-events:auto}
+h1,h2{font-family:Iowan Old Style,Palatino,Georgia,serif;font-weight:700;line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+button{font:600 17px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#2a1f36;background:#ffd36b;border:0;border-bottom:4px solid #b57a2c;border-radius:4px;min-height:50px;padding:0 30px;cursor:pointer;touch-action:manipulation}button:hover{background:#ffe48a}button:active{transform:translateY(2px);border-bottom-width:2px}button:focus-visible{outline:3px solid #fff7e8;outline-offset:2px}
+#title{right:6vw;top:9vh;width:min(410px,44vw)}#title h1{font-size:clamp(38px,5vw,66px);text-shadow:0 3px 0 #2a1f36,0 0 24px rgba(42,31,54,.55)}#title p{margin:14px 0 20px;font-size:19px;text-shadow:0 1px 3px #2a1f36,0 0 12px rgba(42,31,54,.8)}
+#end{right:24px;top:24px;width:min(400px,44vw);background:rgba(42,31,54,.93);border-radius:6px;padding:24px 26px 26px}#end h2{font-size:40px;margin-bottom:10px}#end.win h2{color:#ffd36b}#end p{margin-bottom:12px}#end .s{color:#d4cfd8}#end h3{font-size:15px;font-weight:600;color:#ffd36b;margin:4px 0 6px}#end ul{padding-left:18px;margin-bottom:20px}#end li{margin:5px 0}
+#hud{top:calc(8px + env(safe-area-inset-top));right:8px;display:flex;gap:6px}#hud button{width:44px;height:44px;min-height:44px;padding:11px;background:rgba(42,31,54,.62);border:0}#hud svg{width:22px;height:22px;fill:#fff7e8;display:block;shape-rendering:crispEdges}#hud button:hover{background:rgba(42,31,54,.85)}
+#hint{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);text-align:center;background:rgba(42,31,54,.9);padding:10px 18px;border-radius:5px;font-size:17px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}#hint.on{opacity:1}
+#pz{left:50%;top:64px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);text-align:center}#pz button{background:#fff7e8;border-color:#9893b6;padding:0 20px}#pz small{display:block;margin-top:8px;font-size:14px;text-shadow:0 1px 3px #2a1f36,0 0 8px #2a1f36}
+@media (max-aspect-ratio:92/100){#title{left:18px;right:18px;top:calc(18px + env(safe-area-inset-top));width:auto}#title h1{font-size:clamp(34px,11.4vw,64px);max-width:9em}#title p{margin:8px 0 14px;font-size:17px}#title #go{position:fixed;left:18px;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));min-height:56px}#end{left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:18px 20px}#end h2{font-size:32px;margin-bottom:6px}#end p{margin-bottom:8px}#end ul{margin-bottom:14px}#end li{margin:3px 0}#hint{font-size:15px;padding:9px 14px}}
+@media (max-height:480px){#end{padding:14px 20px;max-height:calc(100vh - 16px);top:8px;overflow:auto}#end h2{font-size:28px}#title{top:5vh}#title h1{font-size:36px}}
+</style></head><body>
+<canvas id="c" aria-label="Bitva: hrad vlevo, útočníci vpravo"></canvas>
+<div id="title" class="ov on"><h1>Shoďte na ně kapli</h1><p>Došla munice. Zbývá hrad: urvi kus a hoď ho přes hradbu. Vydrž do úsvitu.</p><button id="go">Hrát</button></div>
+<div id="hud" class="ov"><button id="bp" aria-label="Pauza"></button><button id="bm" aria-label="Vypnout zvuk"></button></div>
+<div id="hint" role="status"></div>
+<div id="pz" class="ov"><button>Pokračovat</button><small>Ukaž na kus hradu a uvidíš, k čemu je.</small></div>
+<div id="end" class="ov hit"><div id="endt"></div><button id="again">Znovu</button></div>
+<script>
+/*JS*/
+</script></body></html>

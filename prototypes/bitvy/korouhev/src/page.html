@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Korouhev</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#40562f;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+body{font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff6e2}
+canvas{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+.serif,h1,h2{font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;font-weight:700;letter-spacing:-.01em}
+#btns{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px}
+.ib{width:44px;height:44px;border:2px solid #2b2138;background:#f3e6c8;color:#2b2138;display:grid;place-items:center;cursor:pointer;padding:0}
+.ib:active{transform:translateY(1px)}.ib svg{width:20px;height:20px;display:block}.ib .b{display:none}.ib.on .a,.ib.off .a{display:none}.ib.on .b,.ib.off .b{display:block}
+button:focus-visible{outline:3px solid #ffcf4e;outline-offset:2px}
+#hint,#ptxt{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translate(-50%,-14px);max-width:min(520px,calc(100vw - 24px));width:max-content;padding:9px 16px;background:#2b2138;color:#fff6e2;text-align:center;text-wrap:balance;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;font-size:17px}
+#hint.on,#ptxt.on{opacity:1;transform:translate(-50%,0)}#ptxt{background:#f3e6c8;color:#2b2138;z-index:2}
+#bub{position:fixed;left:0;top:0;background:#fffaf0;color:#2b2138;padding:4px 9px;font-size:14px;line-height:1.25;max-width:230px;width:max-content;pointer-events:none;opacity:0;transition:opacity .15s;border:2px solid #2b2138}
+.card{position:fixed;inset:0;display:none;pointer-events:none;padding:max(20px,env(safe-area-inset-top)) 22px max(26px,env(safe-area-inset-bottom))}
+.card.on{display:flex}.card>div{pointer-events:auto}
+#title{align-items:flex-end;justify-content:center;background:linear-gradient(#0000 0 45%,#1c142bcc)}
+#title>div{width:min(620px,100%);text-align:center;margin-bottom:min(5vh,40px)}
+h1{font-size:clamp(58px,10vw,104px);line-height:.95;text-shadow:0 3px 0 #2b2138,0 0 24px #2b2138aa}
+#title p{margin:12px auto 0;max-width:34em;text-wrap:balance;text-shadow:0 1px 3px #1c142b}
+#title .lead{font-size:clamp(18px,2vw,21px)}#foe{color:#ffd9b8;font-size:16px}
+.big{margin-top:18px;min-height:54px;padding:0 44px;border:2px solid #2b2138;background:#ffcf4e;color:#2b2138;font:700 21px Georgia,serif;cursor:pointer;box-shadow:0 4px 0 #2b2138}
+.big:hover{background:#ffdc78}.big:active{transform:translateY(3px);box-shadow:0 1px 0 #2b2138}
+#end{align-items:flex-start;justify-content:center}#end.low{align-items:flex-end}
+#end>div{width:min(470px,100%);background:#f3e6c8;color:#2b2138;border:2px solid #2b2138;padding:22px 24px 26px;text-align:center;margin:7vh 0 1vh}
+#end h2{font-size:34px;line-height:1.1}#end p{margin-top:8px;text-wrap:balance}#es{font-size:14px;color:#6a5450}
+@media(max-width:600px){#hint,#ptxt{top:calc(max(10px,env(safe-area-inset-top)) + 54px);font-size:16px}#bub{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Bojiště"></canvas><div id="bub" aria-hidden="true"></div>
+<div id="hint" role="status"></div><div id="ptxt" role="status"></div>
+<div id="title" class="card"><div><h1>Korouhev</h1><p class="lead">Kde tě muži vidí, tam se bijí jako lvi. Kde tě nevidí, tam si vzpomenou na domov.</p><p id="foe"></p><button id="go" class="big">Hrát</button></div></div>
+<div id="end" class="card"><div><h2 id="eh"></h2><p id="ep"></p><p id="es"></p><button id="again" class="big">Znovu</button></div></div>
+<div id="btns"><button id="snd" class="ib" aria-label="Zvuk"><svg class="a" viewBox="0 0 20 20" fill="currentColor"><path d="M2 7h4l5-4v14l-5-4H2zM13 6h2v8h-2zM16 4h2v12h-2z"/></svg><svg class="b" viewBox="0 0 20 20" fill="currentColor"><path d="M2 7h4l5-4v14l-5-4H2zM13 7l2-1 4 7-2 1zM17 6l2 1-4 7-2-1z"/></svg></button><button id="pau" class="ib" aria-label="Pauza"><svg class="a" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><svg class="b" viewBox="0 0 20 20" fill="currentColor"><path d="M5 2l12 8-12 8z"/></svg></button></div>
+<script>
+/*JS*/
+</script></body></html>

@@ -45,9 +45,22 @@ export function mountMenu(root: HTMLElement): void {
     thumb: () => drawBattlePreview(b.id),
   }))];
 
+  const T = M.trials;
+  const trials = (['vpust', 'kapli', 'korouhev'] as const)
+    .map((id) => `<a class="sc-card" href="bitvy/${id}/index.html">
+        <div class="sc-thumb"><img src="bitvy/${id}/nahled.png" alt="" /></div>
+        <div class="sc-cbody"><b>${T.title[id]}</b><span>${T.place[id]}</span><small>${T.meta}</small></div>
+      </a>`)
+    .join('');
+
   root.innerHTML = `
     <div class="sc-menu">
       <header class="sc-mhead"><h1>${M.title}</h1><p>${M.subtitle}</p></header>
+      <section class="sc-mode" data-mode="trials">
+        <div class="sc-modehead"><h2>${T.name}</h2><span>${T.depth}</span></div>
+        <p>${T.desc}</p>
+        <div class="sc-cards">${trials}</div>
+      </section>
       <section class="sc-mode">
         <div class="sc-modehead"><h2>${M.campaign.name}</h2><span>${M.campaign.depth}</span></div>
         <p>${M.campaign.desc}</p>
