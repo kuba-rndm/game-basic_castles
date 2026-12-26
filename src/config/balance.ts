@@ -386,3 +386,89 @@ export const BATTLE = {
     crossbows: { men: 20, hp: 8, melee: 0.022, ranged: 0.032, range: 6, speed: 0.08, siege: 0, reload: 3, missileTaken: 1, armor: 1, cost: 55, train: 10, pierce: true },
   },
 } as const;
+
+/**
+ * Tactics mode (src/sim/tactics): every soldier is simulated. Distances in map pixels (a tile is `tile` px),
+ * times in ticks (10 per second), damage and hit points per man.
+ */
+export const TACTICS = {
+  tile: 24,
+  /** Distance between men in a formation. */
+  gap: 8,
+  /** Men closer than this push each other away. */
+  body: 7,
+  /** Ticks the attackers need alone at the flag to take it (castle, open field), radius in tiles, and how many times they must outnumber the defenders there. */
+  capture: { castle: 200, field: 350, radius: 2.6, odds: 2, least: 4 },
+  /** A side with fewer men able to fight than this share of all it had gives up. */
+  giveUp: 0.08,
+  /** Ticks the beaten side runs before the battle ends, and how long before reinforcements the player hears about them. */
+  lastRun: 45,
+  notice: 180,
+  /** Share of a blow from the front that gets through standing spears. */
+  brace: 0.5,
+  /** Hit points of map pieces. A gate falls to the ram, axes and shots, a wall to catapults and cannons. */
+  hp: { wall: 500, tower: 1300, gate: 760, woodWall: 420, woodTower: 700, stakes: 90 },
+  /** Speed multipliers of the ground. */
+  ground: { rough: 0.7, trees: 0.6, hill: 0.85, marsh: 0.4, ford: 0.5, rubble: 0.55, road: 1.15 } as Record<string, number>,
+  /** Share of missiles stopped by what the target hides behind. */
+  cover: { wall: 0.6, trees: 0.45, shield: 0.35, roof: 0.88 },
+  /** Extra range for shooters on a wall, a tower or a hill, and extra damage of blows struck downhill. */
+  height: { range: 30, blow: 1.25 },
+  /** Blow into the back or the side. */
+  back: 1.6,
+  /** Horsemen that ran at least `run` ticks hit this much harder; standing spears turn it against them. */
+  charge: { run: 12, mult: 2.7, push: 7, spears: 15 },
+  /** Men look for enemies this far from their place: on the march, holding, attacking. */
+  engage: { march: 22, hold: 62, attack: 110, wall: 42 },
+  /** After a fresh order men ignore enemies for a moment, so a squad can be pulled out of a fight. */
+  pullOut: 18,
+  morale: { perLoss: 128, rearLoss: 1.5, breakAt: 20, rally: 50, rallyAfter: 50, regen: 0.35, aura: 0.6, auraRadius: 96, shock: 7, shockRadius: 96, kill: 0.5 },
+  /** Ladders: ticks to raise, to climb, gap between climbers, hit points against the men who push it away, how many a squad carries. */
+  ladder: { raise: 25, climb: 20, every: 7, hp: 90, carry: 3, fall: 5 },
+  stairs: { climb: 7, every: 2 },
+  siegeTower: { climb: 9, every: 3 },
+  /** Men break a gate by hand this much per blow, stakes this much. */
+  hack: { gate: 1.1, stakes: 3 },
+  /** Undisturbed attackers inside throw a gate open after this many ticks. */
+  openGate: 30,
+  works: { stakes: { cost: 15 }, pits: { cost: 25, bites: 14 } },
+  engines: {
+    ram: { hp: 420, reload: 24, gate: 46, wall: 14 },
+    catapult: { hp: 160, reload: 95, range: 336, min: 90, wall: 85, splash: 15, men: 14, scatter: 11, flight: 24 },
+    cannon: { hp: 180, reload: 125, range: 360, min: 40, wall: 120, splash: 11, men: 18, scatter: 8, flight: 7 },
+    tower: { hp: 520 },
+    ballista: { hp: 110, reload: 54, range: 250, men: 14, engine: 34 },
+    cauldron: { hp: 60, reload: 210, radius: 30, men: 9, uses: 6, atLeast: 4 },
+  },
+  /**
+   * men, hp, dmg per blow, cd ticks between blows, reach, speed px per tick, taken = share of damage that gets through armour,
+   * shot: range, dmg, reload, scatter px per 100 px, pierce = ignores armour and shields.
+   */
+  units: {
+    militia: { men: 28, hp: 8, dmg: 2.2, cd: 11, reach: 11, speed: 1.95, taken: 1, morale: 70, cost: 25 },
+    infantry: { men: 28, hp: 12, dmg: 3.2, cd: 10, reach: 11, speed: 1.9, taken: 0.85, morale: 95, cost: 45, shield: true },
+    spearmen: { men: 28, hp: 11, dmg: 2.8, cd: 11, reach: 17, speed: 1.75, taken: 0.95, morale: 90, cost: 40 },
+    swords: { men: 18, hp: 19, dmg: 5.4, cd: 11, reach: 12, speed: 1.65, taken: 0.62, morale: 115, cost: 80 },
+    knights: { men: 12, hp: 28, dmg: 6, cd: 11, reach: 15, speed: 3.7, taken: 0.68, morale: 115, cost: 95 },
+    archers: { men: 22, hp: 8, dmg: 1.7, cd: 12, reach: 10, speed: 2, taken: 1, morale: 75, cost: 50, shot: { range: 170, dmg: 2.5, reload: 42, scatter: 15 } },
+    crossbows: { men: 18, hp: 9, dmg: 1.9, cd: 12, reach: 10, speed: 1.8, taken: 0.9, morale: 80, cost: 60, shot: { range: 145, dmg: 4.9, reload: 85, scatter: 10, pierce: true } },
+    gunners: { men: 18, hp: 9, dmg: 2, cd: 12, reach: 10, speed: 1.75, taken: 0.95, morale: 80, cost: 65, shot: { range: 135, dmg: 6.8, reload: 100, scatter: 12, pierce: true, flat: true } },
+    ladders: { men: 26, hp: 11, dmg: 2.9, cd: 10, reach: 11, speed: 1.75, taken: 0.9, morale: 95, cost: 40 },
+    ram: { men: 12, hp: 10, dmg: 2, cd: 12, reach: 10, speed: 1.1, taken: 1, morale: 100, cost: 60 },
+    catapult: { men: 6, hp: 9, dmg: 1.8, cd: 12, reach: 10, speed: 0.9, taken: 1, morale: 90, cost: 90 },
+    cannon: { men: 6, hp: 9, dmg: 1.8, cd: 12, reach: 10, speed: 0.8, taken: 1, morale: 90, cost: 110 },
+    tower: { men: 24, hp: 13, dmg: 3.5, cd: 10, reach: 11, speed: 0.75, taken: 0.8, morale: 110, cost: 100 },
+    ballista: { men: 4, hp: 9, dmg: 1.8, cd: 12, reach: 10, speed: 0.9, taken: 1, morale: 90, cost: 60 },
+    cauldron: { men: 4, hp: 9, dmg: 1.8, cd: 12, reach: 10, speed: 1, taken: 1, morale: 90, cost: 45 },
+  } as Record<string, {
+    men: number; hp: number; dmg: number; cd: number; reach: number; speed: number; taken: number; morale: number; cost: number; shield?: boolean;
+    shot?: { range: number; dmg: number; reload: number; scatter: number; pierce?: boolean; flat?: boolean };
+  }>,
+  /** Damage multipliers, attacker kind -> target kind. */
+  vs: {
+    spearmen: { knights: 2.6 },
+    knights: { archers: 1.5, crossbows: 1.5, gunners: 1.5, militia: 1.4 },
+    swords: { spearmen: 1.4 },
+    infantry: { spearmen: 1.2 },
+  } as Record<string, Record<string, number>>,
+} as const;
