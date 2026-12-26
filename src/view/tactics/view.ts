@@ -20,6 +20,8 @@ interface Part { x: number; y: number; z: number; vx: number; vy: number; vz: nu
 interface Label { x: number; y: number; text: string; t: number; c: string }
 interface Pick { q?: Squad; x: number; y: number; l: Level; tile: number }
 
+const clockText = (ticks: number): string => { const v = Math.max(0, Math.ceil(ticks / TICKS_PER_SECOND)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
+
 export function mountTactics(root: HTMLElement, id: string, seed0: number): void {
   const sc = tacticsById(id)!;
   const B = BT.battles[id];
@@ -51,6 +53,8 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   let zone: boolean[] | null = null;
   let building: WorkName | null = null;
   let placed = false;
+  let byHelp = false;
+  let peek = -1; // squad whose card is under the mouse
   let endAt = 0;
   let auto = false; // tests: the computer plays both sides
   let mark: { x: number; y: number; t: number; c: string } | null = null;
@@ -101,7 +105,9 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   const mapW = s.w * T;
   const mapH = s.h * T;
   const TOP = 54;
-  const bottom = () => (root.querySelector('footer') as HTMLElement).offsetHeight || 80;
+  // The tallest the bottom panel has been, so the map does not jump when the shop closes.
+  let foot = 80;
+  const bottom = () => (foot = Math.max(foot, (root.querySelector('footer') as HTMLElement).offsetHeight));
   const zooms = () => {
     const fit = Math.max(vw / (mapW + PAD * T), vh / (mapH + PAD * T));
     const out: number[] = [];
@@ -181,10 +187,19 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     ui();
     resize(true);
   }
+  let army: { buys: TacKind[]; places: { x: number; y: number }[]; works: { work: WorkName; x: number; y: number }[] } | null = null;
+  /** Another try starts with the army and the places of the last one. */
+  function rebuild(): void {
+    if (!army) return;
+    for (const kind of army.buys) dispatchTactics(s, { c: 'buy', kind });
+    own().forEach((q, i) => { const p = army!.places[i]; if (p) dispatchTactics(s, { c: 'place', id: q.id, x: p.x, y: p.y }); });
+    for (const w of army.works) dispatchTactics(s, { c: 'build', ...w });
+    ui();
+  }
   function intro(): void {
     const m = el('modal');
     m.innerHTML = `<div class="tac-card"><small>${s.player === 'atk' ? BT.ui.youAttack : BT.ui.youDefend} · ${B.place}</small><h1>${B.name}</h1><p>${B.intro}</p>
-      <p class="goal">${TT.goal[sc.field ? 'field' : 'castle'][s.player](Math.round(s.timeLimit / 600))}</p>
+      <p class="goal">${TT.goal[sc.field ? 'field' : 'castle'][s.player](clockText(s.timeLimit))}</p>
       <ul>${(touch ? TT.helpTouch : TT.helpMouse.slice(0, 3)).map((t) => `<li>${t}</li>`).join('')}</ul>
       <div class="tac-bts"><button class="tac-go" data-a="close">${TT.look}</button></div></div>`;
     m.classList.add('on');
@@ -206,7 +221,10 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     for (const m of s.men) {
       if (busy && s.squads.find((q) => q.id === m.q)?.side === s.player) continue;
       const d = Math.hypot(m.x - x, m.y - liftOf(m) - 7 - y);
-      if (d < bd) { bd = d; best = s.squads.find((q) => q.id === m.q); }
+      const q = s.squads.find((v) => v.id === m.q);
+      // Enemies are easier to hit than own men: most clicks near them mean an attack.
+      const w = q?.side === s.player || !selected.size ? d : d - (e?.pointerType === 'touch' ? 6 : 12) * (dpr / z);
+      if (w < bd) { bd = w; best = q; }
     }
     for (const h of [25, 18, 14]) {
       const t = tileAt(s, x, y + h);
@@ -411,18 +429,24 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     if (b.dataset.q) {
       const q = s.squads.find((v) => v.id === +b.dataset.q!)!;
       if (q.state === 'gone') return;
-      if (selected.has(q.id) && selected.size === 1) look(q.x, q.y);
+      if (selected.has(q.id) && selected.size === 1 && !onScreen(q)) look(q.x, q.y);
       return select([q.id], (e as MouseEvent).shiftKey);
     }
     if (b.dataset.work) { building = building === b.dataset.work && !placed ? null : (b.dataset.work as WorkName); placed = false; selected.clear(); return ui(); }
     const r = dispatchTactics(s, { c: 'buy', kind: b.dataset.buy as TacKind });
     if (r === 'ok') { const q = s.squads[s.squads.length - 1]; select([q.id]); if (!onScreen(q)) look(q.x, q.y); } else { snd.play('no'); tell(r === 'poor' ? TT.poor : TT.noPlace); }
   }, opt);
+  root.addEventListener('pointerover', (e) => { const c = (e.target as HTMLElement).closest?.<HTMLElement>('[data-q]'); peek = c && e.pointerType !== 'touch' ? +c.dataset.q! : -1; }, opt);
   const onScreen = (q: Squad) => q.x > cam.x && q.x < cam.x + vw / z && q.y > cam.y + (TOP * dpr) / z && q.y < cam.y + (vh - bottom() * dpr) / z;
 
-  function act(a: string): void {
+  function act(a: string, quiet = false): void {
     if (a === 'start') {
       if (!own().length) return tell(TT.prepHintBuy);
+      army = {
+        buys: own().filter((q) => q.bought).map((q) => q.kind),
+        places: own().map((q) => ({ x: q.x, y: q.y })),
+        works: s.works.map((w) => ({ work: w.kind, x: ((w.tile % s.w) + 0.5) * T, y: (Math.floor(w.tile / s.w) + 0.5) * T })),
+      };
       dispatchTactics(s, { c: 'start' });
       zone = null;
       building = null;
@@ -433,7 +457,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     } else if (a === 'pause') {
       if (s.phase !== 'play') return;
       paused = !paused;
-      if (paused) tell(TT.paused);
+      if (paused && !quiet) tell(TT.paused);
       ui();
     } else if (a === 'speed') { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; ui(); }
     else if (a === 'sound') { snd.mute(!snd.muted); ui(); }
@@ -443,12 +467,12 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     else if (a === 'sell') { for (const i of selected) dispatchTactics(s, { c: 'sell', id: i }); select([]); }
     else if (a === 'yield') { dispatchTactics(s, { c: 'yield' }); paused = false; el('modal').classList.remove('on'); ending(); }
     else if (a === 'jump') { if (jump) look(jump[0], jump[1]); }
-    else if (a === 'close') el('modal').classList.remove('on');
-    else if (a === 'again') { seed = Math.floor(Math.random() * 1e9); el('modal').classList.remove('on'); begin(); }
+    else if (a === 'close') { el('modal').classList.remove('on'); if (byHelp && paused) act('pause'); byHelp = false; }
+    else if (a === 'again') { seed = Math.floor(Math.random() * 1e9); el('modal').classList.remove('on'); begin(); rebuild(); }
     else if (a === 'help') {
-      if (s.phase === 'play' && !paused) act('pause');
+      if (s.phase === 'play' && !paused) { act('pause', true); byHelp = true; }
       const m = el('modal');
-      const kinds = [...new Set(s.squads.map((q) => q.kind))];
+      const kinds = [...new Set([...s.squads.map((q) => q.kind), ...sc.supply.kinds])];
       m.innerHTML = `<div class="tac-card"><h1>${TT.helpTitle}</h1><ul>${(touch ? TT.helpTouch : TT.helpMouse).map((t) => `<li>${t}</li>`).join('')}</ul>
         <div class="tac-kinds">${kinds.map((k) => `<div><i data-i="${k}"></i><b>${TT.kind[k].name}</b><span>${TT.kind[k].does}</span></div>`).join('')}</div>
         <div class="tac-bts"><button class="tac-go" data-a="close">${TT.resume}</button>${s.phase === 'play' ? `<button class="tac-b" data-a="yield">${TT.yield}</button>` : ''}</div></div>`;
@@ -481,7 +505,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     const qs = picked();
     if (building) t = `<b>${TT.work[building].name}</b> ${TT.work[building].does}`;
     else if (!qs.length && hover?.q && hover.q.side !== s.player && hover.q.state !== 'gone') t = `<b class="foe">${nameOf(hover.q)}</b> ${TT.men(hover.q.n)}, ${TT.kind[hover.q.kind].does}`;
-    else if (qs.length === 1) t = `<b>${nameOf(qs[0])}</b> ${TT.kind[qs[0].kind].does}${s.phase === 'play' ? ` · ${TT.state[doing(qs[0])]}` : ''}${hover?.q && hover.q.side !== s.player ? ` · ${TT.target}: <b class="foe">${nameOf(hover.q)}, ${TT.men(hover.q.n)}</b>` : ''}`;
+    else if (qs.length === 1) t = `<b>${nameOf(qs[0])}</b> ${TT.kind[qs[0].kind].does}${s.phase === 'play' ? ` · ${TT.state[doing(qs[0])]}` : ''}${hover?.q && hover.q.side !== s.player && hover.q.state !== 'gone' ? ` · ${TT.target}: <b class="foe">${nameOf(hover.q)}, ${TT.men(hover.q.n)}</b>` : ''}`;
     else if (qs.length) t = `<b>${TT.squads(qs.length)}</b>`;
     else if (s.phase === 'deploy') t = sc.field && !own().length ? TT.prepHintBuy : TT.prepHint;
     if (qs.length) {
@@ -535,8 +559,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     head();
   }
   function head(): void {
-    const left = Math.max(0, Math.ceil((s.timeLimit - s.tick) / TICKS_PER_SECOND));
-    el('time').textContent = s.phase === 'deploy' ? `${B.name}` : `${TT.time} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    el('time').textContent = s.phase === 'deploy' ? `${B.name}` : `${TT.time} ${clockText(s.timeLimit - s.tick)}`;
     const f = el('flag');
     f.hidden = s.capture <= 0 || s.phase !== 'play';
     if (!f.hidden) {
@@ -562,7 +585,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   const chips = (x: number, y: number, n: number, v: number, col: string[]) => puff(x, y, n, v, col, { g: 260, dust: false, vz: rn(50, 110), life: rn(0.6, 1.2), s: rn(1, 3) });
   const kick = (v: number) => { if (!calm) shake = Math.max(shake, v); };
   /** Events that get a mark on the map: they change where the fight will be. */
-  const LOUD = ['breach', 'gate', 'unbar', 'ladder', 'dock', 'onWall', 'flag', 'smash'];
+  const LOUD = ['breach', 'gate', 'unbar', 'ladder', 'dock', 'onWall', 'flag', 'smash', 'soon'];
   function events(): void {
     const mineSide = s.player;
     const who = (k: string, bad: boolean, name = '') => { const t = TT.ev[k + (bad ? 'Own' : 'Foe')] ?? TT.ev[k]; if (t) tell(typeof t === 'string' ? t : t(name), bad, where); if (LOUD.includes(k)) pings.push({ x: where[0], y: where[1], t: clock, bad }); };
@@ -585,6 +608,8 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
         case 'ladder': case 'dock': snd.play('ladder'); puff(e.x, e.y + 6, 8, 24, DUST); who(e.k, mineSide === 'def'); break;
         case 'topple': snd.play('topple'); puff(e.x, e.y + 14, 9, 30, DUST); who('topple', mineSide === 'atk'); break;
         case 'onWall': who('onWall', mineSide === 'def'); break;
+        case 'soon': snd.play('horn'); who('soon', e.side !== mineSide); break;
+        case 'beaten': snd.play(e.side === mineSide ? 'rout' : 'cheer'); who('beaten', e.side === mineSide); break;
         case 'smash': snd.play('smash'); chips(e.x, e.y - 6, 26, 90, CHIP); puff(e.x, e.y, 14, 40, DUST); kick(4); who('smash', e.side === mineSide); break;
         case 'stakes': chips(e.x, e.y, 10, 50, CHIP); break;
         case 'pit': puff(e.x, e.y, 10, 26, DUST); who('pit', false); break;
@@ -620,7 +645,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   function body(x: number, y: number, h: number, q?: Squad): void {
     if (!q || s.tiles[tileAt(s, x, y)] === '~') return;
     // Those who fall from a wall land in front of it.
-    dg.globalAlpha = 0.85;
+    dg.globalAlpha = 0.6;
     drawMan(dg, q.kind, sc.look[q.side], q.side === s.player, Math.floor(x * 7 + y), FR.dead, Math.round(x), Math.round(y - h), x % 2 > 1, false);
     dg.globalAlpha = 1;
   }
@@ -717,14 +742,15 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       const q = sq.get(m.q)!;
       const [x, y, h] = pos(m);
       if (!seen(x, y)) continue;
-      const on = selected.has(q.id);
+      const aimed = hover?.q === q && q.side !== s.player && selected.size > 0;
+      const on = selected.has(q.id) || aimed || peek === q.id;
       const [f, flip, back] = manFrame(m, q);
       // Men on a wall are drawn after the wall they stand on, men in a gateway after the gate.
       const k = m.l || m.ln >= 0 ? y + 1.5 : y;
       list.push({ z: k, f: () => {
         const px = round(x);
         const py = round(y - h);
-        g.fillStyle = on ? 'rgba(255,243,216,.95)' : 'rgba(42,28,64,.3)';
+        g.fillStyle = aimed ? '#ff8a5c' : on ? 'rgba(255,243,216,.95)' : 'rgba(42,28,64,.3)';
         const w = q.kind === 'knights' ? 9 : 4;
         if (on) { g.fillRect(px - w, py, w * 2 + 1, 1); g.fillRect(px - w + 1, py + 1, w * 2 - 1, 1); g.fillRect(px - w - 1, py - 1, 1, 1); g.fillRect(px + w + 1, py - 1, 1, 1); }
         else g.fillRect(px - 2, py, w + 4, 2);
@@ -990,6 +1016,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       }
       text(g, TT.verbs[v], hover.x + 14 * (dpr / z), hover.y - (hover.l ? 14 : 0) + 20 * (dpr / z), v === 'no' ? '#e6d3b4' : v === 'attack' || v === 'shoot' ? '#ffb090' : '#fff3d8', 13, 'left');
     }
+    if (s.phase === 'deploy' && s.player === 'atk') for (const k of s.links) if (k.kind === 'secret') text(g, TT.secret, ((k.g % s.w) + 0.5) * T, (Math.floor(k.g / s.w) + 0.5) * T, '#ffd36b', 14, 'center');
     for (const p of pings) {
       const k = clock - p.t;
       if (k > 3.2) continue;
@@ -1054,6 +1081,20 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       }
       boxes.push([x, y]);
       const mine = q.side === s.player;
+      // In the thick of it only strength and courage, so the men can be seen.
+      if (q.fighting > q.n * 0.25 && !selected.has(q.id) && peek !== q.id) {
+        const a = x - Math.round(w / 2);
+        plate.set(q.id, [cam.x + x / z, cam.y + y / z]);
+        g.fillStyle = '#2a1c33';
+        g.fillRect(a - u, y - 3 * u, w + 2 * u, 6 * u);
+        g.fillStyle = css(mine ? C.blue[1] : C.red[1]);
+        g.fillRect(a, y - 2 * u, w, 4 * u);
+        g.fillStyle = mine ? '#b5d6fa' : '#ffb090';
+        g.fillRect(a, y - 2 * u, Math.round(w * Math.min(1, q.n / q.men0)), 2 * u);
+        g.fillStyle = '#ffd36b';
+        g.fillRect(a, y + u, Math.round(w * Math.max(0, Math.min(1, (q.morale - K.morale.breakAt) / (q.moraleMax - K.morale.breakAt)))), u);
+        continue;
+      }
       const x0 = x - Math.round(w / 2);
       const y0 = y - Math.round(h / 2);
       const on = selected.has(q.id);
@@ -1136,7 +1177,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     const best = s.squads.filter((q) => q.side === s.player).sort((a, b) => b.kills - a.kills)[0];
     const total = (side: string) => s.squads.filter((q) => q.side === side).reduce((a, q) => a + q.men0, 0);
     let tip = '';
-    if (!o.win) tip = sc.field ? E.tip.line : s.player === 'def' ? E.tip.reserve : s.log.some((l) => ['gate', 'breach', 'onWall', 'unbar'].includes(l[1])) ? E.tip.drip : E.tip.noWay;
+    if (!o.win && o.why !== 'yield') tip = sc.field ? E.tip.line : s.player === 'def' ? E.tip.reserve : s.log.some((l) => ['gate', 'breach', 'onWall', 'unbar'].includes(l[1])) ? E.tip.drip : E.tip.noWay;
     const m = el('modal');
     m.innerHTML = `<div class="tac-card end ${o.win ? 'win' : 'lose'}"><h1>${o.win ? E.won : E.lost}</h1><p>${why} ${near}</p>
       ${turn.length ? `<ol>${turn.map((l) => { const t = E.log[l[1]]; const n = BT.battles[id].units[l[2]] ?? TT.kind[l[2] as TacKind]?.name ?? ''; return `<li><b>${Math.floor(l[0] / 600)}:${String(Math.floor(l[0] / 10) % 60).padStart(2, '0')}</b> ${typeof t === 'string' ? t : t(n)}</li>`; }).join('')}</ol>` : ''}

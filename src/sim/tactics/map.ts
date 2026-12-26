@@ -189,7 +189,9 @@ export function fieldTo(s: TacState, goal: number, side: Side, engine = false): 
     }
   };
   // Enemy stakes can be hacked through, so a way over them exists, only an expensive one.
-  const walk = (t: number) => canStand(s, t, side, engine) || (!engine && s.works.length > 0 && stakesAt(s, t, side));
+  // Attackers do not plan a way through a gate the garrison opened only for a moment.
+  const shut = (t: number) => side === 'atk' && isGate(s, t) && !gateGone(s, t);
+  const walk = (t: number) => (canStand(s, t, side, engine) && !shut(t)) || (!engine && s.works.length > 0 && stakesAt(s, t, side));
   const cost = (t: number) => (s.works.length && stakesAt(s, t, side) ? 9 : 1 / groundSpeed(s, t));
   push(goal, 0);
   while (heap.length) {

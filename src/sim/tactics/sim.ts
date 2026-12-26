@@ -32,7 +32,7 @@ export function createTactics(sc: TacScenario, seed: number): TacState {
     hp: tiles.map((c) => pieceHp(c, !!sc.wood)), hpMax: tiles.map((c) => pieceHp(c, !!sc.wood)),
     depth: [], open: {}, opening: {}, links: [], works: [], flag: Math.max(0, tiles.indexOf('F')),
     squads: [], men: [], nextMan: 1, shots: [], gold: sc.supply.gold, capture: 0, captureBest: 0, captureTicks: sc.field ? K.capture.field : K.capture.castle, timeLimit: sc.timeLimit, eventsDone: 0,
-    asleep: !!sc.asleep, alarm: 0, version: 1, outcome: null, log: [], ev: [], lost: { atk: 0, def: 0 },
+    asleep: !!sc.asleep, alarm: 0, version: 1, outcome: null, beaten: null, log: [], ev: [], lost: { atk: 0, def: 0 },
   };
   const starts = sc.squads.filter((q) => q.side === 'atk' && !q.inside).map((q) => q.y * w + q.x);
   s.depth = computeDepth(s, starts);
@@ -620,6 +620,7 @@ export function tickTactics(s: TacState, bots: Side[] = [foeOf(s.player)]): void
 function events(s: TacState): void {
   const sc = scenarios.get(s.id)!;
   sc.events.forEach((e, i) => {
+    if (e.kind === 'spawn' && e.tick - K.notice === s.tick) for (const q of e.squads.slice(0, 1)) say(s, 'soon', q.x * T + T / 2, q.y * T + T / 2, { side: q.side });
     if (e.tick !== s.tick) return;
     s.eventsDone = i + 1;
     say(s, 'event', 0, 0, { n: i });
@@ -832,7 +833,9 @@ function engineTick(s: TacState, q: Squad, e: Engine, f: Frame): void {
     if (!clearWalk(s, e.x, e.y, goal.x, goal.y, 0, q.side, true)) {
       const field = fieldTo(s, tileAt(s, goal.x, goal.y), q.side, true);
       const t = stepDown(s, field, tileAt(s, e.x, e.y), true, q.side);
-      if (t >= 0) { nx = cx(s, t); ny = cy(s, t); }
+      if (t < 0) return; // closed in: it waits for a way
+      nx = cx(s, t);
+      ny = cy(s, t);
     }
     const a = Math.atan2(ny - e.y, nx - e.x);
     const v = K.units[kind].speed * crew * groundSpeed(s, tileAt(s, e.x, e.y));
@@ -1005,7 +1008,7 @@ function gatesTick(s: TacState, f: Frame): void {
       if (mt === t) { if (q.side === 'def') own++; else within++; }
       if (d > 36 || m.down) return;
       if (q.side === 'def') guard++;
-      else if (mt !== t && s.depth[mt] > lowDepth(s, t)) inside++;
+      else if (mt === t || s.depth[mt] > lowDepth(s, t)) inside++;
     });
     const was = s.open[t] ?? 0;
     if (own || (was > 0 && within)) s.open[t] = 10;
@@ -1515,8 +1518,14 @@ function finish(s: TacState, f: Frame): void {
   const coming = (side: Side) =>    sc.events.some((e) => e.kind === 'spawn' && e.tick > s.tick && e.squads.some((q) => q.side === side));
   let end: { by: Side; why: string } | null = null;
   if (s.capture >= s.captureTicks) end = { by: 'atk', why: 'flag' };
-  else if (!alive('def')) end = { by: 'atk', why: 'broken' };
-  else if (!alive('atk')) end = { by: 'def', why: 'broken' };
+  else if (s.beaten) {
+    if (s.tick - s.beaten.at >= K.lastRun) end = { by: s.beaten.side === 'def' ? 'atk' : 'def', why: 'broken' };
+  } else for (const side of ['def', 'atk'] as Side[]) if (!s.beaten && !alive(side)) {
+    // The last men run; the end comes when everybody can see it.
+    s.beaten = { side, at: s.tick };
+    for (const q of s.squads) if (q.side === side && q.state === 'ok') { q.state = 'rout'; q.morale = 0; q.rallies = 99; }
+    say(s, 'beaten', cx(s, s.flag), cy(s, s.flag), { side });
+  }
   else if (s.tick >= s.timeLimit && !s.capture) end = { by: 'def', why: 'time' };
   if (!end) return;
   s.phase = 'over';

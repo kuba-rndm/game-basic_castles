@@ -10,7 +10,7 @@ body.tac-page { overflow: hidden; background: #2a1c33; }
 .tac-b:hover { background: #46335a; }
 .tac-b.off { opacity: .5; text-decoration: line-through; }
 .tac-top { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #2a1c33e6; border-radius: 6px; padding: 8px 14px; font-variant-numeric: tabular-nums; pointer-events: none !important; }
-.tac-top b { font: 700 17px/1.3 'Fraunces Variable', serif; }
+.tac-top b { white-space: nowrap; font: 700 17px/1.3 'Fraunces Variable', serif; }
 .tac-flag { width: 180px; text-align: center; font-size: 13px; font-weight: 700; color: #b5d6fa; }
 .tac-flag i { display: block; height: 6px; background: #4176cc; border-radius: 2px; margin-top: 3px; transition: width .2s; }
 .tac-flag.bad { color: #ffb090; }
@@ -73,7 +73,7 @@ body.tac-page { overflow: hidden; background: #2a1c33; }
 @media (max-width: 700px) {
   .tac-b { padding: 0 9px; }
   .tac-top { padding: 8px 9px; }
-  .tac-top b { font-size: 15px; }
+  .tac-top b { white-space: nowrap; font-size: 15px; }
   .tac-flag { width: 110px; }
   .tac-mini { width: 96px; }
   .tac-card { padding: 18px 18px; }
@@ -86,3 +86,13 @@ body.tac-page { overflow: hidden; background: #2a1c33; }
 .tac-say.on { pointer-events: auto; cursor: pointer; }
 .tac-q.gone { opacity: .35; cursor: default; }
 @media (max-width: 700px) { .tac-say { left: 8px; transform: none; max-width: calc(100vw - 124px); text-align: left; } }
+.tac-shop b { position: sticky; left: 0; background: #2a1c33; align-self: stretch; display: flex; align-items: center; padding: 0 8px 0 0; }
+.tac-shop { padding-left: 0; }
+.tac-shop b { padding-left: 12px; }
+@media (max-width: 700px) {
+  .tac-q { width: 38px; }
+  .tac-q.all { padding: 0 6px; }
+  .deploy .tac-row { flex-wrap: wrap; }
+  .deploy .tac-go { order: -1; margin-left: auto; height: 46px; }
+  .deploy .tac-cards { flex: 1 0 100%; }
+}

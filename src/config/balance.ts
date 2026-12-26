@@ -401,10 +401,13 @@ export const TACTICS = {
   capture: { castle: 200, field: 350, radius: 2.6, odds: 2, least: 4 },
   /** A side with fewer men able to fight than this share of all it had gives up. */
   giveUp: 0.08,
+  /** Ticks the beaten side runs before the battle ends, and how long before reinforcements the player hears about them. */
+  lastRun: 45,
+  notice: 180,
   /** Share of a blow from the front that gets through standing spears. */
-  brace: 0.6,
+  brace: 0.5,
   /** Hit points of map pieces. A gate falls to the ram, axes and shots, a wall to catapults and cannons. */
-  hp: { wall: 620, tower: 1300, gate: 760, woodWall: 420, woodTower: 700, stakes: 90 },
+  hp: { wall: 500, tower: 1300, gate: 760, woodWall: 420, woodTower: 700, stakes: 90 },
   /** Speed multipliers of the ground. */
   ground: { rough: 0.7, trees: 0.6, hill: 0.85, marsh: 0.4, ford: 0.5, rubble: 0.55, road: 1.15 } as Record<string, number>,
   /** Share of missiles stopped by what the target hides behind. */
@@ -414,7 +417,7 @@ export const TACTICS = {
   /** Blow into the back or the side. */
   back: 1.6,
   /** Horsemen that ran at least `run` ticks hit this much harder; standing spears turn it against them. */
-  charge: { run: 12, mult: 3.2, push: 7, spears: 15 },
+  charge: { run: 12, mult: 2.7, push: 7, spears: 15 },
   /** Men look for enemies this far from their place: on the march, holding, attacking. */
   engage: { march: 22, hold: 62, attack: 110, wall: 42 },
   /** After a fresh order men ignore enemies for a moment, so a squad can be pulled out of a fight. */
@@ -434,7 +437,7 @@ export const TACTICS = {
     catapult: { hp: 160, reload: 95, range: 336, min: 90, wall: 85, splash: 15, men: 14, scatter: 11, flight: 24 },
     cannon: { hp: 180, reload: 125, range: 360, min: 40, wall: 120, splash: 11, men: 18, scatter: 8, flight: 7 },
     tower: { hp: 520 },
-    ballista: { hp: 110, reload: 42, range: 250, men: 14, engine: 34 },
+    ballista: { hp: 110, reload: 54, range: 250, men: 14, engine: 34 },
     cauldron: { hp: 60, reload: 210, radius: 30, men: 9, uses: 6, atLeast: 4 },
   },
   /**

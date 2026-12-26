@@ -28,7 +28,7 @@ const EXTRA: Record<string, Extra> = {
   troja: { gold: 120, buy: ['infantry', 'spearmen', 'archers', 'ladders'], works: [] },
   orleans: { gold: 220, buy: SIEGE },
   alesia: { gold: 220, buy: ['infantry', 'spearmen', 'archers', 'ballista'] },
-  konstantinopol: { gold: 240, buy: WALL, add: [{ side: 'atk', kind: 'tower', name: 'tower', x: 32, y: 1 }] },
+  konstantinopol: { foe: 1.18, gold: 220, buy: WALL, add: [{ side: 'atk', kind: 'tower', name: 'tower', x: 32, y: 1 }] },
   vitkov: { gold: 130, buy: ['militia', 'spearmen', 'crossbows'] },
   field: { foe: 0.76 },
   mill: { foe: 0.76 },

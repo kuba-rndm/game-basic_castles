@@ -1,9 +1,10 @@
 // Start menu: campaign, crisis scenarios and battles. Plain HTML over a procedural pixel backdrop.
 
 import { CRISES } from '../config/crisis';
-import { BATTLES } from '../config/battles';
 import { SC, type ScenarioTag } from '../config/scenarios.cs';
 import { BT } from '../config/battles.cs';
+import { TT } from '../config/tactics.cs';
+import { TACTICS_MAPS } from '../config/tacticsMaps';
 import { drawPanorama } from './procgen/panorama';
 import { drawBattlePreview } from './battle/battleArt';
 
@@ -13,7 +14,7 @@ interface Entry {
   place: string;
   tag: ScenarioTag;
   meta: string;
-  thumb: () => HTMLCanvasElement;
+  thumb: () => HTMLElement;
 }
 
 export function mountMenu(root: HTMLElement): void {
@@ -36,13 +37,18 @@ export function mountMenu(root: HTMLElement): void {
     meta: C.depth,
     thumb: () => drawBattlePreview('duke'),
   };
-  const battles: Entry[] = [tazeni, ...BATTLES.map((b) => ({
-    href: `?play=battle:${b.id}`,
+  const battles: Entry[] = [...TACTICS_MAPS.map((b) => ({
+    href: `?play=boj:${b.id}`,
     name: BT.battles[b.id].name,
     place: `${BT.battles[b.id].place} · ${b.player === 'atk' ? BT.ui.youAttack : BT.ui.youDefend}`,
     tag: BT.battles[b.id].tag,
     meta: M.minutes(Math.round(b.timeLimit / 600)),
-    thumb: () => drawBattlePreview(b.id),
+    thumb: () => {
+      const img = new Image();
+      img.src = `mapy/${b.id}.webp`; // painted by scripts/build-nahledy.mjs
+      img.alt = '';
+      return img;
+    },
   }))];
 
   const T = M.trials;
@@ -56,6 +62,7 @@ export function mountMenu(root: HTMLElement): void {
   root.innerHTML = `
     <div class="sc-menu">
       <header class="sc-mhead"><h1>${M.title}</h1><p>${M.subtitle}</p></header>
+      ${modeHtml('battle', TT.menu, battles)}
       <section class="sc-mode" data-mode="trials">
         <div class="sc-modehead"><h2>${T.name}</h2><span>${T.depth}</span></div>
         <p>${T.desc}</p>
@@ -67,14 +74,19 @@ export function mountMenu(root: HTMLElement): void {
         <a class="sc-play" href="?play=campaign">${M.play}</a>
       </section>
       ${modeHtml('crisis', M.crisis, crises)}
-      ${modeHtml('battle', M.battle, battles)}
+      ${modeHtml('tazeni', TT.menu.old, [tazeni])}
       <p class="sc-sheetlink"><a class="sc-btn" href="?play=units">${BT.sheet.link}</a></p>
     </div>`;
-  // Thumbnails are canvases: insert after the markup exists.
-  for (const e of [...crises, ...battles]) {
-    const slot = root.querySelector(`[data-thumb="${e.href}"]`);
-    if (slot) slot.appendChild(e.thumb());
-  }
+  // Thumbnails are canvases painted one by one, so the menu shows and reacts at once.
+  const todo = [...battles, ...crises, tazeni];
+  const next = () => {
+    const e = todo.shift();
+    const slot = e && root.querySelector(`[data-thumb="${e.href}"]`);
+    if (!e || !slot) return;
+    slot.appendChild(e.thumb());
+    setTimeout(next, 0);
+  };
+  requestAnimationFrame(() => setTimeout(next, 0));
 }
 
 function modeHtml(id: string, m: { name: string; desc: string; depth: string }, list: Entry[]): string {

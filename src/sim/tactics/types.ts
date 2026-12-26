@@ -233,6 +233,8 @@ export interface TacState {
   captureBest: number;
   /** Ticks at the flag that win the battle for the attackers. */
   captureTicks: number;
+  /** The side that gave up and when; its men run for a moment before the end. */
+  beaten: { side: Side; at: number } | null;
   timeLimit: number;
   eventsDone: number;
   /** Night attack: the garrison sleeps until the alarm. */
