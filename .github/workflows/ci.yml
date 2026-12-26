@@ -1,10 +1,13 @@
 name: Test, build and deploy
 
 # Every push to main: run the simulation tests, build, and publish to GitHub Pages
-# (https://kuba-rndm.github.io/game-basic_castles/).
+# (https://kuba-rndm.github.io/game-basic_castles/). Pushes of notes only do not deploy.
+# Pull requests: tests and build only, nothing is published.
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md', 'runs/**']
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -12,8 +15,9 @@ permissions:
   pages: write
   id-token: write
 
+# Only main shares the "pages" group, so a pull request never cancels a running deploy.
 concurrency:
-  group: pages
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('ci-{0}', github.ref) }}
   cancel-in-progress: true
 
 jobs:
@@ -29,11 +33,13 @@ jobs:
       - run: npx vitest run
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

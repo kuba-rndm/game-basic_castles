@@ -1,4 +1,6 @@
-# Hradní hra: plán MVP (k odsouhlasení)
+# Hradní hra: plán MVP (historie)
+
+> **Historie MVP, podle tohohle už nestav.** Hra má dnes i krize, bitvy a tažení. Aktuální plány jsou v `docs/` (`plan-zpetna-vazba-2026-12-08.md`, `scenare.md`), stav v `LOG.md`.
 
 Repo `kuba-rndm/game-basic_castles` (původně pracovně hradni-hra), název hry zatím žádný (rozhodneš později). Jen ekonomika, žádný boj.
 

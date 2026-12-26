@@ -2,22 +2,27 @@
 
 General method and tone come from `kuba-claude`. This file only adds what is specific to this project.
 
-- What and why: Kuba's own side project. An original 2D browser economy game in the castle-sim genre (medieval economy, production chains, peasants physically carry goods, lord's popularity). Economy only, no combat in the MVP.
-- Done means (MVP): it is fun to watch and tune an economy with physical logistics.
+- What: Kuba's own side project, an original 2D browser game about running a castle and its town. Modes (router `src/view/main.ts`): **campaign** (city builder, peasants physically carry goods), **crises** (5, rule a town by decrees, week by week), **battles** (12 maps, real time or turns) and **tažení** (three field battles in a row, the army carries over).
+- Three **trial battles A, B, C** (`prototypes/bitvy/`, plain JS, outside `src/`) are candidates for a new battle core. What is frozen until Kuba picks one: `LOG.md`, Stav teď.
+- Done means: it is fun to watch, tune and play.
 - Decides: Kuba (any game-design change goes to him first).
 - Constraints: fully original names, art and UI; never recreate a specific existing game's look, assets or text.
+
+## Publishing
+The repo and Pages are public: every push to `main` deploys (except pushes that touch only `*.md` or `runs/`). Code goes through a branch and a PR; a merge to main waits for Kuba's yes unless he already gave it for that piece. LOG and docs may go straight to main. Autosync on `main` commits and pushes everything, so never leave unfinished code there.
 
 ## Rules
 - `src/sim/` never imports Phaser. Fixed 10 Hz tick, seeded RNG, state is plain JSON.
 - `src/view/` only reads state and sends commands.
-- All balancing numbers in `src/config/balance.ts`, all in-game text in `src/config/*.cs.ts` (Czech; scenarios in `scenarios.cs.ts`). Code and comments in English.
-- Tests (`npm test`) cover the simulation, not rendering. Run them before every commit.
-- Sprites only through `assets/manifest.json`; missing files fall back to generated placeholders.
-- Visual style: default is the procedural pixel style (G5) generated in code, `src/view/procgen/` (palette, pixel toolkit, sprite generators, season swap); `?style=kronika2` switches to the SVG sprites. Living-map layers (desire paths, weather particles) in `src/view/render/Ambient.ts`.
-- `design/` holds the art: `STYLE_GUIDE.md` is binding for new assets (active direction Kronika 2, section "Kronika 2" in the guide), sprites in `design/kronika2/sprites/`, generators in `design/kronika2/tools/`. Wire changes with `node scripts/use-sprites.mjs kronika2`.
+- All balancing numbers in `src/config/balance.ts`, all in-game text in `src/config/*.cs.ts` (Czech). Code and comments in English.
+- Tests cover the simulation, not rendering. While working: `npx vitest related --run <changed files>` (check that it lists tests; a wrong path exits 0 with no tests). Full `npm test` before a push. Anything visible: skill `verify`.
+- New art is G5, generated in `src/view/procgen/` (palette, pixel toolkit, sprites, seasons). Kronika 2 is the legacy style for `?style=kronika2` only; its SVG sprites load through `assets/manifest.json`, missing files fall back to placeholders, `design/STYLE_GUIDE.md` covers only that style.
+- Trial battles: edit `prototypes/bitvy/<name>/src`, then `node scripts/build-bitvy.mjs`; never edit `public/bitvy/*/index.html` by hand.
 
 ## Start and end of a session
-Read `LOG.md` first (Stav teď, then the newest entries). Write to it at each decision, not only at the end. Method: skill `running-projects`. Plan and ids: `PLAN.md`; how to run, add a building, swap a sprite: `README.md`.
+Read `LOG.md` first (Stav teď, then the newest entries). Write to it at each decision, not only at the end. Method: skill `running-projects`.
 
 ## Files
-- `LOG.md` memory of the project. Add `docs/decisions/`, `open-questions.md`, `LINKS.md` only when the first thing to put there exists.
+- `README.md` how to run, add a building, crisis or battle, swap a sprite. `LINKS.md` links.
+- `docs/` current plans and design notes: `plan-zpetna-vazba-2026-12-08.md`, `scenare.md`, facts with sources in `scenare-fakta.md`. `PLAN.md` is the history of the MVP.
+- Add `docs/decisions/` or `open-questions.md` only when the first thing to put there exists.
