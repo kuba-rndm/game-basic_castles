@@ -198,7 +198,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   }
   function intro(): void {
     const m = el('modal');
-    m.innerHTML = `<div class="tac-card"><small>${s.player === 'atk' ? BT.ui.youAttack : BT.ui.youDefend} · ${B.place}</small><h1>${B.name}</h1><p>${B.intro}</p>
+    m.innerHTML = `<div class="tac-card"><small>${s.player === 'atk' ? BT.ui.youAttack : BT.ui.youDefend} · ${B.place}</small><h1>${B.name}</h1><p>${TT.intro[id] ?? B.intro}</p>
       <p class="goal">${TT.goal[sc.field ? 'field' : 'castle'][s.player](clockText(s.timeLimit))}</p>
       <ul>${(touch ? TT.helpTouch : TT.helpMouse.slice(0, 3)).map((t) => `<li>${t}</li>`).join('')}</ul>
       <div class="tac-bts"><button class="tac-go" data-a="close">${TT.look}</button></div></div>`;
@@ -1177,7 +1177,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     const best = s.squads.filter((q) => q.side === s.player).sort((a, b) => b.kills - a.kills)[0];
     const total = (side: string) => s.squads.filter((q) => q.side === side).reduce((a, q) => a + q.men0, 0);
     let tip = '';
-    if (!o.win && o.why !== 'yield') tip = sc.field ? E.tip.line : s.player === 'def' ? E.tip.reserve : s.log.some((l) => ['gate', 'breach', 'onWall', 'unbar'].includes(l[1])) ? E.tip.drip : E.tip.noWay;
+    if (!o.win && o.why !== 'yield') tip = sc.field ? (s.player === 'atk' ? E.tip.bait : E.tip.line) : s.player === 'def' ? E.tip.reserve : s.log.some((l) => ['gate', 'breach', 'onWall', 'unbar'].includes(l[1])) ? E.tip.drip : E.tip.noWay;
     const m = el('modal');
     m.innerHTML = `<div class="tac-card end ${o.win ? 'win' : 'lose'}"><h1>${o.win ? E.won : E.lost}</h1><p>${why} ${near}</p>
       ${turn.length ? `<ol>${turn.map((l) => { const t = E.log[l[1]]; const n = BT.battles[id].units[l[2]] ?? TT.kind[l[2] as TacKind]?.name ?? ''; return `<li><b>${Math.floor(l[0] / 600)}:${String(Math.floor(l[0] / 10) % 60).padStart(2, '0')}</b> ${typeof t === 'string' ? t : t(n)}</li>`; }).join('')}</ol>` : ''}

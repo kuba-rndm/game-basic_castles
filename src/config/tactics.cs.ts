@@ -29,6 +29,10 @@ export const TT = {
       def: (m: string) => `Udrž vlajku ${m}, nebo rozpraš celou jejich armádu.`,
     },
   },
+  /** Battle intros that differ from the campaign version (no income and no recruits during the fight here). */
+  intro: {
+    field: 'Sousední vévoda táhne přes řeku na tvé panství s pěchotou, kopiníky, střelci i obrněnou jízdou. Na kopci u Dubového brodu máš tábor a korouhev. Mezi vámi je řeka se třemi brody a bažiny, kde se nepřítel zdrží. Vojsko si najmi teď, za boje už nikdo nepřibude. Za první vlnou přijdou ještě dvě.',
+  } as Record<string, string>,
   gold: (n: number) => `${n} zl.`,
   buy: 'Přikoupit',
   sell: 'Vrátit',
@@ -147,6 +151,7 @@ export const TT = {
       drip: 'Oddíly šly do hradu po jednom. Počkej, až budou všechny u díry, a pošli je naráz.',
       reserve: 'Nechej si jeden oddíl u vlajky. Kdo stojí na hradbě, dolů nestihne doběhnout.',
       line: 'Drž řadu pohromadě: kopiníky dopředu, střelce za ně a jízdu z boku.',
+      bait: 'Neposílej celé vojsko rovnou na kopec. Střílej z dálky na krajní oddíl, počkej za řadou kopí, až se vrhne dolů, a teprve pak postup.',
     } as Record<string, string>,
   },
 };

@@ -30,9 +30,9 @@ const EXTRA: Record<string, Extra> = {
   alesia: { gold: 220, buy: ['infantry', 'spearmen', 'archers', 'ballista'] },
   konstantinopol: { foe: 1.18, gold: 220, buy: WALL, add: [{ side: 'atk', kind: 'tower', name: 'tower', x: 32, y: 1 }] },
   vitkov: { gold: 130, buy: ['militia', 'spearmen', 'crossbows'] },
-  field: { foe: 0.76 },
-  mill: { foe: 0.76 },
-  duke: { foe: 0.78 },
+  field: { foe: 0.66 },
+  mill: { foe: 0.6 },
+  duke: { foe: 0.62 },
 };
 
 export const TACTICS_MAPS: TacScenario[] = BATTLES.map((b) => {
