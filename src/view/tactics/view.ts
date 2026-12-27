@@ -7,7 +7,7 @@ import { canStand, isGate, isUp, gateGone, gateOpen, tileAt } from '../../sim/ta
 import { atFlag, createTactics, defaultWidth, deployTiles, dispatchTactics, hasEngine, isGun, isHeavy, isShooter, isWaiting, makeOrder, rangeOf, tickTactics } from '../../sim/tactics/sim';
 import type { Level, Man, Order, Squad, TacKind, TacState, WorkName } from '../../sim/tactics/types';
 import { icon } from './icons';
-import { loadLook, put, type Look } from './looks';
+import { LOOK_OF, loadLook, put, type Look } from './looks';
 import { FR } from './people';
 import { C, css, hash2, mkCanvas } from './pix';
 import { makeSound } from './sound';
@@ -22,7 +22,7 @@ interface Pick { q?: Squad; x: number; y: number; l: Level; tile: number }
 const clockText = (ticks: number): string => { const v = Math.max(0, Math.ceil(ticks / TICKS_PER_SECOND)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
 
 /** Opens a battle; `look` other than classic loads its pictures first. */
-export async function openTactics(root: HTMLElement, id: string, seed: number, look = 'classic'): Promise<void> {
+export async function openTactics(root: HTMLElement, id: string, seed: number, look: string = LOOK_OF[id] ?? 'classic'): Promise<void> {
   mountTactics(root, id, seed, await loadLook(look));
 }
 
@@ -117,11 +117,14 @@ function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): 
   let foot = 80;
   const bottom = () => (foot = Math.max(foot, (root.querySelector('footer') as HTMLElement).offsetHeight));
   const zooms = () => {
-    // Pixels of the painted looks stay square only at whole steps; one step below shows the whole map.
-    const step = art.id !== 'classic' && !art.smooth ? (dpr > 1 ? 1 : 2) : 0.5;
     const fit = Math.max(vw / (mapW + PAD * T), vh / (mapH + PAD * T));
     const out: number[] = [];
-    for (let v = step === 2 ? 1 : step; v <= 4 * dpr; v += v < step ? step - v : step) if (v >= Math.min(fit, dpr)) out.push(v);
+    if (art.id !== 'classic') { // never past the edge of the painted ground; pixels stay square at whole steps
+      const full = Math.max(vw / (mapW + 2 * PAD * T), vh / (mapH + 2 * PAD * T));
+      const list = (!art.smooth && dpr === 1 ? [1, 1.5, 2, 4] : Array.from({ length: 8 * dpr }, (_, i) => (i + 1) / 2)).filter((v) => v >= full && v <= 4 * dpr);
+      return list.length ? list : [4 * dpr];
+    }
+    for (let v = 0.5; v <= 4 * dpr; v += 0.5) if (v >= Math.min(fit, dpr)) out.push(v);
     return out;
   };
   function resize(first = false): void {

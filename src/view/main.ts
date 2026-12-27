@@ -4,7 +4,7 @@ import './scenario.css';
 import { BATTLES } from '../config/battles';
 import { CRISES } from '../config/crisis';
 
-// Router: no ?play shows the menu; ?play=campaign | crisis:<id> | battle:<id> (old rules) | boj:<id> (tactics) | vzhled:<look> (trial battles D, E, F) | tazeni (field campaign) | nahled:<id> (menu picture) starts a mode.
+// Router: no ?play shows the menu; ?play=campaign | crisis:<id> | battle:<id> (old rules) | boj:<id> (tactics) | vzhled:<look> (trial battles D, E, F), boj:<id>&look=<look> tries another look | tazeni (field campaign) | nahled:<id> (menu picture) starts a mode.
 // Old links with only ?seed= still go straight to the campaign.
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed')) || Math.floor(Math.random() * 1e9);
@@ -22,11 +22,11 @@ function open(play: string): void {
   } else if (play.startsWith('battle:') && known('battle')) {
     void import('./battle/battleView').then((m) => m.mountBattle(hud, play.slice(7), seed));
   } else if (play.startsWith('boj:') && known('boj')) {
-    void import('./tactics/view').then((m) => m.openTactics(hud, play.slice(4), seed));
+    void import('./tactics/view').then((m) => m.openTactics(hud, play.slice(4), seed, params.get('look') ?? undefined));
   } else if (/^vzhled:(sen|robot|papir)$/.test(play)) {
     void import('./tactics/view').then((m) => m.openTactics(hud, 'karlstejn', seed, play.slice(7)));
   } else if (play.startsWith('nahled:')) {
-    void import('./tactics/preview').then((m) => hud.replaceChildren(m.drawTacticsPreview(play.slice(7))));
+    void import('./tactics/preview').then(async (m) => hud.replaceChildren(await m.drawTacticsPreview(play.slice(7))));
   } else if (play === 'tazeni') {
     void import('./battle/campaignView').then((m) => m.mountCampaign(hud, seed));
   } else if (play === 'units') {
