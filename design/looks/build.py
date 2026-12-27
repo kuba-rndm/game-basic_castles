@@ -11,6 +11,15 @@ R = {'sen': 2, 'robot': 2, 'papir': 3}  # atlas pixels per map pixel
 KINDS = [['infantry', 'spearmen', 'swords', 'archers', 'crossbows'], ['gunners', 'militia', 'ladders', 'crew', 'knights']]
 THINGS = [['tree0', 'tree1', 'tree2', 'tree3', 'bush'], ['catapult0', 'catapult1', 'cannon0', 'ram0', 'tower0'],
           ['ballista0', 'cauldron0', 'rubble', 'barrel', 'cart'], ['house0', 'house1', 'barn', 'decor0', 'decor1']]
+# a second sheet of things for two of the looks; a name that is already above replaces it
+MORE = {'sen': [['cherry', 'willow', 'snow0', 'snow1', 'snowbush'], ['tento', 'tentf', 'well', 'lamp', 'fire'],
+                ['bloom0', 'bloom1', 'bloom2', 'reeds', 'lily'], ['boulder', 'crag', 'rocks', 'ivy', 'cart1']],
+        'robot': [['tento', 'tentf', 'well', 'lamp', 'fire'], ['tree0', 'tree1', 'tree2', 'tree3', 'bush'],
+                  ['bloom0', 'bloom1', 'reeds', 'gears', 'mast'], ['boulder', 'crag', 'house0', 'house1', 'barn']]}
+HD = {'sen': dict(cherry=66, willow=60, snow0=62, snow1=56, snowbush=20, tento=46, tentf=46, well=34, lamp=30, fire=16, bloom0=15, bloom1=15, bloom2=16,
+                  reeds=20, lily=11, boulder=16, crag=44, rocks=17, ivy=16, cart1=22),
+      'robot': dict(tento=46, tentf=46, well=34, lamp=36, fire=20, tree0=48, tree1=56, tree2=48, tree3=48, bush=20, bloom0=18, bloom1=18, reeds=22,
+                    gears=16, mast=52, boulder=15, crag=40, house0=50, house1=50, barn=54)}
 # heights in map pixels
 H = dict(tree0=58, tree1=54, tree2=52, tree3=60, bush=20, catapult0=46, catapult1=46, cannon0=17, ram0=26, tower0=62, ballista0=22,
          cauldron0=23, rubble=15, barrel=13, cart=19, house0=52, house1=52, barn=44, decor0=13, decor1=13)
@@ -35,7 +44,7 @@ def load(look, part):
     return im
 
 
-def cells(im, cols, rows):
+def cells(im, cols, rows, speck=60):
     """One picture per cell. Whole shapes go to the cell of their centre, so a long spear is not cut."""
     h, w = im.shape[:2]
     lab, n = nd.label(nd.binary_dilation(im[..., 3] > 60, iterations=2))
@@ -43,7 +52,7 @@ def cells(im, cols, rows):
     own = np.full((n + 1,), -1)
     split = np.zeros(n + 1, bool)
     for i, s in enumerate(sl, 1):
-        if (lab[s] == i).sum() < 60: continue
+        if (lab[s] == i).sum() < speck: continue
         y, x = (s[0].start + s[0].stop) / 2, (s[1].start + s[1].stop) / 2
         if s[1].stop - s[1].start > 1.5 * w / cols or s[0].stop - s[0].start > 1.5 * h / rows: split[i] = True
         own[i] = int(y // (h / rows)) * cols + int(x // (w / cols))
@@ -74,7 +83,8 @@ def scaled(t, k):
 
 lum = lambda a: a[..., 0] * .3 + a[..., 1] * .59 + a[..., 2] * .11
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 + 1 / 32
-INK, PAPER, BLUE, PINK = [(18, 17, 20), (240, 234, 221), (43, 84, 255), (255, 45, 120)]
+INK, PAPER, BLUE, CORAL = [(18, 17, 20), (240, 234, 221), (43, 84, 255), (255, 92, 92)]
+SPOT = np.array([INK, (255, 255, 255), BLUE, CORAL, (255, 205, 28), (88, 204, 134), (196, 118, 60)], float)
 
 
 def pal_of(tiles, n):
@@ -104,6 +114,12 @@ def finish(look, t, k, thing, foe, pal):
             a[..., :3] = a[..., :3] * (1 - sh) + np.array((96, 14, 34) if foe else (52, 88, 138)) * sh
         return np.pad(a, ((1, 1), (1, 1), (0, 0)))
     a[..., 3] = np.where(a[..., 3] > 120, 255, 0)
+    if look == 'sen' and thing == 'bright':  # flowers are tiny: more light, more colour and a palette of their own
+        g = lum(a)[..., None]
+        a[..., :3] = np.clip((g + (a[..., :3] - g) * 1.7) * 1.3 + 22, 0, 255)
+        pal = pal_of([a], 20)
+        a[..., :3] = np.array(Image.fromarray(a[..., :3].astype(np.uint8)).quantize(palette=pal, dither=0).convert('RGB'))
+        return outline(a, (62, 74, 122))
     if look == 'sen':
         rgb = np.array(Image.fromarray(a[..., :3].astype(np.uint8)).quantize(palette=pal, dither=0).convert('RGB')).astype(np.float32)
         if foe:
@@ -114,18 +130,28 @@ def finish(look, t, k, thing, foe, pal):
             rgb = np.where(blue[..., None], red, rgb)
         a[..., :3] = rgb
         return outline(a, (46, 34, 84))
-    # robot: black, paper and one blue
+    # robot: ink, paper and a few flat spot colours
+    if thing == 'spot':
+        L, grey = lum(a), a[..., :3].max(-1) - a[..., :3].min(-1) < 34
+        d = ((a[..., None, :3] - SPOT) ** 2).sum(-1)
+        a[..., :3] = SPOT[d.argmin(-1)]
+        th = BAYER[np.arange(a.shape[0])[:, None] % 4, np.arange(a.shape[1])[None] % 4] * 150 + 60
+        a[..., :3] = np.where(grey[..., None], np.where((L > th)[..., None], 255, INK), a[..., :3])
+        return outline(a, INK)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     blue = (b > r + 60) & (b > 110)
-    th = BAYER[np.arange(a.shape[0])[:, None] % 4, np.arange(a.shape[1])[None] % 4] * 150 + (55 if thing is True else 95) if thing else 128
+    th = BAYER[np.arange(a.shape[0])[:, None] % 4, np.arange(a.shape[1])[None] % 4] * 150 + (10 if thing == 'snow' else 55 if thing is True else 95) if thing else 128
     white = lum(a) > th
-    if foe:  # a black robot: the fill turns black, lines deep inside turn into light seams
-        deep = nd.distance_transform_edt(np.pad(a[..., 3] > 0, 1))[1:-1, 1:-1] > (3 if thing else 2.3)
-        white = ~white & deep & ~blue
-    a[..., :3] = np.where(white[..., None], PAPER if thing else (255, 255, 255), INK)
-    if not foe: a[..., :3] = np.where(blue[..., None], BLUE, a[..., :3])
+    fill = (CORAL if foe else (176, 196, 255)) if thing == 'team' else (255, 255, 255) if thing == 'snow' else PAPER if thing else CORAL if foe else (255, 255, 255)
+    a[..., :3] = np.where(white[..., None], fill, INK)
+    a[..., :3] = np.where(blue[..., None], INK if foe else BLUE, a[..., :3])
+    if foe and not thing:  # white faces and shields on red robots
+        h = a.shape[0]
+        face = np.zeros(a.shape[:2], bool); face[int(h * .16):int(h * .42)] = True
+        core = nd.distance_transform_edt(np.pad(a[..., 3] > 0, 1))[1:-1, 1:-1] > 4
+        a[..., :3] = np.where((white & face & core)[..., None], (255, 226, 214), a[..., :3])
     a = outline(a, INK)
-    return outline(a, PAPER) if foe and not thing else a  # a light rim keeps black robots apart
+    return outline(a, PAPER) if not thing else a  # a light rim keeps the men apart in a crowd
 
 
 def anchor(a):
@@ -162,7 +188,26 @@ for look in looks:
             else: k = H[name] * k0 / t.shape[0]
             for foe in ((0, 1) if r == 1 or name in ('ballista0', 'cauldron0') else (0,)):
                 foe_c = foe and look != 'sen'
-                out[name + ('f' if foe else 'o' if r == 1 or name in ('ballista0', 'cauldron0') else '')] = trim(finish(look, t, k, 'dark' if name[:4] in ('tree', 'bush') else True, foe if look == 'sen' else foe_c, pal2))
+                out[name + ('f' if foe else 'o' if r == 1 or name in ('ballista0', 'cauldron0') else '')] = trim(finish(look, t, k, 'dark' if name[:4] in ('tree', 'bush') else 'team' if r == 1 or name in ('ballista0', 'cauldron0') else True, foe if look == 'sen' else foe_c, pal2))
+    if look in MORE:
+        if look == 'robot':  # the black and white trees stay for the winter
+            for row, names in enumerate(THINGS):
+                for c, name in enumerate(names):
+                    if name[:4] in ('tree', 'bush'):
+                        t = things[row * 5 + c]
+                        out[name.replace('tree', 'snow') if name != 'bush' else 'snowbush'] = trim(finish(look, t, H[name] * k0 / t.shape[0], 'snow', 0, None))
+        extra = cells(load(look, 'd'), 5, 4, 700)
+        pal3 = pal_of([t for t in extra if t is not None], 72) if look == 'sen' else None
+        for r, row in enumerate(MORE[look]):
+            for c, name in enumerate(row):
+                t = extra[r * 5 + c]
+                if look == 'robot' and name == 'bloom1':  # white tulips: coral belongs to the enemy
+                    t = t.copy(); red = (t[..., 0] > 200) & (t[..., 1] < 140); t[red, :3] = 255
+                out[name] = trim(finish(look, t, HD[look][name] * k0 / t.shape[0], 'spot' if look == 'robot' else 'bright' if name[:5] in ('bloom', 'ivy', 'lily', 'reeds') else True, 0, pal3))
+        things[15], things[16] = (extra[17], extra[18]) if look == 'robot' else things[15:17]
+    for i in (0, 1):
+        t = things[15 + i]
+        out[f'hut{i}'] = trim(finish(look, t, 34 * k0 / t.shape[0], 'spot' if look == 'robot' else True, 0, pal2))
     # shelf packing
     W, x, y, sh_h, meta = 1024, 1, 1, 0, {}
     for n, a in sorted(out.items(), key=lambda e: -e[1].shape[0]):
@@ -197,4 +242,17 @@ for look in looks:
             q = Image.fromarray(q.astype(np.uint8))
             if look == 'sen': q = q.quantize(24, Image.MEDIANCUT, dither=0).convert('RGB')
             q.save(f'{OUT}{look}/tex-{n}.webp', quality=88, method=6, lossless=look == 'sen')
+    if look == 'sen':
+        t = Image.open(f'{SRC}sen-u.webp').convert('RGB')
+        for i, (n, px) in enumerate(dict(meadow=224, snow=224, rock=224, logs=96, planks=96, marsh=224).items()):
+            top = 100 if n == 'logs' else 4
+            q = np.array(t.crop((i % 3 * 512 + 4, i // 3 * 512 + top, i % 3 * 512 + 508, i // 3 * 512 + 508)).resize((px, px), Image.BOX)).astype(np.float32)
+            if n in ('logs', 'planks'): q = np.concatenate([q, q[:, ::-1]], 1)
+            else:
+                for ax in (0, 1):
+                    half = np.roll(q, px // 2, ax)
+                    d = np.abs(np.linspace(-1, 1, px)); m = np.clip((d - .7) / .25, 0, 1)
+                    m = m[:, None, None] if ax == 0 else m[None, :, None]
+                    q = q * (1 - m) + half * m
+            Image.fromarray(q.astype(np.uint8)).quantize(32, Image.MEDIANCUT, dither=0).convert('RGB').save(f'{OUT}{look}/tex-{n}.webp', method=6, lossless=True)
     print(look, atlas.shape, os.path.getsize(f'{OUT}{look}/atlas.webp') // 1024, 'kB')

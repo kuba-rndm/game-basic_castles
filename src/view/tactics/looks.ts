@@ -83,6 +83,7 @@ const classic: Look = {
 
 // ---------- the painted looks ----------
 
+type Ground = 'hill' | 'earth' | 'rock' | 'marsh' | 'water' | 'ford' | 'deck' | 'yard';
 interface Paint {
   ui: Ui;
   smooth: boolean;
@@ -91,19 +92,20 @@ interface Paint {
   /** Light edge of a wall, shade on its face, colour of cast shadows. */
   lit: string; face: string; cast: string; castAlpha: number;
   /** Edges of the ground layers. */
-  rim: Record<'yard' | 'earth' | 'water', string>;
+  rim: Record<Ground, string>;
   flag: [string, string, string];
   flagFoe: [string, string, string];
-  trees: string[];
+  /** Crowns by season: spring, summer, autumn, winter. */
+  trees: string[][];
 }
 const PAINT: Record<(typeof LOOKS)[number], Paint> = {
   sen: {
     smooth: false,
     line: '#2e2254', wood: ['#e0a878', '#a96f5c', '#6d4560'], hole: '#33214f',
     lit: '#fff3dc', face: 'rgba(116,82,160,', cast: '#6b4fa6', castAlpha: 0.42,
-    rim: { yard: '#8d74ae', earth: '#c98f9c', water: '#fbe6e6' },
+    rim: { yard: '#8d74ae', earth: '#c98f9c', water: '#fbe6e6', hill: '#fff0c4', rock: '#5d4a86', marsh: '#3f7f86', ford: '#fbe6e6', deck: '#4a2f55' },
     flag: ['#2558c8', '#5b93f2', '#17357f'], flagFoe: ['#d6344a', '#ff7f7a', '#7d1a44'],
-    trees: ['tree0', 'tree1', 'tree0', 'tree2', 'tree1', 'tree3', 'tree0'],
+    trees: [['tree2', 'tree0', 'cherry', 'tree2', 'tree1', 'cherry', 'tree0'], ['tree0', 'tree1', 'tree0', 'tree2', 'tree1', 'tree3', 'tree0'], ['tree3', 'tree2', 'tree3', 'tree1', 'tree3'], ['snow0', 'snow1', 'snow0']],
     ui: {
       ink: '#2e2254', cream: '#fff6ea', gold: '#ffd98a', own: '#3f7cf0', foe: '#e8465a',
       ownPlate: '#2851b4', ownPlateOn: '#4a86ee', foePlate: '#a8244a', ownBar: '#bfe0ff', foeBar: '#ffb9a8',
@@ -116,24 +118,24 @@ const PAINT: Record<(typeof LOOKS)[number], Paint> = {
     smooth: false,
     line: '#121114', wood: ['#f0eadd', '#121114', '#121114'], hole: '#121114',
     lit: '#f0eadd', face: 'rgba(18,17,20,', cast: '#121114', castAlpha: 1,
-    rim: { yard: '#121114', earth: '#f0eadd', water: '#121114' },
-    flag: ['#2b54ff', '#2b54ff', '#121114'], flagFoe: ['#121114', '#121114', '#121114'],
-    trees: ['tree0', 'tree2', 'tree1', 'tree3', 'tree0', 'tree2', 'tree3'],
+    rim: { yard: '#121114', earth: '#e9a94e', water: '#121114', hill: '#121114', rock: '#121114', marsh: '#121114', ford: '#121114', deck: '#121114' },
+    flag: ['#2b54ff', '#2b54ff', '#121114'], flagFoe: ['#ff5c5c', '#ff5c5c', '#121114'],
+    trees: [['tree0', 'tree3', 'tree0', 'tree1'], ['tree0', 'tree1', 'tree0', 'tree2', 'tree1', 'tree0'], ['tree2', 'tree3', 'tree2', 'tree1', 'tree2', 'tree0'], ['snow0', 'snow2', 'snow1', 'snow3']],
     ui: {
-      ink: '#121114', cream: '#ffffff', gold: '#ff2d78', own: '#2b54ff', foe: '#121114',
-      ownPlate: '#2b54ff', ownPlateOn: '#1a37c4', foePlate: '#121114', ownBar: '#ffffff', foeBar: '#ffffff',
-      sel: '#ff2d78', range: 'rgba(43,84,255,.9)', selFoe: '#ff2d78', bad: '#ff2d78', no: '#d8d2c6', outside: 'rgba(18,17,20,.3)', shadow: 'rgba(18,17,20,.0)',
-      dust: ['#121114', '#ffffff', '#ffffff'], chip: ['#121114', '#ffffff'], stone: ['#121114', '#ffffff', '#ffffff'],
-      smoke: ['#ffffff', '#ffffff', '#121114'], fire: ['#121114', '#ff2d78', '#ff2d78', '#ffffff', '#ffffff'],
+      ink: '#121114', cream: '#ffffff', gold: '#ffcd1c', own: '#2b54ff', foe: '#ff5c5c',
+      ownPlate: '#2b54ff', ownPlateOn: '#1a37c4', foePlate: '#e2383f', ownBar: '#ffffff', foeBar: '#ffffff',
+      sel: '#2b54ff', range: 'rgba(43,84,255,.9)', selFoe: '#e2383f', bad: '#ff5c5c', no: '#d8d2c6', outside: 'rgba(18,17,20,.3)', shadow: 'rgba(18,17,20,.0)',
+      dust: ['#121114', '#ffffff', '#ffe2a8'], chip: ['#121114', '#ffffff', '#c4763c'], stone: ['#121114', '#ffffff', '#ffffff'],
+      smoke: ['#ffffff', '#ffffff', '#121114'], fire: ['#121114', '#ff5c5c', '#ff5c5c', '#ffcd1c', '#ffffff'],
     },
   },
   papir: {
     smooth: true,
     line: '#0a2a55', wood: ['#eef2f6', '#b9c8d9', '#7f98b5'], hole: '#0a2244',
     lit: '#ffffff', face: 'rgba(10,38,84,', cast: '#04132e', castAlpha: 0.55,
-    rim: { yard: '#6f93bd', earth: '#5d7ea6', water: '#8fb0d2' },
+    rim: { yard: '#6f93bd', earth: '#5d7ea6', water: '#8fb0d2', hill: '#7fa3cc', rock: '#a9bfd6', marsh: '#5d86a8', ford: '#a9c6e2', deck: '#cfdbe7' },
     flag: ['#f4f7fa', '#ffffff', '#b9c8d9'], flagFoe: ['#e85448', '#ff8a78', '#a52a34'],
-    trees: ['tree0', 'tree1', 'tree2', 'tree0', 'tree3', 'tree1', 'tree0'],
+    trees: [['tree0', 'tree1', 'tree2', 'tree0', 'tree3', 'tree1', 'tree0']],
     ui: {
       ink: '#08254a', cream: '#f6f9fc', gold: '#ffe07a', own: '#f6f9fc', foe: '#f0604f',
       ownPlate: '#2f69ad', ownPlateOn: '#5b98dc', foePlate: '#c23a3c', ownBar: '#f6f9fc', foeBar: '#ffd0c4',
@@ -144,6 +146,8 @@ const PAINT: Record<(typeof LOOKS)[number], Paint> = {
   },
 };
 /** Cut pieces of the atlas and the surfaces, loaded before the battle opens. */
+/** Which look each battle wears: the three take turns through the menu. */
+export const LOOK_OF: Record<string, LookId> = Object.fromEntries(['brno', 'torquilstone', 'karlstejn', 'gaillard', 'troja', 'orleans', 'alesia', 'konstantinopol', 'vitkov', 'field', 'mill', 'duke'].map((b, i) => [b, (['robot', 'papir', 'sen'] as const)[i % 3]]));
 interface Kit { r: number; s: Record<string, Sprite>; tex: Record<string, HTMLCanvasElement> }
 
 const image = (src: string): Promise<HTMLImageElement> => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(`Missing picture ${src}`)); i.src = src; });
@@ -158,13 +162,13 @@ export async function loadLook(id: string): Promise<Look> {
   const kit: Kit = { r: meta.r, s: {}, tex: {} };
   for (const [n, [x, y, w, h, ax, ay]] of Object.entries(meta.s)) kit.s[n] = { cv: copy(atlas, x, y, w, h), ax, ay, k: 1 / meta.r };
   if (look === 'robot') kit.tex = robotTextures();
-  else await Promise.all(['grass', 'yard', 'earth', 'face', 'top', 'water'].map(async (n) => { const i = await image(`${dir}tex-${n}.webp`); kit.tex[n] = copy(i, 0, 0, i.width, i.height); }));
+  else await Promise.all(['grass', 'yard', 'earth', 'face', 'top', 'water', ...(look === 'sen' ? ['meadow', 'snow', 'rock', 'logs', 'planks', 'marsh'] : [])].map(async (n) => { const i = await image(`${dir}tex-${n}.webp`); kit.tex[n] = copy(i, 0, 0, i.width, i.height); }));
   return makeLook(look, kit);
 }
 
 const PAPER = '#f0eadd';
 const INK = '#121114';
-/** Black ink on paper: every surface is a rhythm of lines and dots. */
+/** Black ink and a few flat colours on paper: every surface is a rhythm of lines and dots. */
 function robotTextures(): Record<string, HTMLCanvasElement> {
   const make = (w: number, h: number, f: (d: (x: number, y: number, ww?: number, hh?: number) => void) => void, bg = PAPER) => {
     const c = mkCanvas(w, h);
@@ -175,11 +179,22 @@ function robotTextures(): Record<string, HTMLCanvasElement> {
     f((x, y, ww = 1, hh = 1) => { g.fillRect(((x % w) + w) % w, ((y % h) + h) % h, ww, hh); });
     return c;
   };
+  const tufts = (d: (x: number, y: number, ww?: number, hh?: number) => void) => {
+    for (let i = 0; i < 26; i++) { const x = Math.floor(hash2(i, 1) * 250); const y = Math.floor(hash2(i, 2) * 250); if (i % 3 === 0) { d(x, y - 4, 1, 4); d(x - 2, y - 3, 1, 2); d(x - 3, y - 4); d(x + 2, y - 3, 1, 2); d(x + 3, y - 4); } else d(x, y, i % 3 === 1 ? 2 : 1, 1); }
+  };
   return {
-    grass: make(256, 256, (d) => {
-      for (let i = 0; i < 26; i++) { const x = Math.floor(hash2(i, 1) * 250); const y = Math.floor(hash2(i, 2) * 250); if (i % 3 === 0) { d(x, y - 4, 1, 4); d(x - 2, y - 3, 1, 2); d(x - 3, y - 4); d(x + 2, y - 3, 1, 2); d(x + 3, y - 4); } else d(x, y, i % 3 === 1 ? 2 : 1, 1); }
-    }),
-    earth: make(128, 128, (d) => { for (let y = 0; y < 128; y += 4) for (let x = 0; x < 128; x += 4) if (hash2(x, y, 3) > 0.42) d(x + (y % 8 ? 2 : 0), y); }),
+    grass: make(256, 256, tufts),
+    meadow: make(256, 256, tufts, '#cdeccf'),
+    hill: make(256, 256, (d) => { tufts(d); for (let i = 0; i < 40; i++) d(Math.floor(hash2(i, 21) * 250), Math.floor(hash2(i, 22) * 250), 5); }, '#b4e3bd'),
+    snow: make(256, 256, (d) => { for (let i = 0; i < 24; i++) d(Math.floor(hash2(i, 1) * 250), Math.floor(hash2(i, 2) * 250), i % 3 ? 2 : 6); }, '#ffffff'),
+    drift: make(256, 256, (d) => { for (let i = 0; i < 20; i++) d(Math.floor(hash2(i, 5) * 250), Math.floor(hash2(i, 6) * 250), 4); }, '#dbe6ff'),
+    earth: make(128, 128, (d) => { for (let y = 0; y < 128; y += 4) for (let x = 0; x < 128; x += 4) if (hash2(x, y, 3) > 0.78) d(x + (y % 8 ? 2 : 0), y); }, '#ffe2a8'),
+    rock: make(128, 128, (d) => { for (let y = 0; y < 128; y += 2) for (let x = 0; x < 128; x += 2) { const v = (y + Math.round(Math.sin(x / 9) * 4 + Math.sin(x / 23) * 6) + 128) % 18; if (v < 2) d(x, y, 2, 2); else if (v < 9 - hash2(x >> 3, y >> 4, 3) * 6) d(x + (y % 4 ? 1 : 0), y); } }, '#ffffff'),
+    marsh: make(128, 128, (d) => { for (let i = 0; i < 30; i++) { const x = Math.floor(hash2(i, 11) * 120); const y = Math.floor(hash2(i, 12) * 120); if (i % 2) d(x, y, 7); else { d(x, y, 1, 5); d(x + 2, y - 2, 1, 7); d(x + 4, y + 1, 1, 4); } } }, '#8fd6b4'),
+    ford: make(128, 64, (d) => { for (let i = 0; i < 16; i++) { const x = Math.floor(hash2(i, 13) * 116); const y = Math.floor(hash2(i, 14) * 56); d(x, y, 9); d(x, y + 5, 9); d(x - 1, y + 1, 1, 4); d(x + 9, y + 1, 1, 4); } }, '#cfe0ff'),
+    deck: make(96, 96, (d) => { for (let y = 0; y < 96; y += 8) { d(0, y, 96); for (let i = 0; i < 3; i++) d(Math.floor(hash2(i, y, 3) * 90), y + 3, 8); d(2, y + 4, 2, 2); } }, '#ffcd1c'),
+    planks: make(96, 96, (d) => { for (let y = 0; y < 96; y += 8) { d(0, y, 96); d((y * 5) % 90, y, 1, 8); d((y * 5) % 90 + 4, y + 3, 2, 2); } }, '#f0b878'),
+    logs: make(96, 96, (d) => { for (let x = 0; x < 96; x += 10) { d(x, 0, 1, 96); for (let y = 0; y < 96; y += 2) { d(x + 8 - (y % 4 ? 1 : 0), y); if (y % 4) d(x + 9, y); } } for (const y of [12, 13, 38, 39]) d(0, y, 96); }, '#e09a58'),
     yard: make(192, 96, (d) => {
       for (let r = 0; r < 8; r++) for (let i = 0; i < 12; i++) { const x = i * 16 + (r % 2) * 8; const y = r * 12; if (hash2(i, r, 4) > 0.3) d(x + 2, y, 12); if (hash2(i, r, 5) > 0.35) d(x, y + 2, 1, 8); if (hash2(i, r, 6) > 0.86) for (let k = 0; k < 5; k++) d(x + 4 + (k % 3) * 3, y + 4 + (k >> 1) * 3); }
     }),
@@ -193,7 +208,7 @@ function robotTextures(): Record<string, HTMLCanvasElement> {
       }
     }),
     top: make(96, 96, (d) => { for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) { for (let k = 0; k < 24; k += 3) { d(i * 24 + k, r * 24); d(i * 24 + (r % 2) * 12, r * 24 + k); } if (hash2(i, r, 8) > 0.6) { d(i * 24 + 9, r * 24 + 13, 3); d(i * 24 + 12, r * 24 + 12); } } }),
-    water: make(128, 64, (d) => { for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) if (Math.abs(((y + Math.round(Math.sin(x / 10.2) * 3)) % 8) - 4) > 2.4 || hash2(x >> 3, y >> 2, 9) > 0.8) d(x, y); }),
+    water: make(256, 128, (d) => { for (let i = 0; i < 34; i++) { const x = Math.floor(hash2(i, 15) * 240); const y = Math.floor(hash2(i, 16) * 30) * 4; for (let q = 0; q < (i % 3 ? 2 : 3); q++) { d(x + q * 8, y, 4); d(x + q * 8 + 4, y - 1, 1); d(x + q * 8 + 5, y - 2, 2); d(x + q * 8 + 7, y - 1, 1); } } }, '#8fb4ff'),
   };
 }
 
@@ -228,7 +243,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
   const px = 1 / R;
 
   function wall(s: TacState, t: number, wood: boolean, winter: boolean): Item {
-    void wood; void winter;
+    const [faceT, topT] = wood && kit.tex.logs ? [kit.tex.logs, kit.tex.planks] : [kit.tex.face, kit.tex.top];
     const c = s.tiles[t];
     const h = wallH(c);
     const M = 7;
@@ -250,12 +265,25 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
     const [x0, x1] = [M - (w && !tower ? 0 : o), M + T + (e && !tower ? 0 : o)];
     const [y0, y1] = [M - o, M + T + (so ? 0 : o)];
     // Top: slabs with a lit edge.
-    fill(g, kit.tex.top, x0, y0, x1 - x0, y1 - y0, X + x0, Y + y0);
+    fill(g, topT, x0, y0, x1 - x0, y1 - y0, X + x0, Y + y0);
+    if (robot && tower) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ffd84a'; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.globalCompositeOperation = 'source-over'; }
+    if (winter) { // snow lies along the edges of the walk
+      g.fillStyle = robot ? '#ffffff' : 'rgba(255,255,255,.88)';
+      for (let x = x0; x < x1; x += px * 2) { const d = 3 + vnoise((X + x) / 6, ty, 5) * 6; g.fillRect(x, y0, px * 2, d); if (so) continue; const q = 1 + vnoise((X + x) / 5, ty, 8) * 4; g.fillRect(x, y1 - q, px * 2, q); }
+    }
     if (!robot) { g.fillStyle = P.face + '0.1)'; g.fillRect(x0, y0, x1 - x0, y1 - y0); }
     if (!so) {
       // Face, darker towards the ground.
       const fh = h - o + (tower ? 3 : 0);
-      fill(g, kit.tex.face, x0, y1, x1 - x0, fh, X + x0 + (ty * 37) % 48, 0);
+      fill(g, faceT, x0, y1, x1 - x0, fh, X + x0 + (ty * 37) % 48, 0);
+      if (id === 'sen') { // morning sun on the upper stones, violet towards the ground
+        const w0 = g.createLinearGradient(0, y1, 0, y1 + fh);
+        w0.addColorStop(0, 'rgba(255,196,150,.42)');
+        w0.addColorStop(0.5, 'rgba(255,170,190,.12)');
+        w0.addColorStop(1, 'rgba(120,80,190,0)');
+        g.fillStyle = w0;
+        g.fillRect(x0, y1, x1 - x0, fh);
+      }
       if (!robot) {
         const q = g.createLinearGradient(0, y1, 0, y1 + fh);
         q.addColorStop(0, P.face + '0.02)');
@@ -283,6 +311,8 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
         if (tower) { g.fillRect(sx - 2.5, y1 + 8.5, 5, 2); }
       }
       crack(g, x0, y1, x1 - x0, fh, t, wear);
+      if (kit.s.ivy && !wood && !isGate(s, t) && wear < 0.5 && hash2(tx, ty, 19) > (winter ? 1 : 0.55)) put(g, kit.s.ivy, M + T / 2 + hash2(tx, ty, 20) * 6 - 3, y1 + 15 + hash2(tx, ty, 21) * 3);
+      if (tower && !wood && id !== 'papir') banner(g, M + T / 2, y1 + 15, s.player === 'def');
       // Outline at the foot.
       g.fillStyle = P.line;
       if (!paper) g.fillRect(x0, y1 + fh - px, x1 - x0, px);
@@ -305,12 +335,23 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
     const hit = (q: number) => wear > 0.25 && hash2(q, t, 33) < wear * 0.85;
     // Battlements: a lit top and a face; the southern row is a picture of its own, drawn over the men behind it.
     const merlon = (gg: CanvasRenderingContext2D, x: number, y: number, ww: number, dep: number, up: number) => {
+      if (wood) { // pointed logs
+        for (let i = 0; i < ww - 1; i += 3) for (let j = 0; j < up + dep + 2; j += px) {
+          const half = Math.min(1.5, (j + px) * 0.6);
+          gg.fillStyle = P.line;
+          gg.fillRect(x + i + 1.5 - half, y - up - 2 + j, half * 2, px);
+          if (half < 1) continue;
+          gg.fillStyle = winter && j < 3 ? '#ffffff' : robot ? '#e09a58' : j < 3 ? '#ffd9a8' : '#c08262';
+          gg.fillRect(x + i + 1.5 - half + px, y - up - 2 + j, half * 2 - 2 * px, px);
+        }
+        return;
+      }
       gg.fillStyle = P.line;
       if (!paper) gg.fillRect(x - px, y - up - px, ww + 2 * px, dep + up + 2 * px);
       else { gg.fillStyle = P.face + '0.35)'; gg.fillRect(x + 1, y - up + 1, ww + 1, dep + up + 1); }
       fill(gg, kit.tex.face, x, y + dep - up, ww, up, X + x + 5, 3);
       if (!robot) { gg.fillStyle = P.face + '0.12)'; gg.fillRect(x, y + dep - up, ww, up); }
-      gg.fillStyle = robot ? PAPER : id === 'sen' ? '#ffe6cc' : '#eef3f8';
+      gg.fillStyle = winter ? '#ffffff' : robot ? PAPER : id === 'sen' ? '#ffe6cc' : '#eef3f8';
       gg.fillRect(x, y - up, ww, dep);
       gg.fillStyle = robot ? INK : P.lit;
       gg.fillRect(x, robot ? y - up + dep - px : y - up, ww, px);
@@ -331,6 +372,24 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
     if (isGate(s, t)) gate(g, s, t, M, h, so, n);
     return { cv, ax: M * R, ay: (h + M) * R, k, x: X, y: Y, z: Y, tile: t, front };
   }
+  /** A long banner of the garrison on the face of a tower. */
+  function banner(g: CanvasRenderingContext2D, x: number, y: number, mine: boolean): void {
+    const [c0, c1, c2] = mine ? P.flag : P.flagFoe;
+    const h = 14;
+    for (let i = -4 * R; i < 4 * R; i++) {
+      const u = i / R;
+      const l = h - (robot ? Math.abs(u) > 2 ? 0 : 3 : 3.5 - Math.abs(u));
+      g.fillStyle = P.line;
+      g.fillRect(x + u, y - 1, px, l + 1 + px);
+      if (i === -4 * R || i === 4 * R - 1) continue;
+      g.fillStyle = robot ? c0 : u < -2 ? c1 : u > 2 ? c2 : c0;
+      g.fillRect(x + u, y, px, l - px);
+    }
+    g.fillStyle = P.ui.cream;
+    g.fillRect(x - 1.5, y + 3, 3, 5);
+    g.fillRect(x - 2.5, y + 3, 1, 1.5);
+    g.fillRect(x + 1.5, y + 3, 1, 1.5);
+  }
   function crack(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, t: number, wear: number): void {
     if (wear < 0.12 || h < 6) return;
     g.fillStyle = P.hole;
@@ -342,7 +401,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
   }
   function boards(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
     for (let i = 0; i < w; i += 3) {
-      g.fillStyle = robot ? PAPER : P.wood[(i / 3) % 2 ? 1 : 0];
+      g.fillStyle = robot ? '#e09a58' : P.wood[(i / 3) % 2 ? 1 : 0];
       if (id === 'sen') g.fillStyle = (i / 3) % 2 ? '#a96f5c' : '#bd8168';
       g.fillRect(x + i, y, Math.min(3, w - i), h);
       g.fillStyle = robot ? INK : P.wood[2];
@@ -429,8 +488,11 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
     return { cv, k, ax: 0, ay: 0, x: L, y: Q, z: dy > 0 ? gy * T + 1 : dy < 0 ? wy * T - 1 : gy * T + 1, tile: l.w };
   }
 
-  function paintWorld(s: TacState, o: { season: number }): World {
-    void o;
+  function paintWorld(s: TacState, o: { season: number; wood: boolean; tents: boolean }): World {
+    const winter = o.season === 3 && !paper;
+    const crowns = P.trees[Math.min(o.season, P.trees.length - 1)];
+    lights = [];
+    glints = [];
     const G = 2; // the ground is painted at twice the map size, whatever the sprites are
     const W = (s.w + 2 * PAD) * T;
     const H = (s.h + 2 * PAD) * T;
@@ -440,17 +502,20 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
     const seed = s.w * 7 + s.h * 13;
     const tile = (tx: number, ty: number) => s.tiles[clamp(ty, 0, s.h - 1) * s.w + clamp(tx, 0, s.w - 1)];
     const depth = (tx: number, ty: number) => s.depth[clamp(ty, 0, s.h - 1) * s.w + clamp(tx, 0, s.w - 1)] > 0;
+    /** A road with water on both sides is a bridge or a pier. */
+    const over = (tx: number, ty: number) => { const side = (d: number) => [1, 2, 3].map((i) => tile(tx + i * d, ty)).find((c) => c !== '=') === '~'; return side(-1) && side(1); };
     const kindAt = (x: number, y: number): string => {
       const [tx, ty] = [Math.floor(x / T), Math.floor(y / T)];
       const c = tile(tx, ty);
       if ('#OGL'.includes(c)) return 'yard';
       if (c === '+' || ('HF'.includes(c) && depth(tx, ty))) return 'yard';
-      if (c === '=' || c === '^') return 'earth';
+      if (c === '=') return over(tx, ty) ? 'deck' : 'earth';
       if (c === ',') return 'rough';
-      return '~%m'.includes(c) ? 'water' : 'grass';
+      return ({ '~': 'water', '%': 'ford', m: 'marsh', h: 'hill', '^': 'rock' } as Record<string, string>)[c] ?? (c === 'F' && [tile(tx + 1, ty), tile(tx - 1, ty)].includes('h') ? 'hill' : 'grass');
     };
     // Which surface is where: tile borders pushed about by noise, so nothing on the ground is square.
-    const kinds: string[] = ['earth', 'water', 'yard'];
+    const kinds: Ground[] = ['hill', 'earth', 'rock', 'marsh', 'water', 'ford', 'deck', 'yard'];
+    const used = new Set<Ground>();
     const masks = kinds.map(() => { const c = mkCanvas(W, H); return { c, d: new ImageData(W, H) }; });
     const amp = paper ? 9 : 12;
     for (let py = 0; py < H; py++) for (let qx = 0; qx < W; qx++) {
@@ -459,20 +524,48 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       const b = (vnoise(x / 11, y / 11, seed + 9) - 0.5) * amp + (vnoise(x / 4, y / 4, seed + 13) - 0.5) * amp * 0.35;
       const hard = kindAt(x, y);
       let c = kindAt(x + a, y + b);
+      if (c === 'hill' || hard === 'hill') { const big = kindAt(x + a + (vnoise(x / 40, y / 40, seed + 50) - 0.5) * 44, y + b + (vnoise(x / 40, y / 40, seed + 51) - 0.5) * 44); if (big === 'hill' || (c === 'hill' && big === 'grass')) c = big; }
       if (c === 'yard' && hard !== 'yard' && '#OGL'.includes(tile(Math.floor((x + a) / T), Math.floor((y + b) / T)))) c = hard;
       if (c === 'rough') c = fbm(x / 26, y / 26, seed + 40) > 0.54 ? 'earth' : 'grass';
-      const i = kinds.indexOf(c);
-      if (i >= 0) masks[i].d.data[(py * W + qx) * 4 + 3] = 255;
+      if (c === 'deck' || hard === 'deck') c = hard;
+      const i = kinds.indexOf(c as Ground);
+      if (i < 0) continue;
+      used.add(kinds[i]);
+      masks[i].d.data[(py * W + qx) * 4 + 3] = 255;
     }
     masks.forEach((m) => m.c.getContext('2d')!.putImageData(m.d, 0, 0));
     const tiled = (tex: HTMLCanvasElement): HTMLCanvasElement => { const c = mkCanvas(W * G, H * G); const q = c.getContext('2d')!; q.fillStyle = q.createPattern(tex, 'repeat')!; q.fillRect(0, 0, c.width, c.height); return c; };
     g.imageSmoothingEnabled = P.smooth;
-    g.drawImage(tiled(kit.tex.grass), 0, 0);
+    const tex: Record<string, HTMLCanvasElement> = { ...kit.tex, grass: winter ? kit.tex.snow : kit.tex.grass };
+    tex.hill ??= winter ? kit.tex.snow : kit.tex.meadow ?? kit.tex.grass;
+    if (winter && robot) tex.hill = kit.tex.drift;
+    tex.rock ??= kit.tex.yard;
+    tex.marsh ??= kit.tex.water;
+    tex.ford ??= kit.tex.water;
+    tex.deck ??= kit.tex.planks ?? kit.tex.yard;
+    g.drawImage(tiled(tex.grass), 0, 0);
+    // Richer meadow in drifts over the plain grass.
+    const rich = winter ? kit.tex.drift : kit.tex.meadow;
+    if (rich) {
+      const c = mkCanvas(W, H);
+      const m = new ImageData(W, H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const v = fbm(x / 60, y / 60, seed + 23) + (robot ? 0 : (hash2(x, y, 4) - 0.5) * 0.1);
+        if (v > (robot ? 0.53 : 0.5)) m.data[(y * W + x) * 4 + 3] = 255;
+      }
+      c.getContext('2d')!.putImageData(m, 0, 0);
+      const l = tiled(rich);
+      const q = l.getContext('2d')!;
+      q.globalCompositeOperation = 'destination-in';
+      q.imageSmoothingEnabled = false;
+      q.drawImage(c, 0, 0, W * G, H * G);
+      g.drawImage(l, 0, 0);
+    }
     // Broad patches of light and shade keep the meadow from looking like wallpaper.
     if (!robot) {
       const [mw, mh] = [Math.ceil(W / 4), Math.ceil(H / 4)];
       const m = new ImageData(mw, mh);
-      const tones = id === 'sen' ? [[60, 120, 190, 70], [40, 170, 170, 44], [0, 0, 0, 0], [255, 226, 130, 58], [255, 170, 200, 84]] : [[2, 12, 36, 120], [4, 20, 50, 60], [0, 0, 0, 0], [70, 120, 180, 34], [110, 160, 210, 52]];
+      const tones = winter ? [[120, 110, 220, 60], [150, 170, 240, 40], [0, 0, 0, 0], [255, 214, 226, 60], [255, 226, 200, 70]] : id === 'sen' ? [[60, 120, 190, 70], [40, 170, 170, 44], [0, 0, 0, 0], [255, 226, 130, 58], [255, 170, 200, 84]] : [[2, 12, 36, 120], [4, 20, 50, 60], [0, 0, 0, 0], [70, 120, 180, 34], [110, 160, 210, 52]];
       for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
         const v = fbm(x / 26, y / 26, seed + 70) * 1.7 - 0.35 + (hash2(x, y, 2) - 0.5) * (paper ? 0.02 : 0.12);
         const q = tones[clamp(Math.floor(v * 5), 0, 4)];
@@ -485,18 +578,35 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       g.imageSmoothingEnabled = P.smooth;
     }
     masks.forEach((m, i) => {
-      const n = kinds[i] as 'earth' | 'water' | 'yard';
+      const n = kinds[i];
+      if (!used.has(n)) return;
       const tint = (color: string) => W0.silhouette(m.c, color);
       const rim = tint(P.rim[n]);
       if (paper) { // every surface is a sheet of paper laid on the one below
         g.save(); g.globalAlpha = 0.5; g.filter = 'blur(6px)'; g.drawImage(tint('#020c22'), 5, 8, W * G, H * G); g.restore();
         g.drawImage(rim, 0, -1, W * G, H * G);
       } else for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(rim, a * 2, b * 2, W * G, H * G);
-      const layer = tiled(kit.tex[n]);
+      if (n === 'hill' || n === 'rock') { // raised ground: its side falls away to the south
+        const side = tint(n === 'rock' ? (robot ? INK : '#6a5590') : robot ? '#58b880' : paper ? '#123c70' : winter ? '#9288cc' : '#4f8f96');
+        const foot = tint(P.line);
+        const up = n === 'rock' ? 9 : 5;
+        if (!paper) g.drawImage(foot, 0, (up + 1) * 2, W * G, H * G);
+        for (let d = up; d > 0; d--) g.drawImage(side, 0, d * 2, W * G, H * G);
+      }
+      const layer = tiled(tex[n]);
       const q = layer.getContext('2d')!;
       q.globalCompositeOperation = 'destination-in';
       q.imageSmoothingEnabled = P.smooth;
       q.drawImage(m.c, 0, 0, W * G, H * G);
+      const wash = (color: string) => { q.globalCompositeOperation = 'source-atop'; q.fillStyle = color; q.fillRect(0, 0, W * G, H * G); };
+      if (winter && !robot && n === 'hill') wash('rgba(255,255,255,.45)');
+      if (paper && n === 'hill') wash('rgba(96,146,200,.42)');
+      if (paper && n === 'water') wash('rgba(34,96,168,.34)');
+      if (paper && n === 'marsh') wash('rgba(30,92,104,.55)');
+      if (paper && n === 'ford') wash('rgba(150,190,228,.45)');
+      if (id === 'sen' && n === 'ford') wash('rgba(255,236,236,.42)');
+      if (winter && n === 'water') wash(robot ? 'rgba(255,255,255,.45)' : 'rgba(214,220,255,.38)');
+      if (winter && (n === 'earth' || n === 'yard' || n === 'marsh')) wash('rgba(238,240,255,.42)');
       if (n === 'yard' && id === 'sen') { q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(178,110,214,.16)'; q.fillRect(0, 0, W * G, H * G); }
       if (n === 'earth' && paper) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(30,78,138,.55)'; q.fillRect(0, 0, W * G, H * G); }
       g.drawImage(layer, 0, 0);
@@ -526,7 +636,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       q.restore();
     };
     const items: Item[] = [];
-    const add = (name: string, x: number, y: number, z = y) => { const p = kit.s[name]; items.push({ ...p, x: Math.round(x), y: Math.round(y), z, tile: -1 }); spriteShadow(p, x, y); };
+    const add = (name: string, x: number, y: number, z = y) => { const p = kit.s[name]; if (!p) return; items.push({ ...p, x: Math.round(x), y: Math.round(y), z, tile: -1 }); spriteShadow(p, x, y); };
     // Trees: one crown per tile, some beyond the edge so the map does not end with a line.
     for (let ty = -PAD; ty < s.h + PAD; ty++) for (let tx = -PAD; tx < s.w + PAD; tx++) {
       const inside = tx >= 0 && ty >= 0 && tx < s.w && ty < s.h;
@@ -534,17 +644,42 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       const r = hash2(tx, ty, 41);
       const [jx, jy] = [hash2(tx, ty, 50) * 10 - 5, hash2(tx, ty, 60) * 8 - 4];
       const [x, y] = [tx * T + T / 2 + jx, ty * T + T * 0.72 + jy];
-      const name = P.trees[Math.floor(hash2(tx, ty, 80) * P.trees.length)];
+      const wet = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => '~m'.includes(tile(tx + a, ty + b)));
+      let name = crowns[Math.floor(hash2(tx, ty, 80) * crowns.length)];
+      if (wet && kit.s.willow && !winter) name = 'willow';
       if (inside) {
-        if (c === 'T') { if (r < 0.2) { add('bush', x - 6, y); add('bush', x + 7, y + 6); } else add(name, x, y); }
-        else if ((c === '.' || c === ',') && r > (paper ? 0.93 : 0.88)) scatter(hash2(tx, ty, 90) > 0.35 ? 'decor0' : 'decor1', x, y);
+        if (c === 'T') { if (r < 0.2) { add(winter ? 'snowbush' : 'bush', x - 6, y); add(winter ? 'snowbush' : 'bush', x + 7, y + 6); } else add(name, x, y); }
+        else if (c === '^') { if (kit.s.crag && !isUp(s, clamp(ty + 1, 0, s.h - 1) * s.w + tx) && tile(tx, ty + 1) === '^' && r > 0.72) add(r > 0.9 ? 'crag' : r > 0.8 ? 'rocks' : 'boulder', x, y); }
+        else if (c === 'm') { if (kit.s.reeds && r > 0.45) scatter('reeds', x, y); if (kit.s.lily && r < 0.3) scatter('lily', x, y); if (!kit.s.reeds && r > 0.6) scatter('decor0', x, y); }
+        else if (c === '~') { if (kit.s.lily && !winter && r > 0.86 && nearLand(tx, ty)) scatter('lily', x, y); else if (r < 0.5) glints.push([x, y]); }
+        else if ('.,h'.includes(c) && kit.s.bloom0 && !winter && vnoise(tx / 3.2, ty / 3.2, seed + 31) > (robot ? 0.74 : 0.67)) { // drifts of flowers, not a grid of them
+          if (wet) scatter('reeds', x, y);
+          else for (let i = 0; i < (robot ? 2 : 3); i++) if (hash2(tx, ty, 92 + i) > 0.35) scatter(flower(vnoise(tx / 4, ty / 4, seed + 37) * 0.7 + hash2(tx, i, 91) * 0.3), tx * T + hash2(tx, ty, 95 + i) * T, ty * T + ((i + hash2(tx, ty, 98 + i)) * T) / 3 + 6);
+        } else if ('.,h'.includes(c) && kit.s.bloom0 && !winter && r > 0.95) scatter(wet ? 'reeds' : flower(hash2(tx, ty, 91)), x, y);
+        else if ('.,'.includes(c) && winter && r > 0.965) scatter('snowbush', x, y);
+        else if (c === '+' && r > 0.965 && kit.s.gears) scatter('gears', x, y);
+        else if ((c === '.' || c === ',' || c === 'h') && r > (paper ? 0.93 : winter ? 0.965 : 0.9)) scatter(hash2(tx, ty, 90) > (winter ? 1 : 0.35) ? 'decor0' : 'decor1', x, y);
       } else if ('.T,'.includes(c) && vnoise(tx / 3.1, ty / 3.1, seed) > 0.36 && r > 0.38) add(name, x, y);
     }
+    function nearLand(tx: number, ty: number): boolean { return [[2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => '.,h'.includes(tile(tx + a, ty + b))); }
+    function flower(v: number): string { return robot ? (v > 0.5 ? 'bloom0' : 'bloom1') : v > 0.36 ? 'bloom0' : v > 0.12 ? 'bloom1' : 'bloom2'; }
+    // Lamps along the roads and beside the gates, fires in the camps.
+    if (kit.s.lamp) s.tiles.forEach((c, t) => {
+      const [tx, ty] = [t % s.w, Math.floor(t / s.w)];
+      if (c !== '.' && c !== ',' && c !== 'h') return;
+      const road = [[1, 0], [-1, 0], [0, -1], [0, 1]].some(([a, b]) => tile(tx + a, ty + b) === '=');
+      if (!road || (tx + ty * 3) % 7 || over(tx, ty)) return;
+      const [x, y] = [tx * T + T / 2, ty * T + T * 0.6];
+      add('lamp', x, y);
+      lights.push([x + (robot ? 8 : 0), y - (robot ? 22 : 18), 34]);
+    });
     function scatter(name: string, x: number, y: number): void {
       const p = kit.s[name];
+      if (!p) return;
       g.save(); g.setTransform(G, 0, 0, G, off * G, off * G); g.imageSmoothingEnabled = P.smooth; if (paper) g.globalAlpha = 0.7; put(g, p, Math.round(x), Math.round(y)); g.restore();
     }
     // Houses: blocks of H tiles filled with barns three tiles wide, houses two wide, and carts in the gaps.
+    const r1 = (t: number) => !s.tiles[t + 1]?.includes('H') && !s.tiles[t - 1]?.includes('H') && s.depth[t] === 0;
     const done = new Set<number>();
     s.tiles.forEach((c, t) => {
       if (c !== 'H' || done.has(t)) return;
@@ -555,10 +690,18 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       let h = 1;
       while (h < 2 && t + h * s.w < s.tiles.length && Array.from({ length: w }, (_, i) => free(t + h * s.w + i)).every(Boolean)) h++;
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) done.add(t + j * s.w + i);
-      const name = w === 3 ? 'barn' : w === 2 ? (hash2(t, 3) > 0.5 ? 'house0' : 'house1') : hash2(t, 4) > 0.5 ? 'cart' : 'barrel';
+      const [cx, cy] = [(t % s.w) * T + (w * T) / 2, (Math.floor(t / s.w) + h) * T];
+      let name = w === 3 ? 'barn' : w === 2 ? (hash2(t, 3) > 0.5 ? 'house0' : 'house1') : hash2(t, 4) > 0.5 ? 'cart' : 'barrel';
+      if (o.tents && kit.s.tento) { // the camp belongs to whoever stands nearest at the start
+        let [best, mine] = [1e9, true];
+        for (const q of s.squads) { const d = Math.hypot(q.x - cx, q.y - cy); if (d < best) { best = d; mine = q.side === s.player; } }
+        name = mine ? 'tento' : 'tentf';
+        if (hash2(t, 5) > 0.5) { add('fire', cx - 18, cy + 10); lights.push([cx - 18, cy + 6, 40]); }
+      } else if (w === 1 && h === 1 && kit.s.hut0 && r1(t)) name = hash2(t, 6) > 0.5 ? 'hut0' : 'hut1';
+      else if (w === 1 && kit.s.well && hash2(t, 7) > 0.6) name = 'well';
+      if (w > 1 || name.startsWith('hut')) lights.push([cx, cy - 8, paper ? 20 : 26]);
       const p = kit.s[name];
-      const x = (t % s.w) * T + (w * T) / 2;
-      const y = (Math.floor(t / s.w) + h) * T;
+      const [x, y] = [cx, cy];
       items.push({ ...p, ax: p.cv.width / 2, x, y: y - 1, z: y - 1, tile: t });
       spriteShadow({ ...p, ax: p.cv.width / 2 }, x, y - 1);
     });
@@ -580,7 +723,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
     g.drawImage(sh, 0, 0);
     g.restore();
     const walls = new Map<number, Item>();
-    s.tiles.forEach((_, t) => { if (isUp(s, t)) walls.set(t, wall(s, t, false, false)); });
+    s.tiles.forEach((_, t) => { if (isUp(s, t)) { walls.set(t, wall(s, t, o.wood, winter)); if ((s.tiles[t] === 'O' || isGate(s, t)) && !robot) lights.push([(t % s.w) * T + T / 2, Math.floor(t / s.w) * T + T - 6, isGate(s, t) ? 40 : 26]); } });
     if (id === 'sen') { // low mist outside the walls, thicker towards the edge of the world
       const [mw, mh] = [Math.ceil(W / 6), Math.ceil(H / 6)];
       const m = new ImageData(mw, mh);
@@ -599,6 +742,9 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
     return { ground, items, walls, k: 1 / G };
   }
 
+  /** Warm lights and glints on the water, in map pixels, for the air above the picture. */
+  let lights: [number, number, number][] = [];
+  let glints: [number, number][] = [];
   let mist: HTMLCanvasElement | null = null;
   let mistSize = [0, 0];
   function man(g: CanvasRenderingContext2D, kind: TacKind, _c: string, mine: boolean, mid: number, f: number, x: number, y: number, flip: boolean): void {
@@ -674,6 +820,16 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
 
   const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let sky: HTMLCanvasElement | null = null;
+  const spot = (c: string): HTMLCanvasElement => { // a soft round light
+    const cv = mkCanvas(64, 64);
+    const q = cv.getContext('2d')!;
+    const l = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+    l.addColorStop(0, `rgba(${c},.85)`); l.addColorStop(0.35, `rgba(${c},.32)`); l.addColorStop(1, `rgba(${c},0)`);
+    q.fillStyle = l;
+    q.fillRect(0, 0, 64, 64);
+    return cv;
+  };
+  const lamp = robot ? null : spot(paper ? '255,216,110' : '255,196,110');
   const air: Look['air'] = robot ? undefined : (g, w, h, clock, u, cam, z) => {
     if (!sky || sky.width !== Math.ceil(w / 8) || sky.height !== Math.ceil(h / 8)) {
       sky = mkCanvas(Math.ceil(w / 8), Math.ceil(h / 8));
@@ -683,7 +839,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
         for (let i = 0; i < 6; i++) {
           const x = i * sky.width * 0.13;
           const l = q.createLinearGradient(x, 0, x + sky.width * 0.28, sky.height * 0.85);
-          l.addColorStop(0, `rgba(255,226,170,${0.62 - i * 0.06})`);
+          l.addColorStop(0, `rgba(255,226,170,${0.4 - i * 0.04})`);
           l.addColorStop(1, 'rgba(255,200,200,0)');
           q.fillStyle = l;
           q.beginPath(); q.moveTo(x - 4, 0); q.lineTo(x + sky.width * (0.03 + hash2(i, 5) * 0.05), 0); q.lineTo(x + sky.width * 0.42, sky.height * 1.1); q.lineTo(x + sky.width * 0.24, sky.height * 1.1); q.fill();
@@ -700,14 +856,44 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
     g.save();
     if (mist) {
       const d = calm ? 0 : Math.sin(clock * 0.05) * 30;
-      g.globalAlpha = 0.75;
+      g.globalAlpha = 0.62;
       g.drawImage(mist, (-PAD * T + d - cam.x) * z, (-PAD * T - cam.y) * z, mistSize[0] * z, mistSize[1] * z);
       g.globalAlpha = 1;
       g.globalCompositeOperation = 'screen';
     }
     g.drawImage(sky, 0, 0, w, h);
+    g.globalCompositeOperation = 'screen';
+    if (lamp) for (const [x, y, r] of lights) {
+      const [a, b] = [(x - cam.x) * z, (y - cam.y) * z];
+      const q = r * z * (calm ? 1 : 1 + Math.sin(clock * 3 + x) * 0.05);
+      if (a < -q || b < -q || a > w + q || b > h + q) continue;
+      g.globalAlpha = 0.8;
+      g.drawImage(lamp, a - q, b - q, q * 2, q * 2);
+    }
     g.restore();
+    for (const [i, [x, y]] of glints.entries()) { // the water glitters
+      const v = Math.sin((calm ? 0 : clock) * 1.6 + i * 2.4);
+      const [a, b] = [Math.round((x - cam.x) * z), Math.round((y - cam.y) * z)];
+      if (v < 0.35 || a < 0 || b < 0 || a > w || b > h) continue;
+      const q = Math.max(1, Math.round(z / 2));
+      g.fillStyle = paper ? 'rgba(246,249,252,.7)' : '#fff6ea';
+      g.fillRect(a - q * 2, b, q * 5, q);
+      if (v > 0.8 && !paper) g.fillRect(a, b - q * 2, q, q * 5);
+    }
     if (calm) return;
+    if (id === 'sen') for (let i = 0; i < 22; i++) { // fireflies
+      const v = Math.sin(clock * (0.7 + hash2(i, 7)) + i * 3);
+      if (v < 0) continue;
+      const mod = (a: number, b: number) => ((a % b) + b) % b;
+      const x = mod(hash2(i, 8) * w * 1.2 + Math.sin(clock * 0.4 + i) * 40 * u - cam.x * z, w);
+      const y = mod(hash2(i, 9) * h * 1.2 + Math.cos(clock * 0.5 + i * 2) * 26 * u - cam.y * z, h);
+      const q = 9 * u;
+      g.globalAlpha = v;
+      g.drawImage(lamp!, x - q, y - q, q * 2, q * 2);
+      g.fillStyle = '#fffbe0';
+      g.fillRect(Math.round(x - u), Math.round(y - u), Math.round(2 * u), Math.round(2 * u));
+      g.globalAlpha = 1;
+    }
     // Petals or scraps of paper, drifting with the map so they belong to the place.
     const n = 26;
     const mod = (a: number, b: number) => ((a % b) + b) % b;
@@ -725,7 +911,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
   return {
     id, ui: P.ui, smooth: P.smooth, r: R, wallH, heights: [32, 23, 18], paintWorld, wall, link, man, engine, flag, stakes, pits, outside, air,
     sparse: true,
-    metro: robot ? '#ff2d78' : undefined,
+    metro: robot ? '#2b54ff' : undefined,
     rubble: () => kit.s.rubble,
   };
 }

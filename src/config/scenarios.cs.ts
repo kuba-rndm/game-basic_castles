@@ -40,7 +40,7 @@ export const SC = {
       desc: 'Třikrát obrana Karlštejna se stejnými pravidly, pokaždé jinak nakreslená. Jeden voják na mapě zastupuje dva muže.',
       depth: 'reálný čas, myš i prst',
       title: { sen: 'D · Snový pixel', robot: 'E · Robotí svět', papir: 'F · Papírová noc' },
-      place: { sen: 'Růžová mlha, barevné koruny, měkké světlo.', robot: 'Černý inkoust na papíře, tví roboti mají modrou hruď.', papir: 'Vystřižený hrad v noci, nepřítel je z červeného papíru.' },
+      place: { sen: 'Růžová mlha, rozkvetlé louky, světlušky a lucerny.', robot: 'Inkoust a pár čistých barev, tví roboti mají modrou hruď, nepřátelé jsou červení.', papir: 'Vystřižený hrad v noci, nepřítel je z červeného papíru.' },
       meta: 'zkušební vzhled · asi 6 min',
     },
     back: 'Zpět',

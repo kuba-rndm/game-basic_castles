@@ -1,10 +1,10 @@
 .tac { --ink: #2a1c33; --panel: #2a1c33e6; --cream: #fff3d8; --gold: #ffd36b; --gold-hi: #ffe28a; --own: #4176cc; --own-deep: #2f55a0; --own-pale: #b5d6fa; --foe: #e2583f; --foe-pale: #ffb090; --soft: #80524a; --hover: #46335a; --gone: #6d6480; --veil: #1a1026a6; --title: 'Fraunces Variable', serif; }
 /* Trial looks: colours only, the layout stays the same. */
 .tac[data-look="sen"] { --ink: #2e2254; --panel: #2e2254e6; --cream: #fff6ea; --gold: #ffd98a; --gold-hi: #ffe6b0; --own: #4a86ee; --own-deep: #2851b4; --own-pale: #bfe0ff; --foe: #d6344a; --foe-pale: #ffb9a8; --soft: #7a4f8c; --hover: #4b3a80; --gone: #7d6fa0; --veil: #4e328099; }
-.tac[data-look="robot"] { --ink: #121114; --panel: #121114; --cream: #fff; --gold: #ff2d78; --gold-hi: #ff5a96; --own: #2b54ff; --own-deep: #2b54ff; --own-pale: #fff; --foe: #ff2d78; --foe-pale: #ff7fae; --soft: #55524c; --hover: #3a383f; --gone: #8b8780; --veil: #12111466; --title: 'Source Sans 3 Variable', system-ui, sans-serif; }
+.tac[data-look="robot"] { --ink: #121114; --panel: #121114; --cream: #fff; --gold: #ffcd1c; --gold-hi: #ffdc5c; --own: #2b54ff; --own-deep: #2b54ff; --own-pale: #fff; --foe: #ff5c5c; --foe-pale: #ff9c9c; --soft: #55524c; --hover: #3a383f; --gone: #8b8780; --veil: #12111466; --title: 'Source Sans 3 Variable', system-ui, sans-serif; }
 .tac[data-look="papir"] { --ink: #08254a; --panel: #08254ae6; --cream: #f6f9fc; --gold: #ffe07a; --gold-hi: #ffeaa3; --own: #5b98dc; --own-deep: #2f69ad; --own-pale: #cfe0f1; --foe: #d9463f; --foe-pale: #ffb0a2; --soft: #456a94; --hover: #1c4578; --gone: #6d86a3; --veil: #030e2499; }
 .tac[data-look="papir"] > canvas:first-child { image-rendering: auto; }
-.tac[data-look="robot"] .tac-go, .tac[data-look="robot"] .tac-say.bad { color: #fff !important; }
+.tac[data-look="robot"] .tac-go, .tac[data-look="robot"] .tac-say.bad { color: #121114 !important; }
 body.tac-page { overflow: hidden; background: #2a1c33; }
 .tac { position: fixed; inset: 0; color: var(--cream); font: 500 15px/1.35 'Source Sans 3 Variable', system-ui, sans-serif; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
 .tac [hidden] { display: none !important; }
