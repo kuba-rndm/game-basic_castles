@@ -7,22 +7,30 @@ import { canStand, isGate, isUp, gateGone, gateOpen, tileAt } from '../../sim/ta
 import { atFlag, createTactics, defaultWidth, deployTiles, dispatchTactics, hasEngine, isGun, isHeavy, isShooter, isWaiting, makeOrder, rangeOf, tickTactics } from '../../sim/tactics/sim';
 import type { Level, Man, Order, Squad, TacKind, TacState, WorkName } from '../../sim/tactics/types';
 import { icon } from './icons';
-import { drawMan, FR } from './people';
+import { loadLook, put, type Look } from './looks';
+import { FR } from './people';
 import { C, css, hash2, mkCanvas } from './pix';
 import { makeSound } from './sound';
-import { engine, FIRE, flag, type Item, linkSprite, PAD, paintWorld, pits, rubbleSprite, silhouette, stakes, T, wallH, wallItem, type World } from './world';
+import { type Item, PAD, T, type World } from './world';
 import './tactics.css';
 
 const TICK_MS = 1000 / TICKS_PER_SECOND;
-const OWN = css(C.blue[3]);
-const FOE = css(C.red[3]);
 interface Part { x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; life: number; s: number; c: string; g: number; dust?: boolean }
 interface Label { x: number; y: number; text: string; t: number; c: string }
 interface Pick { q?: Squad; x: number; y: number; l: Level; tile: number }
 
 const clockText = (ticks: number): string => { const v = Math.max(0, Math.ceil(ticks / TICKS_PER_SECOND)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
 
-export function mountTactics(root: HTMLElement, id: string, seed0: number): void {
+/** Opens a battle; `look` other than classic loads its pictures first. */
+export async function openTactics(root: HTMLElement, id: string, seed: number, look = 'classic'): Promise<void> {
+  mountTactics(root, id, seed, await loadLook(look));
+}
+
+function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): void {
+  const U = art.ui;
+  const [OWN, FOE] = [U.own, U.foe];
+  const { wallH, wall: wallItem, link: linkSprite } = art;
+  const UP = wallH('#'); // height of a plain wall, for marks and arrows
   const sc = tacticsById(id)!;
   const B = BT.battles[id];
   const touch = matchMedia('(pointer: coarse)').matches;
@@ -62,7 +70,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
 
   document.body.classList.add('sc-page', 'tac-page');
   root.innerHTML = `
-    <div class="tac">
+    <div class="tac" data-look="${art.id}">
       <canvas data-k="cv"></canvas>
       <header>
         <a class="tac-b" href="?">${TT.back}</a>
@@ -89,9 +97,9 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   const mini = el('mini') as HTMLCanvasElement;
   const nameOf = (q: Squad) => B.units[q.name] ?? TT.kind[q.kind].name;
   const dockedTowers = (): Item[] => s.links.filter((k) => k.on && k.kind === 'tower').map((k) => {
-    const p = engine('tower', 1, s.player === 'atk' ? C.blue : C.red);
+    const p = art.engine('tower', 1, s.player === 'atk');
     const y = Math.floor(k.g / s.w) * T + T / 2;
-    return { cv: p.cv, ax: p.ax, ay: p.ay, x: (k.g % s.w) * T + T / 2, y: y + 6, z: y + 4, tile: k.w };
+    return { ...p, x: (k.g % s.w) * T + T / 2, y: y + 6, z: y + 4, tile: k.w };
   });
   const own = () => s.squads.filter((q) => q.side === s.player && q.state !== 'gone');
   const picked = () => own().filter((q) => selected.has(q.id) && q.state === 'ok');
@@ -109,9 +117,11 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   let foot = 80;
   const bottom = () => (foot = Math.max(foot, (root.querySelector('footer') as HTMLElement).offsetHeight));
   const zooms = () => {
+    // Pixels of the painted looks stay square only at whole steps; one step below shows the whole map.
+    const step = art.id !== 'classic' && !art.smooth ? (dpr > 1 ? 1 : 2) : 0.5;
     const fit = Math.max(vw / (mapW + PAD * T), vh / (mapH + PAD * T));
     const out: number[] = [];
-    for (let v = 0.5; v <= 4 * dpr; v += 0.5) if (v >= Math.min(fit, dpr)) out.push(v);
+    for (let v = step === 2 ? 1 : step; v <= 4 * dpr; v += v < step ? step - v : step) if (v >= Math.min(fit, dpr)) out.push(v);
     return out;
   };
   function resize(first = false): void {
@@ -124,7 +134,8 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       const free = vh - (TOP + bottom()) * dpr;
       const whole = Math.min(vw / mapW, free / mapH);
       const list = zooms();
-      const want = innerWidth < 700 ? 1.6 * dpr : Math.max(whole, 1.4 * dpr);
+      const near = art.id === 'classic' ? 1.4 : 2;
+      const want = innerWidth < 700 ? 1.6 * dpr : Math.max(whole, near * dpr);
       z = list.reduce((a, v) => (Math.abs(v - want) < Math.abs(a - want) ? v : a), list[0]);
       const qs = own();
       const m = qs.length ? [qs.reduce((a, q) => a + q.x, 0) / qs.length, qs.reduce((a, q) => a + q.y, 0) / qs.length] : [s.player === 'def' || !sc.field ? (s.flag % s.w) * T : 0, Math.floor(s.flag / s.w) * T];
@@ -166,9 +177,11 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   // ---------- start and restart ----------
   function begin(): void {
     s = createTactics(sc, seed);
-    world = paintWorld(s, { season: sc.season, wood: !!sc.wood, tents: !!sc.tents });
-    decals = mkCanvas(mapW, mapH);
+    world = art.paintWorld(s, { season: sc.season, wood: !!sc.wood, tents: !!sc.tents });
+    decals = mkCanvas(mapW * art.r, mapH * art.r);
     dg = decals.getContext('2d')!;
+    dg.scale(art.r, art.r);
+    dg.imageSmoothingEnabled = art.smooth;
     version = s.version;
     wallHp = s.hp.slice();
     links = s.links.map((k) => (k.on ? linkSprite(s, k) : null)).filter((v): v is Item => !!v).concat(dockedTowers());
@@ -226,7 +239,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       const w = q?.side === s.player || !selected.size ? d : d - (e?.pointerType === 'touch' ? 6 : 12) * (dpr / z);
       if (w < bd) { bd = w; best = q; }
     }
-    for (const h of [25, 18, 14]) {
+    for (const h of art.heights) {
       const t = tileAt(s, x, y + h);
       if (isUp(s, t) && wallH(s.tiles[t]) === h) return { q: best, x, y: y + h, l: 1, tile: t };
     }
@@ -264,7 +277,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     const foe = p.q && p.q.side !== s.player ? p.q.id : undefined;
     const r = dispatchTactics(s, { c: 'order', ids: qs.map((q) => q.id), x: p.x, y: p.y, l: p.l, foe, add, x2: line?.[0], y2: line?.[1] });
     snd.play(r === 'no' ? 'no' : 'order');
-    mark = { x: p.x, y: p.y - (p.l ? 14 : 0), t: clock, c: r === 'no' ? '#fff3d8' : foe != null ? FOE : OWN };
+    mark = { x: p.x, y: p.y - (p.l ? UP : 0), t: clock, c: r === 'no' ? U.cream : foe != null ? FOE : OWN };
     if (r === 'no') tell(TT.noPlace);
     else if (r === 'wait') tell(TT.wait);
     else if (foe != null && qs.length === 1 && (qs[0].kind === 'ballista' || qs[0].l) && rangeOf(s, qs[0]) && Math.hypot(p.q!.x - qs[0].x, p.q!.y - qs[0].y) > rangeOf(s, qs[0])) tell(TT.far);
@@ -480,7 +493,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       icons(m);
     }
   }
-  const icons = (r: HTMLElement) => r.querySelectorAll<HTMLElement>('[data-i]').forEach((i) => { const c = icon(i.dataset.i as TacKind, '#fff3d8'); const n = mkCanvas(9, 9); n.getContext('2d')!.drawImage(c, 0, 0); i.replaceChildren(n); });
+  const icons = (r: HTMLElement) => r.querySelectorAll<HTMLElement>('[data-i]').forEach((i) => { const c = icon(i.dataset.i as TacKind, U.cream); const n = mkCanvas(9, 9); n.getContext('2d')!.drawImage(c, 0, 0); i.replaceChildren(n); });
 
   // ---------- panels ----------
   let sayT = 0;
@@ -571,9 +584,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
 
   // ---------- what happened ----------
   const rn = (a: number, b: number) => a + Math.random() * (b - a);
-  const DUST = ['#e6d3b4', '#cfb597', '#b39a84', '#f3e6cc'];
-  const CHIP = ['#cd9660', '#a7704f', '#80524a', '#e8bd82'];
-  const STONE = ['#ebdfcf', '#9a90b0', '#c2b7bb', '#6a618a'];
+  const { dust: DUST, chip: CHIP, stone: STONE, smoke: SMOKE } = U;
   const anyOf = (a: string[]) => a[Math.floor(Math.random() * a.length)];
   function puff(x: number, y: number, n: number, v: number, col: string[], o: Partial<Part> = {}): void {
     for (let i = 0; i < n && parts.length < 700; i++) {
@@ -596,8 +607,8 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       switch (e.k) {
         case 'event': { const t = B.events[e.n!]; if (t) { tell(t); snd.play('horn'); } break; }
         case 'bow': case 'clash': case 'ballista': snd.play(e.k); break;
-        case 'gun': snd.play('gun'); puff(e.x, e.y - 8 - (e.l ? 14 : 0), 2, 8, ['#f3f0ea', '#cfcad2'], { s: 4, life: 1.4 }); break;
-        case 'cannon': snd.play('cannon'); puff(e.x, e.y - 10, 16, 30, ['#f3f0ea', '#cfcad2', '#b0a8bf'], { s: 6, life: 1.8 }); kick(3); break;
+        case 'gun': snd.play('gun'); puff(e.x, e.y - 8 - (e.l ? UP : 0), 2, 8, SMOKE.slice(0, 2), { s: 4, life: 1.4 }); break;
+        case 'cannon': snd.play('cannon'); puff(e.x, e.y - 10, 16, 30, SMOKE, { s: 6, life: 1.8 }); kick(3); break;
         case 'throw': snd.play('throw'); puff(e.x, e.y, 4, 16, DUST); break;
         case 'charge': snd.play('charge'); puff(e.x, e.y, 5, 34, DUST); kick(1.5); break;
         case 'ram': snd.play('ram'); chips(e.x, e.y + 2, 6, 50, CHIP); puff(e.x, e.y, 5, 26, DUST); kick(2); break;
@@ -613,12 +624,12 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
         case 'smash': snd.play('smash'); chips(e.x, e.y - 6, 26, 90, CHIP); puff(e.x, e.y, 14, 40, DUST); kick(4); who('smash', e.side === mineSide); break;
         case 'stakes': chips(e.x, e.y, 10, 50, CHIP); break;
         case 'pit': puff(e.x, e.y, 10, 26, DUST); who('pit', false); break;
-        case 'oil': snd.play('oil'); for (let i = 0; i < 34; i++) parts.push({ x: e.x + rn(-16, 16), y: e.y + rn(-12, 14), z: rn(0, 14), vx: rn(-10, 10), vy: rn(-4, 12), vz: rn(4, 26), t: 0, life: rn(0.6, 1.7), s: rn(2, 5), c: anyOf(['#fff3d8', '#e6d3b4', '#ffd36b', '#cfcad2']), g: 0, dust: true }); break;
-        case 'hit': case 'block': if (Math.random() < 0.5) parts.push({ x: e.x, y: e.y - (e.l ? 14 : 0), z: 8, vx: rn(-14, 14), vy: 0, vz: 26, t: 0, life: 0.3, s: 1.6, c: e.k === 'hit' ? '#ffb090' : '#fff3d8', g: 160 }); break;
-        case 'miss': stick(e.x, e.y - (e.l ? 14 : 0)); break;
+        case 'oil': snd.play('oil'); for (let i = 0; i < 34; i++) parts.push({ x: e.x + rn(-16, 16), y: e.y + rn(-12, 14), z: rn(0, 14), vx: rn(-10, 10), vy: rn(-4, 12), vz: rn(4, 26), t: 0, life: rn(0.6, 1.7), s: rn(2, 5), c: anyOf([U.cream, DUST[0], U.gold, SMOKE[1]]), g: 0, dust: true }); break;
+        case 'hit': case 'block': if (Math.random() < 0.5) parts.push({ x: e.x, y: e.y - (e.l ? UP : 0), z: 8, vx: rn(-14, 14), vy: 0, vz: 26, t: 0, life: 0.3, s: 1.6, c: e.k === 'hit' ? U.foeBar : U.cream, g: 160 }); break;
+        case 'miss': stick(e.x, e.y - (e.l ? UP : 0)); break;
         case 'chip': chips(e.x, e.y - 8, 5, 40, CHIP); break;
-        case 'fall': body(e.x, e.y, e.l ? 14 : 0, q); break;
-        case 'rout': snd.play(e.side === mineSide ? 'rout' : 'cheer'); if (q) { labels.push({ x: e.x, y: e.y - 26, text: '!', t: 0, c: e.side === mineSide ? '#ffd36b' : '#fff3d8' }); if (e.side === mineSide) who('rout', true, nameOf(q)); } break;
+        case 'fall': body(e.x, e.y, e.l ? UP : 0, q); break;
+        case 'rout': snd.play(e.side === mineSide ? 'rout' : 'cheer'); if (q) { labels.push({ x: e.x, y: e.y - 26, text: '!', t: 0, c: e.side === mineSide ? U.gold : U.cream }); if (e.side === mineSide) who('rout', true, nameOf(q)); } break;
         case 'rally': if (q && e.side === mineSide) who('rally', false, nameOf(q)); break;
         case 'alarm': snd.play('alarm'); who('alarm', mineSide === 'def'); break;
         case 'fire': fires.push({ x: e.x, y: e.y, r: e.n! * T, t: clock }); snd.play('breach'); kick(4); break;
@@ -637,16 +648,17 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   }
   function stick(x: number, y: number): void {
     if (s.tiles[tileAt(s, x, y)] === '~') return;
-    dg.fillStyle = 'rgba(59,42,62,.8)';
+    dg.fillStyle = art.id === 'classic' ? 'rgba(59,42,62,.8)' : U.ink;
     dg.fillRect(Math.round(x), Math.round(y) - 3, 1, 3);
-    dg.fillStyle = '#e8dcc0';
+    dg.fillStyle = art.id === 'classic' ? '#e8dcc0' : U.cream;
     dg.fillRect(Math.round(x) - 1, Math.round(y) - 4, 1, 2);
   }
   function body(x: number, y: number, h: number, q?: Squad): void {
     if (!q || s.tiles[tileAt(s, x, y)] === '~') return;
+    if (art.sparse && ((x * 3 + y * 5) | 0) % 3) return; // big figures: fewer of the fallen, or the field turns into a heap
     // Those who fall from a wall land in front of it.
-    dg.globalAlpha = 0.6;
-    drawMan(dg, q.kind, sc.look[q.side], q.side === s.player, Math.floor(x * 7 + y), FR.dead, Math.round(x), Math.round(y - h), x % 2 > 1, false);
+    dg.globalAlpha = art.sparse ? 0.85 : 0.6;
+    art.man(dg, q.kind, sc.look[q.side], q.side === s.player, Math.floor(x * 7 + y), FR.dead, Math.round(x), Math.round(y - h), x % 2 > 1, false);
     dg.globalAlpha = 1;
   }
 
@@ -656,21 +668,26 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       version = s.version;
       links = s.links.map((k) => (k.on ? linkSprite(s, k) : null)).filter((v): v is Item => !!v).concat(dockedTowers());
       const g = world.ground.getContext('2d')!;
+      g.save();
+      g.scale(1 / (world.k ?? 1), 1 / (world.k ?? 1));
+      g.translate(PAD * T, PAD * T);
       for (const [t] of [...world.walls]) {
         if (!isUp(s, t)) {
           world.walls.delete(t);
-          const r = rubbleSprite(t, !!sc.wood);
-          g.drawImage(r.cv, PAD * T + (t % s.w) * T - r.ax, PAD * T + Math.floor(t / s.w) * T - r.ay);
+          const r = art.rubble(t, !!sc.wood);
+          if (art.id === 'classic') put(g, r, (t % s.w) * T, Math.floor(t / s.w) * T);
+          else for (let i = 0; i < 3; i++) put(g, r, (t % s.w) * T + 5 + i * 8, Math.floor(t / s.w) * T + 11 + ((i * 7) % 12)); // a heap over the whole tile
           for (const u of [t - 1, t + 1, t - s.w, t + s.w]) if (world.walls.has(u)) world.walls.set(u, wallItem(s, u, !!sc.wood, sc.season === 3));
         } else if (isGate(s, t)) world.walls.set(t, wallItem(s, t, !!sc.wood, sc.season === 3));
       }
       // Planks laid over a broken bridge.
       s.tiles.forEach((c, t) => {
         if (c !== '=' || sc.map[Math.floor(t / s.w)][t % s.w] !== '~') return;
-        const x = PAD * T + (t % s.w) * T;
-        const y = PAD * T + Math.floor(t / s.w) * T;
+        const x = (t % s.w) * T;
+        const y = Math.floor(t / s.w) * T;
         for (let i = 0; i < 6; i++) { g.fillStyle = css(C.wood[i % 2 ? 3 : 4]); g.fillRect(x, y + i * 4, T, 3); g.fillStyle = css(C.wood[0]); g.fillRect(x, y + i * 4 + 3, T, 1); }
       });
+      g.restore();
     }
     for (const [t] of world.walls) if (s.hp[t] !== wallHp[t]) {
       const step = (v: number) => Math.floor((v / Math.max(1, s.hpMax[t])) * 5);
@@ -698,26 +715,28 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   }
 
   const list: { z: number; f: () => void }[] = [];
+  /** Smooth scaling: always for paper, for pixels only where they would not come out square and are big enough to show it. */
+  const isFine = () => art.smooth || (art.r > 1 && z % art.r !== 0 && !(dpr > 1 && z > art.r));
   function draw(): void {
     refreshWalls();
     const g = ctx;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.imageSmoothingEnabled = false;
-    g.fillStyle = '#2a1c33';
+    const fine = isFine();
+    g.imageSmoothingEnabled = fine;
+    g.fillStyle = U.ink;
     g.fillRect(0, 0, vw, vh);
     const sx = shake > 0.2 ? Math.sin(clock * 71) * shake : 0;
     const sy = shake > 0.2 ? Math.cos(clock * 83) * shake : 0;
     const ox = -Math.round(cam.x * z - sx);
     const oy = -Math.round(cam.y * z - sy);
     g.setTransform(z, 0, 0, z, ox, oy);
-    g.drawImage(world.ground, -PAD * T, -PAD * T);
-    g.drawImage(decals, 0, 0);
+    g.drawImage(world.ground, -PAD * T, -PAD * T, world.ground.width * (world.k ?? 1), world.ground.height * (world.k ?? 1));
+    g.drawImage(decals, 0, 0, mapW, mapH);
     const [vx0, vy0, vx1, vy1] = [cam.x - 40, cam.y - 60, cam.x + vw / z + 40, cam.y + vh / z + 60];
     const seen = (x: number, y: number) => x > vx0 && x < vx1 && y > vy0 && y < vy1;
     for (const w of s.works) {
       if (w.kind !== 'pits' || (w.side !== s.player && !w.seen)) continue;
-      const p = pits(w.seen || w.hp <= 0);
-      g.drawImage(p.cv, (w.tile % s.w) * T, Math.floor(w.tile / s.w) * T);
+      put(g, art.pits(w.seen || w.hp <= 0), (w.tile % s.w) * T + 12, Math.floor(w.tile / s.w) * T + 12);
     }
     if (zone) drawZone(g);
     const round = (v: number) => Math.round(v * z) / z;
@@ -729,19 +748,21 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       const h = liftOf(m);
       return p ? [p[0] + (m.x - p[0]) * alpha, p[1] + (m.y - p[1]) * alpha, p[2] + (h - p[2]) * alpha] : [m.x, m.y, h];
     };
-    for (const it of world.items) if (seen(it.x, it.y)) list.push({ z: it.z, f: () => g.drawImage(it.cv, it.x - it.ax, it.y - it.ay) });
-    for (const it of world.walls.values()) if (seen(it.x, it.y)) list.push({ z: it.z, f: () => g.drawImage(it.cv, it.x - it.ax, it.y - it.ay) });
-    for (const it of links) if (seen(it.x, it.y)) list.push({ z: it.z, f: () => g.drawImage(it.cv, it.x - it.ax, it.y - it.ay) });
+    for (const it of world.items) if (seen(it.x, it.y)) list.push({ z: it.z, f: () => put(g, it, it.x, it.y) });
+    for (const it of world.walls.values()) if (seen(it.x, it.y)) {
+      list.push({ z: it.z, f: () => put(g, it, it.x, it.y) });
+      if (it.front) list.push({ z: it.y + T + 1.4, f: () => put(g, it.front!, it.x, it.y) });
+    }
+    for (const it of links) if (seen(it.x, it.y)) list.push({ z: it.z, f: () => put(g, it, it.x, it.y) });
     for (const w of s.works) if (w.kind === 'stakes') {
       const x = (w.tile % s.w) * T + T / 2;
       const y = Math.floor(w.tile / s.w) * T + 18;
-      const p = stakes();
-      list.push({ z: y, f: () => g.drawImage(p.cv, x - p.ax, y - p.ay) });
+      list.push({ z: y, f: () => put(g, art.stakes(), x, y) });
     }
     for (const m of s.men) {
       const q = sq.get(m.q)!;
       const [x, y, h] = pos(m);
-      if (!seen(x, y)) continue;
+      if (!seen(x, y) || (art.sparse && m.id & 1 && !q.engine)) continue;
       const aimed = hover?.q === q && q.side !== s.player && selected.size > 0;
       const on = selected.has(q.id) || aimed || peek === q.id;
       const [f, flip, back] = manFrame(m, q);
@@ -750,42 +771,42 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       list.push({ z: k, f: () => {
         const px = round(x);
         const py = round(y - h);
-        g.fillStyle = aimed ? '#ff8a5c' : on ? 'rgba(255,243,216,.95)' : 'rgba(42,28,64,.3)';
+        g.fillStyle = aimed ? U.selFoe : on ? U.sel : U.shadow;
         const w = q.kind === 'knights' ? 9 : 4;
         if (on) { g.fillRect(px - w, py, w * 2 + 1, 1); g.fillRect(px - w + 1, py + 1, w * 2 - 1, 1); g.fillRect(px - w - 1, py - 1, 1, 1); g.fillRect(px + w + 1, py - 1, 1, 1); }
         else g.fillRect(px - 2, py, w + 4, 2);
-        drawMan(g, q.kind, sc.look[q.side], q.side === s.player, m.id, f, px, py, flip, back);
+        art.man(g, q.kind, sc.look[q.side], q.side === s.player, m.id, f, px, py, flip, back);
       } });
     }
     for (const q of s.squads) if (q.engine && q.state !== 'gone') {
       const e = q.engine;
       const since = (s.tick - e.acted + alpha) / 10;
       const a = since < 0 || s.tick < 0 ? 0 : q.kind === 'catapult' ? Math.max(0, 1 - since / 5) : q.kind === 'ballista' ? (since < 2.5 ? 1 : 0) : q.kind === 'cauldron' ? (since < 1.2 ? 1 : 0) : Math.max(0, 1 - since / 0.5);
-      const p = engine(q.kind, a, q.side === s.player ? C.blue : C.red);
+      const p = art.engine(q.kind, a, q.side === s.player);
       const h = q.l ? wallH(s.tiles[tileAt(s, e.x, e.y)] ?? '#') : 0;
       const m = prev.get(-q.id) ?? [e.x, e.y, 0];
       const x = round(m[0] + (e.x - m[0]) * alpha);
       const y = round(m[1] + (e.y - m[1]) * alpha - h);
       const flip = Math.cos(e.f) < 0 && q.kind !== 'tower';
       list.push({ z: y + h + (h ? 2 : q.kind === 'tower' ? 4 : 6), f: () => {
-        g.fillStyle = 'rgba(42,28,64,.3)';
+        g.fillStyle = U.shadow;
         g.fillRect(x - 14, y + 4, 34, 3);
         g.save();
         g.translate(x, y + 6);
         if (flip) g.scale(-1, 1);
-        g.drawImage(p.cv, -p.ax, -p.ay);
+        put(g, p, 0, 0);
         g.restore();
-        if (q.kind === 'cauldron' && a) { g.fillStyle = 'rgba(255,211,107,.8)'; const dx = Math.sign(Math.cos(e.f)) * (Math.abs(Math.cos(e.f)) > 0.5 ? 14 : 0); for (let i = 0; i < 6; i++) g.fillRect(x + dx - 6 + i * 2, y - 4 + Math.sin(e.f) * 6, 2, 22 + hash2(i, s.tick) * 6); }
-        if (e.hp < e.max) bar(g, x, y - (q.kind === 'tower' ? 56 : 30), 26, e.hp / e.max, '#ffd36b');
+        if (q.kind === 'cauldron' && a) { g.fillStyle = U.gold; const dx = Math.sign(Math.cos(e.f)) * (Math.abs(Math.cos(e.f)) > 0.5 ? 14 : 0); for (let i = 0; i < 6; i++) g.fillRect(x + dx - 6 + i * 2, y - 4 + Math.sin(e.f) * 6, 2, 22 + hash2(i, s.tick) * 6); }
+        if (e.hp < e.max) bar(g, x, y - (q.kind === 'tower' ? 56 : 30), 26, e.hp / e.max, U.gold);
       } });
     }
     // The flag everyone fights for.
     const fx = (s.flag % s.w) * T + T / 2;
     const fy = Math.floor(s.flag / s.w) * T + T / 2;
     const mineFlag = (s.player === 'def') !== s.capture > s.captureTicks * 0.98;
-    const fl = flag(mineFlag ? C.blue : C.red, Math.floor(clock * 6) & 3, true);
+    const fl = art.flag(mineFlag, Math.floor(clock * 6) & 3);
     list.push({ z: fy, f: () => {
-      g.drawImage(fl.cv, fx - fl.ax, fy - fl.ay);
+      put(g, fl, fx, fy);
       if (s.capture > 0) bar(g, fx + 3, fy - 50, 30, s.capture / s.captureTicks, s.player === 'atk' ? OWN : FOE);
     } });
     if (s.capture > 0 || s.phase === 'deploy') ring(g, fx, fy, K.capture.radius * T, s.player === 'atk' ? OWN : FOE);
@@ -793,7 +814,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     for (const v of list) v.f();
     for (const [t, at0] of hitAt) {
       if (clock - at0 > 5 || !world.walls.has(t) || (isGate(s, t) && gateGone(s, t))) { hitAt.delete(t); continue; }
-      bar(g, (t % s.w) * T + T / 2, Math.floor(t / s.w) * T - wallH(s.tiles[t]) - 6, 24, s.hp[t] / s.hpMax[t], '#fff3d8');
+      bar(g, (t % s.w) * T + T / 2, Math.floor(t / s.w) * T - wallH(s.tiles[t]) - 6, 24, s.hp[t] / s.hpMax[t], U.cream);
     }
     drawShots(g);
     drawParts(g);
@@ -801,18 +822,21 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       const a = hash2(i, 1) * 6.28;
       const r = Math.sqrt(hash2(i, 2)) * f.r * 0.8;
       const k = ((clock * 1.4 + hash2(i, 3)) % 1);
-      g.fillStyle = css(FIRE[4 - Math.floor(k * 4.9)], 1 - k * 0.6);
+      g.fillStyle = U.fire[4 - Math.floor(k * 4.9)];
+      g.globalAlpha = 1 - k * 0.6;
       const w = 5 - k * 4;
       g.fillRect(round(f.x + Math.cos(a) * r - w / 2 + Math.sin(clock * 5 + i) * k * 3), round(f.y + Math.sin(a) * r * 0.7 - k * 26), w, w);
     }
+    g.globalAlpha = 1;
     if (sc.night) night(g, fx, fy);
+    if (art.air) { g.setTransform(1, 0, 0, 1, 0, 0); art.air(g, vw, vh, clock, dpr, cam, z); g.setTransform(z, 0, 0, z, ox, oy); g.imageSmoothingEnabled = fine; }
     drawOrders(g);
     drawPlates(g);
     goalMark(g, fx, fy, mineFlag);
     if (ptr?.mode === 'box') {
       const bx = cam.x + (ptr.sx * dpr) / z;
       const by = cam.y + (ptr.sy * dpr) / z;
-      g.strokeStyle = '#fff3d8';
+      g.strokeStyle = U.cream;
       g.lineWidth = 1;
       g.strokeRect(Math.min(bx, ptr.x), Math.min(by, ptr.y), Math.abs(ptr.x - bx), Math.abs(ptr.y - by));
       g.fillStyle = 'rgba(255,243,216,.12)';
@@ -822,7 +846,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   function bar(g: CanvasRenderingContext2D, x: number, y: number, w: number, v: number, c: string): void {
     x = Math.round(x - w / 2);
     y = Math.round(y);
-    g.fillStyle = '#2a1c33';
+    g.fillStyle = U.ink;
     g.fillRect(x - 1, y - 1, w + 2, 5);
     g.fillStyle = 'rgba(255,255,255,.18)';
     g.fillRect(x, y, w, 3);
@@ -844,25 +868,39 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
   /** Everything outside the place where squads may stand is darker, with a soft edge. */
   function drawZone(g: CanvasRenderingContext2D): void {
     const P = PAD;
+    if (art.outside) {
+      if (zoneOf !== zone || !zoneCv) {
+        zoneOf = zone;
+        zoneCv = mkCanvas((s.w + 2 * P) * T, (s.h + 2 * P) * T);
+        const c = zoneCv.getContext('2d')!;
+        c.fillStyle = c.createPattern(art.outside, 'repeat')!;
+        c.fillRect(0, 0, zoneCv.width, zoneCv.height);
+        zone!.forEach((ok, t) => { if (ok) c.clearRect(((t % s.w) + P) * T, (Math.floor(t / s.w) + P) * T, T, T); });
+      }
+      g.globalAlpha = 0.5;
+      g.drawImage(zoneCv, -P * T, -P * T);
+      g.globalAlpha = 1;
+      return;
+    }
     if (zoneOf !== zone || !zoneCv) {
       zoneOf = zone;
       zoneCv = mkCanvas(s.w + 2 * P, s.h + 2 * P);
       const c = zoneCv.getContext('2d')!;
-      c.fillStyle = 'rgba(42,28,51,.42)';
+      c.fillStyle = U.outside;
       c.fillRect(0, 0, zoneCv.width, zoneCv.height);
       zone!.forEach((ok, t) => { if (ok) c.clearRect((t % s.w) + P, Math.floor(t / s.w) + P, 1, 1); });
     }
     g.imageSmoothingEnabled = true;
     g.drawImage(zoneCv, -P * T, -P * T, zoneCv.width * T, zoneCv.height * T);
-    g.imageSmoothingEnabled = false;
+    g.imageSmoothingEnabled = isFine();
   }
   function drawShots(g: CanvasRenderingContext2D): void {
     for (const a of s.shots) {
       const k = Math.min(1, (s.tick - a.t0 + alpha) / Math.max(1, a.t1 - a.t0));
       const d = Math.hypot(a.x1 - a.x0, a.y1 - a.y0);
       const arc = a.kind === 'rock' ? 70 : a.kind === 'arrow' ? d * 0.16 : a.kind === 'bolt' ? d * 0.06 : 2;
-      const h0 = (a.l0 ? 14 : 0) + (a.kind === 'rock' ? 22 : 9);
-      const h1 = a.l1 ? 14 : 4;
+      const h0 = (a.l0 ? UP : 0) + (a.kind === 'rock' ? 22 : 9);
+      const h1 = a.l1 ? UP : 4;
       const at0 = (u: number): [number, number] => [a.x0 + (a.x1 - a.x0) * u, a.y0 + (a.y1 - a.y0) * u - (h0 + (h1 - h0) * u) - Math.sin(u * Math.PI) * arc];
       const [x, y] = at0(k);
       if (a.kind === 'rock' || a.kind === 'iron') {
@@ -870,16 +908,16 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
         const gx = a.x0 + (a.x1 - a.x0) * k;
         const gy = a.y0 + (a.y1 - a.y0) * k;
         g.fillRect(gx - 3, gy - 1, 7, 3);
-        g.fillStyle = '#2a1c33';
+        g.fillStyle = U.ink;
         g.fillRect(x - 4, y - 3, 8, 7);
-        g.fillStyle = a.kind === 'rock' ? '#9d94a0' : '#4a5270';
+        g.fillStyle = art.id !== 'classic' ? U.stone[1] : a.kind === 'rock' ? '#9d94a0' : '#4a5270';
         g.fillRect(x - 3, y - 2, 6, 5);
-        g.fillStyle = a.kind === 'rock' ? '#e0d6d6' : '#a3b0c8';
+        g.fillStyle = art.id !== 'classic' ? U.cream : a.kind === 'rock' ? '#e0d6d6' : '#a3b0c8';
         g.fillRect(x - 2, y - 2, 2, 2);
         continue;
       }
       const [bx, by] = at0(Math.max(0, k - (a.kind === 'ball' ? 0.3 : (a.kind === 'spear' ? 14 : 7) / Math.max(20, d))));
-      g.strokeStyle = a.kind === 'ball' ? 'rgba(255,240,200,.7)' : '#2a1c33';
+      g.strokeStyle = a.kind === 'ball' ? 'rgba(255,240,200,.7)' : U.ink;
       g.lineWidth = a.kind === 'spear' ? 3 : 2;
       g.beginPath();
       g.moveTo(bx, by);
@@ -935,12 +973,34 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
 
   /** Arrows of the plan: own selected squads during the fight, all squads while preparing. */
   function drawOrders(g: CanvasRenderingContext2D): void {
-    const lift = (o: Order) => (o.l || (o.tile != null && !isGate(s, o.tile)) ? 14 : 0);
+    const lift = (o: Order) => (o.l || (o.tile != null && !isGate(s, o.tile)) ? UP : 0);
     const arrow = (x0: number, y0: number, x1: number, y1: number, c: string, strong: boolean) => {
       const d = Math.hypot(x1 - x0, y1 - y0);
       if (d < 14) return;
+      if (art.metro) { // one solid line that bends, with a stop at each end and in the middle
+        const [mx, my] = [(x0 + x1) / 2 - (y1 - y0) * 0.16, (y0 + y1) / 2 + (x1 - x0) * 0.16];
+        g.globalAlpha = strong ? 1 : 0.55;
+        g.lineCap = 'round';
+        for (const [col, w] of [[U.cream, 6], [art.metro, 4]] as const) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke(); }
+        g.lineCap = 'butt';
+        const n = Math.max(2, Math.round(d / 60));
+        for (let i = 0; i <= n; i++) {
+          const u = i / n;
+          const v = 1 - u;
+          g.fillStyle = art.metro;
+          g.beginPath();
+          g.arc(v * v * x0 + 2 * u * v * mx + u * u * x1, v * v * y0 + 2 * u * v * my + u * u * y1, i === n ? 6 : 3.4, 0, 7);
+          g.fill();
+          g.fillStyle = U.cream;
+          g.beginPath();
+          g.arc(v * v * x0 + 2 * u * v * mx + u * u * x1, v * v * y0 + 2 * u * v * my + u * u * y1, i === n ? 3.4 : 1.9, 0, 7);
+          g.fill();
+        }
+        g.globalAlpha = 1;
+        return;
+      }
       const a = Math.atan2(y1 - y0, x1 - x0);
-      for (const [col, w] of [['#2a1c33', 5], [c, 2.6]] as const) {
+      for (const [col, w] of [[U.ink, 5], [c, 2.6]] as const) {
         g.strokeStyle = col;
         g.fillStyle = col;
         g.globalAlpha = strong ? 1 : 0.65;
@@ -963,22 +1023,22 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     };
     const goal = (o: Order): [number, number] => {
       const f = o.kind === 'attack' ? s.squads.find((q) => q.id === o.foe) : null;
-      return f ? [f.x, f.y - (f.l ? 14 : 0) - 6] : [o.x, o.y - lift(o)];
+      return f ? [f.x, f.y - (f.l ? UP : 0) - 6] : [o.x, o.y - lift(o)];
     };
     for (const q of own()) {
       const on = selected.has(q.id);
       if (q.state !== 'ok' || (s.phase !== 'deploy' && !on)) continue;
-      let [x, y] = [q.x, q.y - (q.l ? 14 : 0) - 6];
+      let [x, y] = [q.x, q.y - (q.l ? UP : 0) - 6];
       const steps = s.phase === 'deploy' ? q.queue : [q.order, ...q.queue];
       for (const o of steps) {
         if (o.kind === 'hold') continue;
         if (o === q.order && q.arrived && o.kind === 'move') continue;
         const [gx, gy] = goal(o);
-        arrow(x, y, gx, gy, o.kind === 'move' ? OWN : '#ffd36b', on);
+        arrow(x, y, gx, gy, o.kind === 'move' ? OWN : U.gold, on);
         [x, y] = [gx, gy];
       }
-      if (on && s.phase === 'play' && isShooter(q.kind) && picked().length === 1) ring(g, q.x, q.y - (q.l ? 14 : 0), rangeOf(s, q), 'rgba(255,243,216,.55)');
-      if (on && s.phase === 'deploy' && (isShooter(q.kind) || isGun(q.kind)) && picked().length === 1) ring(g, q.x, q.y - (q.l ? 14 : 0), rangeOf(s, q), 'rgba(255,243,216,.55)');
+      if (on && s.phase === 'play' && isShooter(q.kind) && picked().length === 1) ring(g, q.x, q.y - (q.l ? UP : 0), rangeOf(s, q), U.range);
+      if (on && s.phase === 'deploy' && (isShooter(q.kind) || isGun(q.kind)) && picked().length === 1) ring(g, q.x, q.y - (q.l ? UP : 0), rangeOf(s, q), U.range);
     }
     if (ptr?.mode === 'send' && hover) for (const q of picked()) arrow(q.x, q.y - 6, ptr.x, ptr.y, OWN, true);
     if (ptr?.mode === 'line') {
@@ -991,7 +1051,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       g.lineTo(ptr.x, ptr.y);
       g.stroke();
       const d = Math.hypot(ptr.x - ptr.hit.x, ptr.y - ptr.hit.y);
-      for (let i = 0; i <= Math.min(width * 2, d / 8); i++) { g.fillStyle = '#fff3d8'; g.fillRect(ptr.hit.x + ((ptr.x - ptr.hit.x) * i * 8) / Math.max(1, d) - 1, ptr.hit.y + ((ptr.y - ptr.hit.y) * i * 8) / Math.max(1, d) - 1, 2, 2); }
+      for (let i = 0; i <= Math.min(width * 2, d / 8); i++) { g.fillStyle = U.cream; g.fillRect(ptr.hit.x + ((ptr.x - ptr.hit.x) * i * 8) / Math.max(1, d) - 1, ptr.hit.y + ((ptr.y - ptr.hit.y) * i * 8) / Math.max(1, d) - 1, 2, 2); }
     }
     if (mark && clock - mark.t < 0.6) {
       const k = (clock - mark.t) / 0.6;
@@ -1010,20 +1070,20 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       const v = goal ? 'flag' : put ? 'place' : verb(picked()[0], hover);
       if (v === 'up' || v === 'ladder' || v === 'tower' || v === 'bombard' || v === 'ramWall') {
         const t = hover.tile;
-        g.strokeStyle = '#ffd36b';
+        g.strokeStyle = U.gold;
         g.lineWidth = 1.5;
         if (isUp(s, t)) g.strokeRect((t % s.w) * T + 1, Math.floor(t / s.w) * T - wallH(s.tiles[t]) + 1, T - 2, T - 2);
       }
-      text(g, TT.verbs[v], hover.x + 14 * (dpr / z), hover.y - (hover.l ? 14 : 0) + 20 * (dpr / z), v === 'no' ? '#e6d3b4' : v === 'attack' || v === 'shoot' ? '#ffb090' : '#fff3d8', 13, 'left');
+      text(g, TT.verbs[v], hover.x + 14 * (dpr / z), hover.y - (hover.l ? UP : 0) + 20 * (dpr / z), v === 'no' ? U.no : v === 'attack' || v === 'shoot' ? U.foeBar : U.cream, 13, 'left');
     }
-    if (s.phase === 'deploy' && s.player === 'atk') for (const k of s.links) if (k.kind === 'secret') text(g, TT.secret, ((k.g % s.w) + 0.5) * T, (Math.floor(k.g / s.w) + 0.5) * T, '#ffd36b', 14, 'center');
+    if (s.phase === 'deploy' && s.player === 'atk') for (const k of s.links) if (k.kind === 'secret') text(g, TT.secret, ((k.g % s.w) + 0.5) * T, (Math.floor(k.g / s.w) + 0.5) * T, U.gold, 14, 'center');
     for (const p of pings) {
       const k = clock - p.t;
       if (k > 3.2) continue;
       const m = 34 * (dpr / z);
       const x = Math.max(cam.x + m, Math.min(cam.x + vw / z - m, p.x));
       const y = Math.max(cam.y + m * 2.2, Math.min(cam.y + vh / z - m * 2.8, p.y - 8));
-      for (const [c, w] of [['#2a1c33', 5], [p.bad ? '#ff6a4a' : '#ffd36b', 2.5]] as const) for (const r of [k % 0.8, (k + 0.4) % 0.8]) {
+      for (const [c, w] of [[U.ink, 5], [p.bad ? U.bad : U.gold, 2.5]] as const) for (const r of [k % 0.8, (k + 0.4) % 0.8]) {
         g.strokeStyle = c;
         g.lineWidth = w * (dpr / z);
         g.globalAlpha = Math.min(1, 3.2 - k) * (1 - r);
@@ -1043,7 +1103,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     g.textAlign = al;
     g.lineWidth = 3.5 * dpr;
     g.lineJoin = 'round';
-    g.strokeStyle = '#2a1c33';
+    g.strokeStyle = U.ink;
     const [a, b] = [(x - cam.x) * z, (y - cam.y) * z];
     g.strokeText(t, a, b);
     g.fillStyle = c;
@@ -1066,7 +1126,7 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       const qy = p[1] + (q.y - p[1]) * alpha;
       const eh = q.engine ? (q.kind === 'tower' ? 62 : 34) : q.kind === 'knights' ? 34 : 28;
       let x = Math.round((qx - cam.x) * z);
-      let y = Math.round((qy - (q.l ? 14 : 0) - eh - cam.y) * z);
+      let y = Math.round((qy - (q.l ? UP : 0) - eh - cam.y) * z);
       const w = 13 * u;
       const h = 16 * u;
       if (x < -w || y < -h || x > vw + w || y > vh + h) continue;
@@ -1085,13 +1145,13 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       if (q.fighting > q.n * 0.25 && !selected.has(q.id) && peek !== q.id) {
         const a = x - Math.round(w / 2);
         plate.set(q.id, [cam.x + x / z, cam.y + y / z]);
-        g.fillStyle = '#2a1c33';
+        g.fillStyle = U.ink;
         g.fillRect(a - u, y - 3 * u, w + 2 * u, 6 * u);
-        g.fillStyle = css(mine ? C.blue[1] : C.red[1]);
+        g.fillStyle = mine ? U.ownPlate : U.foePlate;
         g.fillRect(a, y - 2 * u, w, 4 * u);
-        g.fillStyle = mine ? '#b5d6fa' : '#ffb090';
+        g.fillStyle = mine ? U.ownBar : U.foeBar;
         g.fillRect(a, y - 2 * u, Math.round(w * Math.min(1, q.n / q.men0)), 2 * u);
-        g.fillStyle = '#ffd36b';
+        g.fillStyle = U.gold;
         g.fillRect(a, y + u, Math.round(w * Math.max(0, Math.min(1, (q.morale - K.morale.breakAt) / (q.moraleMax - K.morale.breakAt)))), u);
         continue;
       }
@@ -1100,20 +1160,20 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
       const on = selected.has(q.id);
       plate.set(q.id, [cam.x + x / z, cam.y + y / z]);
       g.globalAlpha = q.state === 'rout' ? 0.6 : 1;
-      g.fillStyle = on ? '#fff3d8' : '#2a1c33';
+      g.fillStyle = on ? U.cream : U.ink;
       g.fillRect(x0 - u, y0 - u, w + 2 * u, h + 2 * u);
-      g.fillStyle = q.state === 'rout' ? '#e9e2dc' : css(mine ? C.blue[on ? 2 : 1] : C.red[1]);
+      g.fillStyle = q.state === 'rout' ? '#e9e2dc' : mine ? (on ? U.ownPlateOn : U.ownPlate) : U.foePlate;
       g.fillRect(x0, y0, w, h);
-      g.drawImage(icon(q.kind, q.state === 'rout' ? '#6d6480' : '#fff3d8'), x0 + 2 * u, y0 + u, 9 * u, 9 * u);
-      g.fillStyle = '#2a1c33';
+      g.drawImage(icon(q.kind, q.state === 'rout' ? '#6d6480' : U.cream), x0 + 2 * u, y0 + u, 9 * u, 9 * u);
+      g.fillStyle = U.ink;
       g.fillRect(x0 + u, y0 + 11 * u, 11 * u, 2 * u);
       g.fillRect(x0 + u, y0 + 13.5 * u, 11 * u, 1.5 * u);
-      g.fillStyle = mine ? '#b5d6fa' : '#ffb090';
+      g.fillStyle = mine ? U.ownBar : U.foeBar;
       g.fillRect(x0 + u, y0 + 11 * u, Math.round(11 * u * Math.min(1, q.n / q.men0)), 2 * u);
-      g.fillStyle = '#ffd36b';
+      g.fillStyle = U.gold;
       g.fillRect(x0 + u, y0 + 13.5 * u, Math.round(11 * u * Math.max(0, Math.min(1, (q.morale - K.morale.breakAt) / (q.moraleMax - K.morale.breakAt)))), 1.5 * u);
-      if (q.fighting > q.n * 0.15 && Math.floor(clock * 3) & 1) { g.fillStyle = '#ffd36b'; g.fillRect(x0 + w - u, y0 - 2 * u, 3 * u, 3 * u); }
-      if (q.aura) { g.fillStyle = '#ffd36b'; g.fillRect(x0 + 5 * u, y0 - 3 * u, 3 * u, 2 * u); }
+      if (q.fighting > q.n * 0.15 && Math.floor(clock * 3) & 1) { g.fillStyle = U.gold; g.fillRect(x0 + w - u, y0 - 2 * u, 3 * u, 3 * u); }
+      if (q.aura) { g.fillStyle = U.gold; g.fillRect(x0 + 5 * u, y0 - 3 * u, 3 * u, 2 * u); }
     }
     g.restore();
     g.globalAlpha = 1;
@@ -1121,20 +1181,21 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
 
   /** The flag is what the battle is about, so it shows over every crowd. */
   function goalMark(g: CanvasRenderingContext2D, x: number, y: number, mine: boolean): void {
+    if (art.id !== 'classic') return put(g, art.flag(mine, Math.floor(clock * 6) & 3), x, y);
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
     const u = Math.max(1, Math.round(1.6 * dpr));
     const px = Math.round((x - cam.x) * z);
     const py = Math.round((y - cam.y) * z);
-    g.fillStyle = '#2a1c33';
+    g.fillStyle = U.ink;
     g.fillRect(px - u, py - 40 * u, 3 * u, 34 * u);
     g.fillRect(px - u, py - 41 * u, 21 * u, 15 * u);
-    g.fillStyle = '#ffd36b';
+    g.fillStyle = U.gold;
     g.fillRect(px, py - 40 * u, u, 33 * u);
     const wave = Math.floor(clock * 4) & 1;
     for (let i = 0; i < 18; i++) {
       const d = (i >> 2) % 2 === wave ? 0 : 1;
-      g.fillStyle = css((mine ? C.blue : C.red)[i % 6 < 3 ? 3 : 2]);
+      g.fillStyle = i % 6 < 3 ? (mine ? U.own : U.foe) : mine ? U.ownPlateOn : U.foePlate;
       g.fillRect(px + (i + 1) * u, py - (40 - d) * u, u, 12 * u);
     }
     g.restore();
@@ -1145,7 +1206,8 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     miniBase = mkCanvas(s.w * 3, s.h * 3);
     const g = miniBase.getContext('2d')!;
     g.imageSmoothingEnabled = true;
-    g.drawImage(world.ground, PAD * T, PAD * T, mapW, mapH, 0, 0, s.w * 3, s.h * 3);
+    const gk = 1 / (world.k ?? 1);
+    g.drawImage(world.ground, PAD * T * gk, PAD * T * gk, mapW * gk, mapH * gk, 0, 0, s.w * 3, s.h * 3);
     mini.width = miniBase.width;
     mini.height = miniBase.height;
   }
@@ -1156,8 +1218,8 @@ export function mountTactics(root: HTMLElement, id: string, seed0: number): void
     const g = mini.getContext('2d')!;
     g.drawImage(miniBase, 0, 0);
     s.tiles.forEach((c, t) => { if (isUp(s, t)) { g.fillStyle = c === 'G' ? (gateGone(s, t) || gateOpen(s, t) ? '#7d5148' : '#cd9660') : '#fbf1de'; g.fillRect((t % s.w) * 3, Math.floor(t / s.w) * 3, 3, 3); } });
-    for (const q of s.squads) if (q.state !== 'gone') { g.fillStyle = '#2a1c33'; g.fillRect((q.x / T) * 3 - 2.5, (q.y / T) * 3 - 2.5, 5, 5); g.fillStyle = q.side === s.player ? '#6ea4ea' : '#e2583f'; g.fillRect((q.x / T) * 3 - 1.5, (q.y / T) * 3 - 1.5, 3, 3); }
-    g.strokeStyle = '#fff3d8';
+    for (const q of s.squads) if (q.state !== 'gone') { g.fillStyle = U.ink; g.fillRect((q.x / T) * 3 - 2.5, (q.y / T) * 3 - 2.5, 5, 5); g.fillStyle = q.side === s.player ? U.own : U.foe; g.fillRect((q.x / T) * 3 - 1.5, (q.y / T) * 3 - 1.5, 3, 3); }
+    g.strokeStyle = U.cream;
     g.strokeRect((cam.x / T) * 3, (cam.y / T) * 3, (vw / z / T) * 3, (vh / z / T) * 3);
   }
 

@@ -59,10 +59,23 @@ export function mountMenu(root: HTMLElement): void {
       </a>`)
     .join('');
 
+  const L = M.looks;
+  const looks = (['sen', 'robot', 'papir'] as const)
+    .map((id) => `<a class="sc-card" href="?play=vzhled:${id}">
+        <div class="sc-thumb"><img src="looks/${id}/nahled.webp" alt="" /></div>
+        <div class="sc-cbody"><b>${L.title[id]}</b><span>${L.place[id]}</span><small>${L.meta}</small></div>
+      </a>`)
+    .join('');
+
   root.innerHTML = `
     <div class="sc-menu">
       <header class="sc-mhead"><h1>${M.title}</h1><p>${M.subtitle}</p></header>
       ${modeHtml('battle', TT.menu, battles)}
+      <section class="sc-mode" data-mode="looks">
+        <div class="sc-modehead"><h2>${L.name}</h2><span>${L.depth}</span></div>
+        <p>${L.desc}</p>
+        <div class="sc-cards">${looks}</div>
+      </section>
       <section class="sc-mode" data-mode="trials">
         <div class="sc-modehead"><h2>${T.name}</h2><span>${T.depth}</span></div>
         <p>${T.desc}</p>
