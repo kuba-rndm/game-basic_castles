@@ -60,3 +60,5 @@ Generátory: `explorace/tools/gen_axo.py`, `explorace/tools/gen_papir.py` (zapis
 ## G5 živá mapa (30. 11. 2026)
 
 - **G5: Procedurální pixel art, živá mapa** (`pixel_live.dc.html`): stromy rostlé algoritmem podle ročního období, dlouhé stíny promítnuté ze siluet, cestičky z provozu (vznikají a zarůstají), stopy ve sněhu, částice počasí, rampy v OKLCH; 4 roční období + zimní noc. Obrázky z `explorace/tools/gen_pixel_live.py`, artboard z `gen_pixel_live_board.py`. Přidán sloupec do Srovnání.
+
+Zkušební vzhledy D, E, F (`?play=vzhled:sen|robot|papir`): malované archy v `looks/src/`, `python3 design/looks/build.py` z nich složí `public/looks/` a `src/view/tactics/atlas/`; kreslení je v `src/view/tactics/looks.ts`.

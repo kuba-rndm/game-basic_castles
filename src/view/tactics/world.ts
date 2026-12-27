@@ -13,6 +13,8 @@ export interface Sprite {
   /** Anchor: the point of the picture that stands on the ground. */
   ax: number;
   ay: number;
+  /** Map pixels per picture pixel, 1 when missing. */
+  k?: number;
 }
 export interface Item extends Sprite {
   x: number;
@@ -20,10 +22,14 @@ export interface Item extends Sprite {
   /** Order of drawing (ground line). */
   z: number;
   tile: number;
+  /** Battlements that stand between the viewer and the men on the wall. */
+  front?: Sprite;
 }
 
 export interface World {
   ground: HTMLCanvasElement;
+  /** Map pixels per ground pixel, 1 when missing. */
+  k?: number;
   items: Item[];
   /** Wall pieces by tile, repainted when damaged. */
   walls: Map<number, Item>;
