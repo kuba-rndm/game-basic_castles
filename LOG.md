@@ -5,6 +5,7 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 ## Stav teď
 - **26. 12. odpoledne: nový směr bitev od Kuby** („vrátil k tomu klasickému principu, mám různé jednotky, mapu a řeším taktku, rozmístění, plán útoku … fungují hradby … základní dobývací i bránící stroje“, „předělej do toho všechny ty mapy z původní verze“). Hotovo jako `?play=boj:<id>` na všech 12 mapách, v menu nahoře; tři bitvy v poli doladěné 26. 12. večer, každá má doloženou výhru i prohru. Nasazené na Pages 26. 12. v noci po jeho ano na kartě (PR 6). Zkušební A, B, C zůstávají hratelné, staré jádro (`?play=battle:`) už není v menu, drží ho jen tažení.
 - **27. 12.: tři směry jako hratelné zkušební bitvy D, E, F** (Kuba: „udělej všechny 3 jako jednotlivé zkušební bitvy“). PR 7, náhled https://claude.ai/artifact/MBRdWDXxRHqbmtCFGTPMjv (soukromý). Kuba 27. 12. večer: „ty hradní hry mi přidej do toho původního seznamu“, sloučeno do main, v menu jako sekce „Zkušební bitvy D, E, F“. Který vzhled zůstane, zatím nevybral.
+- **27. 12. pozdě večer: tři vzhledy se střídají na dvanácti bitvách** (robot, papír, sen, po čtyřech; tabulka `LOOK_OF` v `looks.ts`), roboti barevnější, sen detailnější. PR 8, náhled https://claude.ai/artifact/9CyEGnmsgSq7tJuAGQyw4M (soukromý). Čeká na Kubovo ano k nasazení.
 - Dál u bitev: Kubovo hraní, pak převést tažení na nový princip a staré jádro smazat.
 - Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“; večer „udělej to 20x lepší“).
 - Hotové 19. 12. (vše na `main` a Pages): 12 druhů jednotek se zbrojí, cenou, výcvikem a protitypy; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním; v polních bitvách boky a týl, náraz jízdy, kopí proti nárazu, panika, veteráni; vévoda-AI v linii s jízdou na boku; minimapa, kartička jednotky pod myší, hvězdy veteránů. Krize: 5 vyhlášek jako přepínače, postavy, karty proseb, kronika. Testy 149/149.
@@ -17,6 +18,14 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
 
 ## Záznamy
+
+### 2026-12-27 pozdě večer, tři vzhledy na dvanácti bitvách
+- **Zadání (Kuba):** „ještě trochu pushni ty roboty, asi trochu víc barev a snový ještě víc snový/propracov aný/detailní / aplikuj to na tybitvy co máme nastřídačku“, vzápětí „i papírovou prostřídej“.
+- **Rozdělení:** v pořadí menu robot, papír, sen. Vyšlo tak, že noční Konstantinopol je papírový, zimní tábor a skalnatý Vítkov snové, dřevěná Alesie robotí. Starý vzhled jde pořád pustit přes `&look=classic`.
+- **Roboti:** inkoust a ploché barvy, červená patří jen nepříteli a pár střechám a stromům (tulipány jsou proto bílé). Rozkaz je modrá linka, výběr modrý.
+- **Sen:** louky, trsy květin, sakury, vrby, břečťan, praporce, lucerny, třpyt vody, světlušky. Tři nové archy (Figma, `sen-d`, `sen-u`, `robot-d`).
+- **Dluh z rána splacený:** kopce, skály, bažina, brod, mosty, zima, stany, dřevěné hradby a noc ve všech vzhledech, které je potřebují. Papír nemá vlastní zimu ani dřevo, žádná jeho mapa je nechce.
+- **Ověřeno:** 191 testů, všech 12 bitev odehraných počítačem do konce, tři mapy v mobilní velikosti. Bez grafické karty 29 až 61 snímků za sekundu (nejpomalejší Konstantinopol). **Neověřeno:** skutečný telefon.
 
 ### 2026-12-27, zkušební bitvy D, E, F
 - **Čtení zadání (Claude):** tři bitvy jsou třikrát obrana Karlštejna se stejnými pravidly, liší se jen vzhledem, aby šlo směry porovnat.
