@@ -4,7 +4,7 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 
 ## Stav teď
 - **26. 12. odpoledne: nový směr bitev od Kuby** („vrátil k tomu klasickému principu, mám různé jednotky, mapu a řeším taktku, rozmístění, plán útoku … fungují hradby … základní dobývací i bránící stroje“, „předělej do toho všechny ty mapy z původní verze“). Hotovo jako `?play=boj:<id>` na všech 12 mapách, v menu nahoře; tři bitvy v poli doladěné 26. 12. večer, každá má doloženou výhru i prohru. Nasazené na Pages 26. 12. v noci po jeho ano na kartě (PR 6). Zkušební A, B, C zůstávají hratelné, staré jádro (`?play=battle:`) už není v menu, drží ho jen tažení.
-- **26. 12. v noci: tři výtvarné směry** (snový pixel, robotí svět, papírová noc) na stejné obraně Karlštejna, jen ukázky, ve hře se nic neměnilo. Čeká na Kubovu volbu.
+- **27. 12.: tři směry jako hratelné zkušební bitvy D, E, F** (Kuba: „udělej všechny 3 jako jednotlivé zkušební bitvy“). PR 7, náhled https://claude.ai/artifact/MBRdWDXxRHqbmtCFGTPMjv (soukromý). Nenasazeno, čeká na Kubovo hraní a ano.
 - Dál u bitev: Kubovo hraní, pak převést tažení na nový princip a staré jádro smazat.
 - Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“; večer „udělej to 20x lepší“).
 - Hotové 19. 12. (vše na `main` a Pages): 12 druhů jednotek se zbrojí, cenou, výcvikem a protitypy; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním; v polních bitvách boky a týl, náraz jízdy, kopí proti nárazu, panika, veteráni; vévoda-AI v linii s jízdou na boku; minimapa, kartička jednotky pod myší, hvězdy veteránů. Krize: 5 vyhlášek jako přepínače, postavy, karty proseb, kronika. Testy 149/149.
@@ -17,6 +17,14 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
 
 ## Záznamy
+
+### 2026-12-27, zkušební bitvy D, E, F
+- **Čtení zadání (Claude):** tři bitvy jsou třikrát obrana Karlštejna se stejnými pravidly, liší se jen vzhledem, aby šlo směry porovnat.
+- **Jak:** vojáci, stroje, stromy, domy a povrchy jsou namalované archy (Figma, 11 obrázků, zdroje `design/looks/src/`), hradby, brány, schody, žebříky a vlajky kreslí kód ze stejných povrchů. `design/looks/build.py` skládá atlasy, `src/view/tactics/looks.ts` kreslí. Současný vzhled je v tom samém rozhraní jako `classic`.
+- **Dav:** při plném počtu se muži slévali do skvrny, proto ve všech třech jeden voják zastupuje dva muže. Padlých se kreslí třetina. Počty na kartách platí beze změny.
+- **Ověřeno:** 191 testů, každý vzhled odehraný počítačem do konce (1:22, stejný výsledek ve všech třech), 40 s boje v mobilní velikosti, dnešní vzhled porovnaný se současnou hrou na dvou mapách (rozdíl jen u vlajky a jejího kruhu, které se hýbou). **Neověřeno:** skutečný telefon, celá bitva hraná člověkem.
+- **Výkon bez grafické karty:** dnešní 61 snímků za sekundu, robotí 61, snový 51, papírový 36.
+- **Dluh:** nové vzhledy znají jen terén Karlštejna (louka, dvůr, hlína, voda, les, domy), pro ostatní mapy chybí kopce, skály, zima, stany, dřevěné hradby a noc. Vojáci mají jen pohled z boku.
 
 ### 2026-12-26 noc, tři výtvarné směry
 - **Zadání (Kuba):** „ukaž mi pár artdirection víc detailní hradní hry … jen jdi víc do detailu a udělej to výraznější, buď takové snové jak ty počáteční X inspo, nebo někam klidně právě k tomu co máme v pohodkách, třeba ten robot“. Bez smyčky 30 verzí.
