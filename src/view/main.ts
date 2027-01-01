@@ -4,7 +4,7 @@ import './scenario.css';
 import { BATTLES } from '../config/battles';
 import { CRISES } from '../config/crisis';
 
-// Router: no ?play shows the menu; ?play=campaign | crisis:<id> | battle:<id> (old rules) | boj:<id> (tactics) | vzhled:<look> (trial battles D, E, F), boj:<id>&look=<look> tries another look | tazeni (field campaign) | nahled:<id> (menu picture) starts a mode.
+// Router: no ?play shows the menu; ?play=campaign | crisis:<id> | battle:<id> (old rules) | boj:<id> (tactics) | vzhled:<look> (trial battles D, E, F), boj:<id>&look=<look> tries another look | tazeni (campaign of three field battles) | stare-tazeni (the same on the old rules, not in the menu) | nahled:<id> (menu picture) starts a mode.
 // Old links with only ?seed= still go straight to the campaign.
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed')) || Math.floor(Math.random() * 1e9);
@@ -12,7 +12,7 @@ const hud = document.getElementById('hud')!;
 
 function open(play: string): void {
   const known = (kind: string) => (kind === 'crisis' ? CRISES : BATTLES).some((x) => x.id === play.slice(kind.length + 1));
-  const battle = (play.startsWith('battle:') && known('battle')) || play === 'tazeni';
+  const battle = (play.startsWith('battle:') && known('battle')) || play === 'stare-tazeni';
   document.documentElement.classList.toggle('sc-page', play !== 'campaign');
   document.documentElement.classList.toggle('sc-battle-page', battle);
   if (play === 'campaign') {
@@ -28,6 +28,8 @@ function open(play: string): void {
   } else if (play.startsWith('nahled:')) {
     void import('./tactics/preview').then(async (m) => hud.replaceChildren(await m.drawTacticsPreview(play.slice(7))));
   } else if (play === 'tazeni') {
+    void import('./tactics/campaign').then((m) => m.openCampaign(hud, seed));
+  } else if (play === 'stare-tazeni') {
     void import('./battle/campaignView').then((m) => m.mountCampaign(hud, seed));
   } else if (play === 'units') {
     void import('./battle/unitSheet').then((m) => m.mountUnitSheet(hud));

@@ -6,7 +6,8 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - **26. 12. odpoledne: nový směr bitev od Kuby** („vrátil k tomu klasickému principu, mám různé jednotky, mapu a řeším taktku, rozmístění, plán útoku … fungují hradby … základní dobývací i bránící stroje“, „předělej do toho všechny ty mapy z původní verze“). Hotovo jako `?play=boj:<id>` na všech 12 mapách, v menu nahoře; tři bitvy v poli doladěné 26. 12. večer, každá má doloženou výhru i prohru. Nasazené na Pages 26. 12. v noci po jeho ano na kartě (PR 6). Zkušební A, B, C zůstávají hratelné, staré jádro (`?play=battle:`) už není v menu, drží ho jen tažení.
 - **27. 12.: tři směry jako hratelné zkušební bitvy D, E, F** (Kuba: „udělej všechny 3 jako jednotlivé zkušební bitvy“). PR 7, náhled https://claude.ai/artifact/MBRdWDXxRHqbmtCFGTPMjv (soukromý). Kuba 27. 12. večer: „ty hradní hry mi přidej do toho původního seznamu“, sloučeno do main, v menu jako sekce „Zkušební bitvy D, E, F“. Který vzhled zůstane, zatím nevybral.
 - **27. 12. pozdě večer: tři vzhledy se střídají na dvanácti bitvách** (robot, papír, sen, po čtyřech; tabulka `LOOK_OF` v `looks.ts`), roboti barevnější, sen detailnější. PR 8, náhled https://claude.ai/artifact/9CyEGnmsgSq7tJuAGQyw4M (soukromý). Kuba 27. 12. ve 23:01 na kartě vybral „Nasadit hned“, sloučeno do main. Čeká se na jeho dojmy z hraní.
-- Dál u bitev: Kubovo hraní, pak převést tažení na nový princip a staré jádro smazat.
+- **1. 1. 2027: tažení převedené na nový princip** (`?play=tazeni`), PR 9, nenasazené, čeká na Kubu. Hratelný soukromý náhled https://claude.ai/artifact/9CyEGnmsgSq7tJuAGQyw4M. Co ze starého jádra může pryč: `docs/stare-jadro.md`, nic zatím smazané není.
+- Dál u bitev: Kubovo hraní, pak smazat staré jádro.
 - Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“; večer „udělej to 20x lepší“).
 - Hotové 19. 12. (vše na `main` a Pages): 12 druhů jednotek se zbrojí, cenou, výcvikem a protitypy; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním; v polních bitvách boky a týl, náraz jízdy, kopí proti nárazu, panika, veteráni; vévoda-AI v linii s jízdou na boku; minimapa, kartička jednotky pod myší, hvězdy veteránů. Krize: 5 vyhlášek jako přepínače, postavy, karty proseb, kronika. Testy 149/149.
 - Hotové 19. 12. noc: tažení `?play=tazeni` (Dubový brod, Lipový mlýn, útok na vévodův tábor), přeživší se zkušenostmi a zlato se přenáší, jen v paměti stránky.
@@ -18,6 +19,15 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
 
 ## Záznamy
+
+### 2027-01-01 noc, tažení na novém principu
+- **Zadání (Kuba 1. 1.: „Its time to zerg again, naplanuj na cem vsem muzes pracovat sam dnes a zitra“, tažení vybral koordinátor):** převést tažení, nic nenasazovat, staré jádro nemazat, jen sepsat.
+- **Co se přenáší:** oddíly s počty, půlka chybějících mužů se uzdraví, zkušenosti (15, 40 a 80 přemožených je jedna, dvě a tři hvězdy, každá +8 % k ranám, střelbě a odvaze) a zlato + 400 za výhru. Kdo vyhraje s troskami, dostane tolik, aby vojsko a zlato daly dohromady aspoň 1000. Padlý nebo utíkající oddíl, který se vrátí k mužům, jde dál s tím, co z něj zbylo.
+- **Po prohře** se bitva opakuje se stejným vojskem i zlatem.
+- **Síla nepřítele** v tažení 1 / 1,1 / 1,35 násobek samostatné bitvy (`TACTICS.campaign.foe`), jinak přeživší druhou a třetí bitvu převálcují. Zkoušeno i 1,15 / 1,6: pomalejší velitel už tábor nedal nikdy.
+- **Změřeno** (skript velí podle jednoduchého plánu, 2 seedy na plán, malý vzorek): smíšené vojsko s rychlými rozkazy projde celé tažení, samí těžkooděnci většinou padnou u mlýna, pomalé rozkazy jednou z pokusů projdou a jinak končí u tábora. Živý člověk to ještě nehrál.
+- **Vypuštěno proti starému tažení:** verbování a příjem zlata za boje (nové bitvy je nemají).
+- **Ověřeno:** tažení v prohlížeči od první bitvy po „Tažení vyhráno“ na počítači i telefonu včetně prohry a opakování (výhry v tomhle průchodu s uměle oslabeným nepřítelem); všech 12 bitev má výhru i prohru; testy 196/196.
 
 ### 2026-12-27 pozdě večer, tři vzhledy na dvanácti bitvách
 - **Zadání (Kuba):** „ještě trochu pushni ty roboty, asi trochu víc barev a snový ještě víc snový/propracov aný/detailní / aplikuj to na tybitvy co máme nastřídačku“, vzápětí „i papírovou prostřídej“.

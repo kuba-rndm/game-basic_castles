@@ -6,7 +6,6 @@ import { BT } from '../config/battles.cs';
 import { TT } from '../config/tactics.cs';
 import { TACTICS_MAPS } from '../config/tacticsMaps';
 import { drawPanorama } from './procgen/panorama';
-import { drawBattlePreview } from './battle/battleArt';
 
 interface Entry {
   href: string;
@@ -15,6 +14,14 @@ interface Entry {
   tag: ScenarioTag;
   meta: string;
   thumb: () => HTMLElement;
+}
+
+/** Menu picture of a battle, painted by scripts/build-nahledy.mjs. */
+function picture(id: string): HTMLImageElement {
+  const img = new Image();
+  img.src = `mapy/${id}.webp`;
+  img.alt = '';
+  return img;
 }
 
 export function mountMenu(root: HTMLElement): void {
@@ -32,10 +39,10 @@ export function mountMenu(root: HTMLElement): void {
   const tazeni: Entry = {
     href: '?play=tazeni',
     name: C.name,
-    place: C.card,
+    place: TT.campaign.place,
     tag: 'field',
-    meta: C.depth,
-    thumb: () => drawBattlePreview('duke'),
+    meta: TT.campaign.meta,
+    thumb: () => picture('field'),
   };
   const battles: Entry[] = [...TACTICS_MAPS.map((b) => ({
     href: `?play=boj:${b.id}`,
@@ -43,12 +50,7 @@ export function mountMenu(root: HTMLElement): void {
     place: `${BT.battles[b.id].place} · ${b.player === 'atk' ? BT.ui.youAttack : BT.ui.youDefend}`,
     tag: BT.battles[b.id].tag,
     meta: M.minutes(Math.round(b.timeLimit / 600)),
-    thumb: () => {
-      const img = new Image();
-      img.src = `mapy/${b.id}.webp`; // painted by scripts/build-nahledy.mjs
-      img.alt = '';
-      return img;
-    },
+    thumb: () => picture(b.id),
   }))];
 
   const T = M.trials;
@@ -71,6 +73,7 @@ export function mountMenu(root: HTMLElement): void {
     <div class="sc-menu">
       <header class="sc-mhead"><h1>${M.title}</h1><p>${M.subtitle}</p></header>
       ${modeHtml('battle', TT.menu, battles)}
+      ${modeHtml('tazeni', TT.menu.tazeni, [tazeni])}
       <section class="sc-mode" data-mode="looks">
         <div class="sc-modehead"><h2>${L.name}</h2><span>${L.depth}</span></div>
         <p>${L.desc}</p>
@@ -87,7 +90,6 @@ export function mountMenu(root: HTMLElement): void {
         <a class="sc-play" href="?play=campaign">${M.play}</a>
       </section>
       ${modeHtml('crisis', M.crisis, crises)}
-      ${modeHtml('tazeni', TT.menu.old, [tazeni])}
       <p class="sc-sheetlink"><a class="sc-btn" href="?play=units">${BT.sheet.link}</a></p>
     </div>`;
   // Thumbnails are canvases painted one by one, so the menu shows and reacts at once.

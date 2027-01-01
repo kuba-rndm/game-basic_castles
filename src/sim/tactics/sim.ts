@@ -6,7 +6,7 @@ import {
   canBe, canStand, clearWalk, computeDepth, cx, cy, fieldTo, gateGone, gateOpen, groundSpeed, isGate, isUp, linkFor, linksAt, near4, nearestTile, outerFoot,
   placeStairs, sees, stakesAt, T, throwOpen, tileAt,
 } from './map';
-import type { Engine, Level, Man, Order, Side, Squad, TacCommand, TacKind, TacScenario, TacSquadSpec, TacState } from './types';
+import type { Carry, Engine, Level, Man, Order, Side, Squad, TacCommand, TacKind, TacScenario, TacSquadSpec, TacState } from './types';
 
 const SHOOTERS = new Set<TacKind>(['archers', 'crossbows', 'gunners']);
 const HEAVY = new Set<TacKind>(['ram', 'catapult', 'cannon', 'tower']);
@@ -22,7 +22,7 @@ const rnd = (s: TacState): number => nextFloat(s.rng);
 
 const scenarios = new Map<string, TacScenario>();
 
-export function createTactics(sc: TacScenario, seed: number): TacState {
+export function createTactics(sc: TacScenario, seed: number, carry?: Carry): TacState {
   scenarios.set(sc.id, sc);
   const w = sc.map[0].length;
   const h = sc.map.length;
@@ -43,8 +43,24 @@ export function createTactics(sc: TacScenario, seed: number): TacState {
   for (const q of sc.squads) addSquad(s, q);
   s.version++;
   pullBack(s);
+  if (carry) bring(s, carry);
   return s;
 }
+
+/** The army of the last battle stands in the camp as if it was just bought, only it cannot be sent back. */
+function bring(s: TacState, carry: Carry): void {
+  s.gold = carry.gold;
+  for (const c of carry.army) {
+    const t = campSpot(s, c.kind);
+    if (t < 0) continue;
+    const q = addSquad(s, { side: s.player, kind: c.kind, name: c.kind, x: t % s.w, y: Math.floor(t / s.w), men: c.men });
+    q.xp = c.xp;
+    q.vet = K.campaign.vetXp.filter((x) => c.xp >= x).length;
+    q.moraleMax *= bonus(q);
+    q.morale = q.moraleMax;
+  }
+}
+const bonus = (q: Squad): number => 1 + q.vet * K.campaign.vetBonus;
 
 /** Own squads that would start under fire begin at the nearest place where they may be deployed. */
 function pullBack(s: TacState): void {
@@ -79,7 +95,7 @@ export function addSquad(s: TacState, spec: TacSquadSpec, bought = false): Squad
   const q: Squad = {
     id, side: spec.side, kind: spec.kind, name: spec.name, men0: n, n, x, y, l, order: { kind: 'hold', x, y, l, face }, queue: [], since: -99, arrived: true,
     morale: spec.morale ?? u.morale, moraleMax: spec.morale ?? u.morale, state: 'ok', calm: 0, rallies: 0, aura: !!spec.aura, range: (u.shot?.range ?? 0) + (spec.range ?? 0) * T * 0.8,
-    aim: -1, kills: 0, fighting: 0, post: { x, y, l }, job: '', waits: false, bought, inside: !!spec.inside,
+    aim: -1, kills: 0, fighting: 0, post: { x, y, l }, job: '', waits: false, bought, xp: 0, vet: 0, inside: !!spec.inside,
   };
   if (hasEngine(spec.kind)) {
     const e = K.engines[spec.kind as keyof typeof K.engines];
@@ -1265,7 +1281,7 @@ function strike(s: TacState, m: Man, q: Squad, foe: Man, f: Frame): void {
   const v = f.sq.get(foe.q)!;
   m.cd = u.cd + Math.floor(rnd(s) * 4);
   m.act = s.tick;
-  let dmg = u.dmg * (0.65 + rnd(s) * 0.7) * (K.vs[q.kind]?.[v.kind] ?? 1);
+  let dmg = u.dmg * bonus(q) * (0.65 + rnd(s) * 0.7) * (K.vs[q.kind]?.[v.kind] ?? 1);
   // Behind his back?
   const turn = Math.cos(foe.f - Math.atan2(m.y - foe.y, m.x - foe.x));
   const back = turn < -0.25;
@@ -1395,7 +1411,7 @@ function shoot(s: TacState, m: Man, q: Squad, f: Frame): boolean {
   s.shots.push({
     kind: shot.flat ? 'ball' : shot.pierce ? 'bolt' : 'arrow', side: q.side, q: q.id, x0: m.x, y0: m.y, l0: m.l,
     x1: foe.x + Math.cos(foe.f) * foe.mv * lead + Math.cos(a) * r, y1: foe.y + Math.sin(foe.f) * foe.mv * lead + Math.sin(a) * r, l1: foe.l,
-    t0: s.tick, t1: s.tick + time, dmg: shot.dmg, pierce: !!shot.pierce, tile: -1, man: foe.id, eng: -1,
+    t0: s.tick, t1: s.tick + time, dmg: shot.dmg * bonus(q), pierce: !!shot.pierce, tile: -1, man: foe.id, eng: -1,
   });
   if (s.tick % 2 === 0 || shot.flat) say(s, shot.flat ? 'gun' : 'bow', m.x, m.y, { l: m.l });
   return true;
