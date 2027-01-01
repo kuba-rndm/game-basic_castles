@@ -432,6 +432,13 @@ export const TACTICS = {
   /** Undisturbed attackers inside throw a gate open after this many ticks. */
   openGate: 30,
   works: { stakes: { cost: 15 }, pits: { cost: 25, bites: 14 } },
+  /**
+   * Campaign: gold for a won battle (more if the army and the gold together are worth less than `least`, so a hard-won
+   * battle does not decide the next one), share of the missing men back by the next one, kills for each veteran star,
+   * what one star adds to blows, shots and courage, and the strength of the enemy in the three battles
+   * (1 = as in the single battle).
+   */
+  campaign: { reward: 400, least: 1000, heal: 0.5, vetXp: [15, 40, 80], vetBonus: 0.08, foe: [1, 1.1, 1.35] },
   engines: {
     ram: { hp: 420, reload: 24, gate: 46, wall: 14 },
     catapult: { hp: 160, reload: 95, range: 336, min: 90, wall: 85, splash: 15, men: 14, scatter: 11, flight: 24 },

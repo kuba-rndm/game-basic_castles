@@ -41,6 +41,9 @@ export interface TacScenario {
   field: boolean;
 }
 
+/** Campaign: the army and the gold that come from the battle before. */
+export interface Carry { gold: number; army: { kind: TacKind; men: number; xp: number }[] }
+
 /** Level: 0 on the ground, 1 on top of a wall. */
 export type Level = 0 | 1;
 
@@ -112,6 +115,9 @@ export interface Squad {
   post: { x: number; y: number; l: Level };
   job: string;
   bought: boolean;
+  /** Campaign: enemies beaten in the battles before, and the veteran stars that gives (0 to 3). */
+  xp: number;
+  vet: number;
   inside: boolean;
 }
 

@@ -1,11 +1,11 @@
 // Tactics mode screen: draws the state, turns clicks into orders. The simulation lives in src/sim/tactics.
-import { BATTLE, TACTICS as K, TICKS_PER_SECOND } from '../../config/balance';
+import { TACTICS as K, TICKS_PER_SECOND } from '../../config/balance';
 import { BT } from '../../config/battles.cs';
 import { TT } from '../../config/tactics.cs';
 import { tacticsById } from '../../config/tacticsMaps';
 import { canStand, isGate, isUp, gateGone, gateOpen, tileAt } from '../../sim/tactics/map';
 import { atFlag, createTactics, defaultWidth, deployTiles, dispatchTactics, hasEngine, isGun, isHeavy, isShooter, isWaiting, makeOrder, rangeOf, tickTactics } from '../../sim/tactics/sim';
-import type { Level, Man, Order, Squad, TacKind, TacState, WorkName } from '../../sim/tactics/types';
+import type { Carry, Level, Man, Order, Squad, TacKind, TacScenario, TacState, WorkName } from '../../sim/tactics/types';
 import { icon } from './icons';
 import { LOOK_OF, loadLook, put, type Look } from './looks';
 import { FR } from './people';
@@ -21,17 +21,29 @@ interface Pick { q?: Squad; x: number; y: number; l: Level; tile: number }
 
 const clockText = (ticks: number): string => { const v = Math.max(0, Math.ceil(ticks / TICKS_PER_SECOND)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
 
-/** Opens a battle; `look` other than classic loads its pictures first. */
-export async function openTactics(root: HTMLElement, id: string, seed: number, look: string = LOOK_OF[id] ?? 'classic'): Promise<void> {
-  mountTactics(root, id, seed, await loadLook(look));
+/** A battle inside the campaign: its own version of the map, the army that comes along, and what follows. */
+export interface March {
+  sc: TacScenario;
+  carry?: Carry;
+  label: string;
+  note: string;
+  lost: string;
+  next: string;
+  retry: string;
+  onWin(s: TacState, modal: HTMLElement): void;
 }
 
-function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): void {
+/** Opens a battle; `look` other than classic loads its pictures first. */
+export async function openTactics(root: HTMLElement, id: string, seed: number, look: string = LOOK_OF[id] ?? 'classic', march?: March): Promise<void> {
+  mountTactics(root, id, seed, await loadLook(look), march);
+}
+
+function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look, march?: March): void {
   const U = art.ui;
   const [OWN, FOE] = [U.own, U.foe];
   const { wallH, wall: wallItem, link: linkSprite } = art;
   const UP = wallH('#'); // height of a plain wall, for marks and arrows
-  const sc = tacticsById(id)!;
+  const sc = march?.sc ?? tacticsById(id)!;
   const B = BT.battles[id];
   const touch = matchMedia('(pointer: coarse)').matches;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,7 +51,7 @@ function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): 
   const opt = { signal: ac.signal };
   const snd = makeSound();
   let seed = seed0;
-  let s: TacState = createTactics(sc, seed);
+  let s: TacState = createTactics(sc, seed, march?.carry);
   let world: World;
   let decals: HTMLCanvasElement;
   let dg: CanvasRenderingContext2D;
@@ -95,7 +107,7 @@ function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): 
   const cv = el('cv') as HTMLCanvasElement;
   const ctx = cv.getContext('2d', { alpha: false })!;
   const mini = el('mini') as HTMLCanvasElement;
-  const nameOf = (q: Squad) => B.units[q.name] ?? TT.kind[q.kind].name;
+  const nameOf = (q: Squad) => (B.units[q.name] ?? TT.kind[q.kind].name) + (q.vet ? ` ${'★'.repeat(q.vet)}` : '');
   const dockedTowers = (): Item[] => s.links.filter((k) => k.on && k.kind === 'tower').map((k) => {
     const p = art.engine('tower', 1, s.player === 'atk');
     const y = Math.floor(k.g / s.w) * T + T / 2;
@@ -179,7 +191,7 @@ function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): 
 
   // ---------- start and restart ----------
   function begin(): void {
-    s = createTactics(sc, seed);
+    s = createTactics(sc, seed, march?.carry);
     world = art.paintWorld(s, { season: sc.season, wood: !!sc.wood, tents: !!sc.tents });
     decals = mkCanvas(mapW * art.r, mapH * art.r);
     dg = decals.getContext('2d')!;
@@ -214,7 +226,7 @@ function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): 
   }
   function intro(): void {
     const m = el('modal');
-    m.innerHTML = `<div class="tac-card"><small>${s.player === 'atk' ? BT.ui.youAttack : BT.ui.youDefend} · ${B.place}</small><h1>${B.name}</h1><p>${TT.intro[id] ?? B.intro}</p>
+    m.innerHTML = `<div class="tac-card"><small>${march ? `${march.label} · ` : ''}${s.player === 'atk' ? BT.ui.youAttack : BT.ui.youDefend} · ${B.place}</small><h1>${B.name}</h1><p>${TT.intro[id] ?? B.intro}</p>${march ? `<p>${march.note}</p>` : ''}
       <p class="goal">${TT.goal[sc.field ? 'field' : 'castle'][s.player](clockText(s.timeLimit))}</p>
       <ul>${(touch ? TT.helpTouch : TT.helpMouse.slice(0, 3)).map((t) => `<li>${t}</li>`).join('')}</ul>
       <div class="tac-bts"><button class="tac-go" data-a="close">${TT.look}</button></div></div>`;
@@ -484,6 +496,7 @@ function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): 
     else if (a === 'yield') { dispatchTactics(s, { c: 'yield' }); paused = false; el('modal').classList.remove('on'); ending(); }
     else if (a === 'jump') { if (jump) look(jump[0], jump[1]); }
     else if (a === 'close') { el('modal').classList.remove('on'); if (byHelp && paused) act('pause'); byHelp = false; }
+    else if (a === 'march') march?.onWin(s, el('modal'));
     else if (a === 'again') { seed = Math.floor(Math.random() * 1e9); el('modal').classList.remove('on'); begin(); rebuild(); }
     else if (a === 'help') {
       if (s.phase === 'play' && !paused) { act('pause', true); byHelp = true; }
@@ -540,7 +553,7 @@ function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): 
     const key = qs.map((q) => q.id).join() + s.phase;
     if (key !== cardsKey) {
       cardsKey = key;
-      el('cards').innerHTML = (qs.length > 1 ? `<button class="tac-q all" data-a="all">${TT.all}</button>` : '') + qs.map((q) => `<button class="tac-q" data-q="${q.id}" title="${nameOf(q)}"><i data-i="${q.kind}"></i><span></span><u><s></s></u></button>`).join('');
+      el('cards').innerHTML = (qs.length > 1 ? `<button class="tac-q all" data-a="all">${TT.all}</button>` : '') + qs.map((q) => `<button class="tac-q" data-q="${q.id}" title="${nameOf(q)}"><i data-i="${q.kind}"></i><span></span>${q.vet ? `<em>${'★'.repeat(q.vet)}</em>` : ''}<u><s></s></u></button>`).join('');
       icons(el('cards'));
       el('cards').scrollLeft = 0;
       const shop = el('shop');
@@ -1249,7 +1262,8 @@ function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): 
       <dl><dt>${E.lossOwn}</dt><dd>${s.lost[s.player]} / ${total(s.player)}</dd><dt>${E.lossFoe}</dt><dd>${s.lost[foe]} / ${total(foe)}</dd>${best && best.kills ? `<dt>${E.best}</dt><dd>${E.bestOf(nameOf(best), best.kills)}</dd>` : ''}</dl>
       ${tip ? `<p class="tip">${tip}</p>` : ''}
       <details><summary>${E.history}</summary><p>${B.history}</p></details>
-      <div class="tac-bts"><button class="tac-go" data-a="again">${E.again}</button><a class="tac-b" href="?">${E.menu}</a></div></div>`;
+      ${march && !o.win ? `<p>${march.lost}</p>` : ''}
+      <div class="tac-bts">${march && o.win ? `<button class="tac-go" data-a="march">${march.next}</button>` : `<button class="tac-go" data-a="again">${march?.retry ?? E.again}</button>`}<a class="tac-b" href="?">${E.menu}</a></div></div>`;
     m.classList.add('on');
   }
 
@@ -1257,7 +1271,7 @@ function mountTactics(root: HTMLElement, id: string, seed0: number, art: Look): 
   let lastT = performance.now();
   let uiT = 0;
   function frame(now: number): void {
-    if (!root.contains(cv)) { ac.abort(); snd.close(); document.body.classList.remove('tac-page'); return; }
+    if (!root.contains(cv)) { ac.abort(); snd.close(); if (!root.querySelector('.tac')) document.body.classList.remove('tac-page'); return; }
     const dt = Math.min(0.1, (now - lastT) / 1000);
     lastT = now;
     const run = s.phase === 'play' && !paused && !el('modal').classList.contains('on');

@@ -17,7 +17,7 @@ description: Checks a change to the castle game in a real browser, with fixed-se
 | `/?play=crisis:plague&seed=1234` | "Další týden" | `window.crisis.state.week` goes 0 to 1 |
 | `/?play=battle:brno&seed=1234` | "Do boje", "Začít bitvu" | `window.battle.state.tick` grows from 0 |
 | `/?play=boj:karlstejn&seed=1` (tactics) | "Prohlédnout mapu", "Do boje" | `window.tactics.state.tick` grows from 0; field maps need a hired squad first |
-| `/?play=tazeni&seed=1234` | "Najmout" (+) about 4 times, "Do boje", "Začít bitvu" | same tick, `window.battle.state.outcome` stays null |
+| `/?play=tazeni&seed=1234` | "Prohlédnout mapu", hire about 4 squads in the shop, "Do boje" | `window.tactics.state.tick` grows from 0; a won battle ends with "Pokračovat" and "Do další bitvy" |
 | `/bitvy/vpust/index.html`, also `kapli`, `korouhev` | "Hrát" | no debug variable, look at the screenshot |
 
 Other ids: `CRISES` in `src/config/crisis.ts`, `BATTLES` in `src/config/battles.ts`; `/?play=units` shows all units.

@@ -103,3 +103,4 @@ body.tac-page { overflow: hidden; background: #2a1c33; }
   .deploy .tac-go { order: -1; margin-left: auto; height: 46px; }
   .deploy .tac-cards { flex: 1 0 100%; }
 }
+.tac-q em { position: absolute; top: -2px; left: 0; right: 0; text-align: center; font: 700 9px/1 system-ui, sans-serif; color: var(--gold); text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink); }
