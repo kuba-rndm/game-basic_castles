@@ -3,16 +3,19 @@
 // (design/looks/build.py makes public/looks/<look>/).
 import { gateGone, gateOpen, isGate, isUp, near4 } from '../../sim/tactics/map';
 import type { Link, TacKind, TacState } from '../../sim/tactics/types';
+import obed from './atlas/obed.json';
 import papir from './atlas/papir.json';
 import robot from './atlas/robot.json';
+import rukopis from './atlas/rukopis.json';
 import sen from './atlas/sen.json';
+import vitraz from './atlas/vitraz.json';
 import { drawMan, FR } from './people';
 import { C, clamp, css, fbm, hash2, mkCanvas, vnoise } from './pix';
 import * as W0 from './world';
 import { PAD, T, type Item, type Sprite, type World } from './world';
 
-export type LookId = 'classic' | 'sen' | 'robot' | 'papir';
-export const LOOKS = ['sen', 'robot', 'papir'] as const;
+export const LOOKS = ['sen', 'robot', 'papir', 'obed', 'rukopis', 'vitraz'] as const;
+export type LookId = 'classic' | (typeof LOOKS)[number];
 
 /** Colours the screen itself draws with (plates, arrows, bars, texts). */
 export interface Ui {
@@ -46,6 +49,10 @@ export interface Look {
   sparse?: boolean;
   /** Orders as one solid curved line with stops instead of a dashed arrow. */
   metro?: string;
+  /** Campaign versions: a stroke of ink on a tile (thicket on land, a plank on water). */
+  ink?(t: number, water: boolean): Sprite;
+  /** Campaign versions: a dark night and one beam of light at x, y with this radius; w, h is the view, all in map pixels. */
+  beam?(g: CanvasRenderingContext2D, x: number, y: number, r: number, clock: number, cam: { x: number; y: number }, w: number, h: number): void;
   /** Light and small things in the air over the finished picture, in screen pixels. */
   air?(g: CanvasRenderingContext2D, w: number, h: number, clock: number, u: number, cam: { x: number; y: number }, z: number): void;
 }
@@ -97,6 +104,8 @@ interface Paint {
   flagFoe: [string, string, string];
   /** Crowns by season: spring, summer, autumn, winter. */
   trees: string[][];
+  /** The campaign versions: width of the line around a surface, side of a hill, shadow under each layer, light and shade on the meadow. */
+  edge?: number; side?: string; lay?: string; tones?: number[][];
 }
 const PAINT: Record<(typeof LOOKS)[number], Paint> = {
   sen: {
@@ -144,6 +153,55 @@ const PAINT: Record<(typeof LOOKS)[number], Paint> = {
       smoke: ['#f6f9fc', '#cfdbe7', '#a9bfd6'], fire: ['#c23a3c', '#f0604f', '#ff9a6a', '#ffe07a', '#ffffff'],
     },
   },
+  // The three worlds of the campaign versions (design/looks/build_verze.py).
+  obed: {
+    smooth: true, edge: 1.5, side: '#8a4a14', lay: 'rgba(20,30,70,.55)',
+    tones: [[20, 40, 110, 46], [20, 40, 110, 20], [0, 0, 0, 0], [90, 130, 220, 22], [110, 150, 235, 40]],
+    line: '#2b1a14', wood: ['#f0d9b0', '#c99a5f', '#8a5a32'], hole: '#2b1a14',
+    lit: '#fff8ea', face: 'rgba(60,34,18,', cast: '#101c48', castAlpha: 0.38,
+    rim: { yard: '#8a5a32', earth: '#b98a4a', water: '#fff0d0', hill: '#c47a28', rock: '#8a5a32', marsh: '#8fb35a', ford: '#f4dca4', deck: '#8a5a32' },
+    flag: ['#2f5fb4', '#6a94dc', '#1d3c78'], flagFoe: ['#cf2f22', '#f0705a', '#861810'],
+    trees: [['tree0', 'tree1', 'tree0', 'tree2', 'tree3', 'tree0', 'tree1']],
+    ui: {
+      ink: '#2b1a14', cream: '#fff8ea', gold: '#f6c04a', own: '#2f5fb4', foe: '#cf2f22',
+      ownPlate: '#2f5fb4', ownPlateOn: '#1d3c78', foePlate: '#b3261a', ownBar: '#fff8ea', foeBar: '#ffd2c4',
+      sel: '#ffd98a', range: 'rgba(43,26,20,.6)', selFoe: '#ff9a82', bad: '#e5402f', no: '#ead9c0', outside: 'rgba(24,32,70,.42)', shadow: 'rgba(16,28,72,.34)',
+      dust: ['#f2e2c4', '#e0c796', '#fff8ea', '#c9a468'], chip: ['#e0a050', '#b9752f', '#f0d9b0'], stone: ['#fff8ea', '#ead9c0', '#c9b296'],
+      smoke: ['#ffffff', '#f4efe6', '#e2dacd'], fire: ['#a3301c', '#e5602f', '#f6a04a', '#ffd98a', '#fff8ea'],
+    },
+  },
+  rukopis: {
+    smooth: true, edge: 2, side: '#4f6b3a', lay: '',
+    tones: [[150, 100, 40, 54], [150, 100, 40, 22], [0, 0, 0, 0], [255, 246, 220, 40], [255, 250, 232, 74]],
+    line: '#33211a', wood: ['#e0c088', '#a87846', '#6b4528'], hole: '#33211a',
+    lit: '#fff6dc', face: 'rgba(70,44,24,', cast: '#5a3a1c', castAlpha: 0.2,
+    rim: { yard: '#33211a', earth: '#9a6c3c', water: '#1c2f66', hill: '#33211a', rock: '#33211a', marsh: '#3f5a38', ford: '#1c2f66', deck: '#33211a' },
+    flag: ['#2c52a0', '#5f86cf', '#1a3268'], flagFoe: ['#a5301f', '#d2644c', '#651a10'],
+    trees: [['tree0', 'tree1', 'tree2', 'tree0', 'tree3', 'tree1']],
+    ui: {
+      ink: '#33211a', cream: '#f8ecd0', gold: '#e3b23c', own: '#2c52a0', foe: '#a5301f',
+      ownPlate: '#2c52a0', ownPlateOn: '#1a3268', foePlate: '#a5301f', ownBar: '#f8ecd0', foeBar: '#f6cdb8',
+      sel: '#2c52a0', range: 'rgba(51,33,26,.6)', selFoe: '#a5301f', bad: '#bf3a24', no: '#e6d4b0', outside: 'rgba(90,58,28,.34)', shadow: 'rgba(70,44,24,.26)',
+      dust: ['#d8bd8a', '#c0a06a', '#efe0bc'], chip: ['#33211a', '#6b4528', '#a87846'], stone: ['#f8ecd0', '#d8c49a', '#a89066'],
+      smoke: ['#efe0bc', '#d8c49a', '#b8a078'], fire: ['#651a10', '#a5301f', '#d27a2c', '#e3b23c', '#f8ecd0'],
+    },
+  },
+  vitraz: {
+    smooth: true, edge: 4, side: '#0c0b14', lay: '',
+    tones: undefined,
+    line: '#0c0b14', wood: ['#d9a04a', '#9c5f2a', '#5f3418'], hole: '#0c0b14',
+    lit: '#fff2cf', face: 'rgba(12,11,20,', cast: '#05040c', castAlpha: 0.34,
+    rim: { yard: '#0c0b14', earth: '#0c0b14', water: '#0c0b14', hill: '#0c0b14', rock: '#0c0b14', marsh: '#0c0b14', ford: '#0c0b14', deck: '#0c0b14' },
+    flag: ['#2a5de0', '#6f9bff', '#1c43ab'], flagFoe: ['#d3203a', '#ff6a72', '#861026'],
+    trees: [['tree0', 'tree1', 'tree0', 'tree3', 'tree2', 'tree1', 'tree0']],
+    ui: {
+      ink: '#0c0b14', cream: '#fff2cf', gold: '#ffc53d', own: '#4a80ff', foe: '#f0344c',
+      ownPlate: '#2a5de0', ownPlateOn: '#5f8dff', foePlate: '#b8162e', ownBar: '#fff2cf', foeBar: '#ffc9c4',
+      sel: '#ffc53d', range: 'rgba(255,242,207,.6)', selFoe: '#ff8a90', bad: '#ff4a5c', no: '#cfc6de', outside: 'rgba(8,6,20,.5)', shadow: 'rgba(5,4,12,.45)',
+      dust: ['#c9b48a', '#8f86b8', '#fff2cf'], chip: ['#0c0b14', '#d9a04a', '#9c5f2a'], stone: ['#8fb4ff', '#ffc53d', '#ff6a72', '#7fe0b0'],
+      smoke: ['#cfc6de', '#8f86b8', '#63557a'], fire: ['#861026', '#d3203a', '#ff7a2f', '#ffc53d', '#fff2cf'],
+    },
+  },
 };
 /** Cut pieces of the atlas and the surfaces, loaded before the battle opens. */
 /** Which look each battle wears: the three take turns through the menu. */
@@ -157,12 +215,13 @@ export async function loadLook(id: string): Promise<Look> {
   if (!(LOOKS as readonly string[]).includes(id)) return classic;
   const look = id as (typeof LOOKS)[number];
   const dir = `looks/${look}/`;
-  const meta = { sen, robot, papir }[look] as { r: number; s: Record<string, number[]> };
+  const meta = { sen, robot, papir, obed, rukopis, vitraz }[look] as { r: number; s: Record<string, number[]> };
   const atlas = await image(`${dir}atlas.webp`);
   const kit: Kit = { r: meta.r, s: {}, tex: {} };
   for (const [n, [x, y, w, h, ax, ay]] of Object.entries(meta.s)) kit.s[n] = { cv: copy(atlas, x, y, w, h), ax, ay, k: 1 / meta.r };
+  const fresh = !!PAINT[look].side;
   if (look === 'robot') kit.tex = robotTextures();
-  else await Promise.all(['grass', 'yard', 'earth', 'face', 'top', 'water', ...(look === 'sen' ? ['meadow', 'snow', 'rock', 'logs', 'planks', 'marsh'] : [])].map(async (n) => { const i = await image(`${dir}tex-${n}.webp`); kit.tex[n] = copy(i, 0, 0, i.width, i.height); }));
+  else await Promise.all((fresh ? ['grass', 'hill', 'earth', 'water', 'marsh', 'deck'] : ['grass', 'yard', 'earth', 'face', 'top', 'water', ...(look === 'sen' ? ['meadow', 'snow', 'rock', 'logs', 'planks', 'marsh'] : [])]).map(async (n) => { const i = await image(`${dir}tex-${n}.webp`); kit.tex[n] = copy(i, 0, 0, i.width, i.height); }));
   return makeLook(look, kit);
 }
 
@@ -218,6 +277,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
   const k = 1 / R;
   const robot = id === 'robot';
   const paper = id === 'papir';
+  const fresh = !!P.side; // obed, rukopis, vitraz
   const wallH = (c: string) => (c === 'O' ? 32 : c === 'G' ? 23 : 18);
   const cache = new Map<string, Sprite>();
   const once = (key: string, make: () => Sprite) => { let v = cache.get(key); if (!v) cache.set(key, (v = make())); return v; };
@@ -489,7 +549,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
   }
 
   function paintWorld(s: TacState, o: { season: number; wood: boolean; tents: boolean }): World {
-    const winter = o.season === 3 && !paper;
+    const winter = o.season === 3 && !paper && !fresh;
     const crowns = P.trees[Math.min(o.season, P.trees.length - 1)];
     lights = [];
     glints = [];
@@ -562,12 +622,12 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       g.drawImage(l, 0, 0);
     }
     // Broad patches of light and shade keep the meadow from looking like wallpaper.
-    if (!robot) {
+    if (!robot && (!fresh || P.tones)) {
       const [mw, mh] = [Math.ceil(W / 4), Math.ceil(H / 4)];
       const m = new ImageData(mw, mh);
-      const tones = winter ? [[120, 110, 220, 60], [150, 170, 240, 40], [0, 0, 0, 0], [255, 214, 226, 60], [255, 226, 200, 70]] : id === 'sen' ? [[60, 120, 190, 70], [40, 170, 170, 44], [0, 0, 0, 0], [255, 226, 130, 58], [255, 170, 200, 84]] : [[2, 12, 36, 120], [4, 20, 50, 60], [0, 0, 0, 0], [70, 120, 180, 34], [110, 160, 210, 52]];
+      const tones = P.tones ?? (winter ? [[120, 110, 220, 60], [150, 170, 240, 40], [0, 0, 0, 0], [255, 214, 226, 60], [255, 226, 200, 70]] : id === 'sen' ? [[60, 120, 190, 70], [40, 170, 170, 44], [0, 0, 0, 0], [255, 226, 130, 58], [255, 170, 200, 84]] : [[2, 12, 36, 120], [4, 20, 50, 60], [0, 0, 0, 0], [70, 120, 180, 34], [110, 160, 210, 52]]);
       for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
-        const v = fbm(x / 26, y / 26, seed + 70) * 1.7 - 0.35 + (hash2(x, y, 2) - 0.5) * (paper ? 0.02 : 0.12);
+        const v = fbm(x / 26, y / 26, seed + 70) * 1.7 - 0.35 + (hash2(x, y, 2) - 0.5) * (P.smooth ? 0.02 : 0.12);
         const q = tones[clamp(Math.floor(v * 5), 0, 4)];
         m.data.set(q, (y * mw + x) * 4);
       }
@@ -585,12 +645,16 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       if (paper) { // every surface is a sheet of paper laid on the one below
         g.save(); g.globalAlpha = 0.5; g.filter = 'blur(6px)'; g.drawImage(tint('#020c22'), 5, 8, W * G, H * G); g.restore();
         g.drawImage(rim, 0, -1, W * G, H * G);
+      } else if (fresh) {
+        if (P.lay) { g.save(); g.filter = 'blur(5px)'; g.drawImage(tint(P.lay), 4, 7, W * G, H * G); g.restore(); g.drawImage(rim, 0, -1.5, W * G, H * G); }
+        const e = P.edge!;
+        for (let i = 0; i < 12 && e; i++) g.drawImage(rim, Math.cos(i * 0.5236) * e, Math.sin(i * 0.5236) * e, W * G, H * G);
       } else for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(rim, a * 2, b * 2, W * G, H * G);
       if (n === 'hill' || n === 'rock') { // raised ground: its side falls away to the south
-        const side = tint(n === 'rock' ? (robot ? INK : '#6a5590') : robot ? '#58b880' : paper ? '#123c70' : winter ? '#9288cc' : '#4f8f96');
+        const side = tint(P.side ?? (n === 'rock' ? (robot ? INK : '#6a5590') : robot ? '#58b880' : paper ? '#123c70' : winter ? '#9288cc' : '#4f8f96'));
         const foot = tint(P.line);
-        const up = n === 'rock' ? 9 : 5;
-        if (!paper) g.drawImage(foot, 0, (up + 1) * 2, W * G, H * G);
+        const up = n === 'rock' ? 9 : fresh ? 8 : 5;
+        if (!paper && id !== 'obed') g.drawImage(foot, 0, (up + 1) * 2, W * G, H * G);
         for (let d = up; d > 0; d--) g.drawImage(side, 0, d * 2, W * G, H * G);
       }
       const layer = tiled(tex[n]);
@@ -604,6 +668,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       if (paper && n === 'water') wash('rgba(34,96,168,.34)');
       if (paper && n === 'marsh') wash('rgba(30,92,104,.55)');
       if (paper && n === 'ford') wash('rgba(150,190,228,.45)');
+      if (fresh && n === 'ford') wash(id === 'obed' ? 'rgba(255,240,200,.5)' : id === 'rukopis' ? 'rgba(248,236,208,.5)' : 'rgba(150,240,255,.34)');
       if (id === 'sen' && n === 'ford') wash('rgba(255,236,236,.42)');
       if (winter && n === 'water') wash(robot ? 'rgba(255,255,255,.45)' : 'rgba(214,220,255,.38)');
       if (winter && (n === 'earth' || n === 'yard' || n === 'marsh')) wash('rgba(238,240,255,.42)');
@@ -652,17 +717,17 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
         else if (c === '^') { if (kit.s.crag && !isUp(s, clamp(ty + 1, 0, s.h - 1) * s.w + tx) && tile(tx, ty + 1) === '^' && r > 0.72) add(r > 0.9 ? 'crag' : r > 0.8 ? 'rocks' : 'boulder', x, y); }
         else if (c === 'm') { if (kit.s.reeds && r > 0.45) scatter('reeds', x, y); if (kit.s.lily && r < 0.3) scatter('lily', x, y); if (!kit.s.reeds && r > 0.6) scatter('decor0', x, y); }
         else if (c === '~') { if (kit.s.lily && !winter && r > 0.86 && nearLand(tx, ty)) scatter('lily', x, y); else if (r < 0.5) glints.push([x, y]); }
-        else if ('.,h'.includes(c) && kit.s.bloom0 && !winter && vnoise(tx / 3.2, ty / 3.2, seed + 31) > (robot ? 0.74 : 0.67)) { // drifts of flowers, not a grid of them
+        else if ('.,h'.includes(c) && kit.s.bloom0 && !winter && vnoise(tx / 3.2, ty / 3.2, seed + 31) > (robot ? 0.74 : id === 'obed' ? 0.8 : fresh ? 0.72 : 0.67)) { // drifts of flowers, not a grid of them
           if (wet) scatter('reeds', x, y);
           else for (let i = 0; i < (robot ? 2 : 3); i++) if (hash2(tx, ty, 92 + i) > 0.35) scatter(flower(vnoise(tx / 4, ty / 4, seed + 37) * 0.7 + hash2(tx, i, 91) * 0.3), tx * T + hash2(tx, ty, 95 + i) * T, ty * T + ((i + hash2(tx, ty, 98 + i)) * T) / 3 + 6);
         } else if ('.,h'.includes(c) && kit.s.bloom0 && !winter && r > 0.95) scatter(wet ? 'reeds' : flower(hash2(tx, ty, 91)), x, y);
         else if ('.,'.includes(c) && winter && r > 0.965) scatter('snowbush', x, y);
         else if (c === '+' && r > 0.965 && kit.s.gears) scatter('gears', x, y);
-        else if ((c === '.' || c === ',' || c === 'h') && r > (paper ? 0.93 : winter ? 0.965 : 0.9)) scatter(hash2(tx, ty, 90) > (winter ? 1 : 0.35) ? 'decor0' : 'decor1', x, y);
+        else if ((c === '.' || c === ',' || c === 'h') && r > (paper ? 0.93 : winter ? 0.965 : 0.9)) scatter(fresh ? (hash2(tx, ty, 90) > 0.7 ? 'boulder' : 'bloom1') : hash2(tx, ty, 90) > (winter ? 1 : 0.35) ? 'decor0' : 'decor1', x, y);
       } else if ('.T,'.includes(c) && vnoise(tx / 3.1, ty / 3.1, seed) > 0.36 && r > 0.38) add(name, x, y);
     }
     function nearLand(tx: number, ty: number): boolean { return [[2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => '.,h'.includes(tile(tx + a, ty + b))); }
-    function flower(v: number): string { return robot ? (v > 0.5 ? 'bloom0' : 'bloom1') : v > 0.36 ? 'bloom0' : v > 0.12 ? 'bloom1' : 'bloom2'; }
+    function flower(v: number): string { return id === 'obed' ? (v > 0.5 ? 'bloom0' : 'bloom1') : robot ? (v > 0.5 ? 'bloom0' : 'bloom1') : v > 0.36 ? 'bloom0' : v > 0.12 ? 'bloom1' : 'bloom2'; }
     // Lamps along the roads and beside the gates, fires in the camps.
     if (kit.s.lamp) s.tiles.forEach((c, t) => {
       const [tx, ty] = [t % s.w, Math.floor(t / s.w)];
@@ -829,7 +894,8 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
     q.fillRect(0, 0, 64, 64);
     return cv;
   };
-  const lamp = robot ? null : spot(paper ? '255,216,110' : '255,196,110');
+  let fluff: HTMLCanvasElement | null = null;
+  const lamp = robot || id === 'obed' || id === 'rukopis' ? null : spot(paper ? '255,216,110' : '255,196,110');
   const air: Look['air'] = robot ? undefined : (g, w, h, clock, u, cam, z) => {
     if (!sky || sky.width !== Math.ceil(w / 8) || sky.height !== Math.ceil(h / 8)) {
       sky = mkCanvas(Math.ceil(w / 8), Math.ceil(h / 8));
@@ -846,8 +912,9 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
         }
       } else { // the edges of the night are darker
         const l = q.createRadialGradient(sky.width / 2, sky.height / 2, Math.min(sky.width, sky.height) * 0.35, sky.width / 2, sky.height / 2, Math.hypot(sky.width, sky.height) * 0.56);
-        l.addColorStop(0, 'rgba(2,10,28,0)');
-        l.addColorStop(1, 'rgba(2,10,28,.55)');
+        const c = id === 'obed' ? ['30,18,8', 0.28] : id === 'rukopis' ? ['110,66,20', 0.34] : id === 'vitraz' ? ['6,4,16', 0.5] : ['2,10,28', 0.55];
+        l.addColorStop(0, `rgba(${c[0]},0)`);
+        l.addColorStop(1, `rgba(${c[0]},${c[1]})`);
         q.fillStyle = l;
         q.fillRect(0, 0, sky.width, sky.height);
       }
@@ -862,7 +929,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       g.globalCompositeOperation = 'screen';
     }
     g.drawImage(sky, 0, 0, w, h);
-    g.globalCompositeOperation = 'screen';
+    g.globalCompositeOperation = id === 'vitraz' ? 'lighter' : 'screen';
     if (lamp) for (const [x, y, r] of lights) {
       const [a, b] = [(x - cam.x) * z, (y - cam.y) * z];
       const q = r * z * (calm ? 1 : 1 + Math.sin(clock * 3 + x) * 0.05);
@@ -876,7 +943,7 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       const [a, b] = [Math.round((x - cam.x) * z), Math.round((y - cam.y) * z)];
       if (v < 0.35 || a < 0 || b < 0 || a > w || b > h) continue;
       const q = Math.max(1, Math.round(z / 2));
-      g.fillStyle = paper ? 'rgba(246,249,252,.7)' : '#fff6ea';
+      g.fillStyle = paper ? 'rgba(246,249,252,.7)' : id === 'rukopis' ? '#f0c95a' : '#fff6ea';
       g.fillRect(a - q * 2, b, q * 5, q);
       if (v > 0.8 && !paper) g.fillRect(a, b - q * 2, q, q * 5);
     }
@@ -894,6 +961,20 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
       g.fillRect(Math.round(x - u), Math.round(y - u), Math.round(2 * u), Math.round(2 * u));
       g.globalAlpha = 1;
     }
+    if (fresh) { // steam over the food, flakes of gold leaf, dust in the church
+      if (!fluff) fluff = spot(id === 'obed' ? '255,255,255' : id === 'vitraz' ? '255,236,190' : '240,200,90');
+      const wrap = (a: number, b: number) => ((a % b) + b) % b;
+      for (let i = 0; i < (id === 'obed' ? 14 : 20); i++) {
+        const v = 0.5 + hash2(i, 1);
+        const q = (id === 'obed' ? 46 + 50 * hash2(i, 4) : 3 + 3 * hash2(i, 4)) * u;
+        const x = wrap(hash2(i, 2) * w * 1.3 + clock * 5 * v * u + Math.sin(clock * 0.5 * v + i) * 18 * u - cam.x * z, w + 2 * q) - q;
+        const y = wrap(hash2(i, 3) * h * 1.3 - clock * (id === 'obed' ? 12 : 5) * v * u - cam.y * z, h + 2 * q) - q;
+        g.globalAlpha = id === 'obed' ? 0.14 : 0.35 + 0.5 * Math.abs(Math.sin(clock * v + i));
+        g.drawImage(fluff, x - q, y - q * (id === 'obed' ? 1.5 : 1), q * 2, q * (id === 'obed' ? 3 : 2));
+      }
+      g.globalAlpha = 1;
+      return;
+    }
     // Petals or scraps of paper, drifting with the map so they belong to the place.
     const n = 26;
     const mod = (a: number, b: number) => ((a % b) + b) % b;
@@ -908,8 +989,116 @@ function makeLook(id: (typeof LOOKS)[number], kit: Kit): Look {
     }
   };
 
+  // ---------- the extra rules of the campaign versions ----------
+  /** Bramble in ink with painted leaves and berries; on water a raft of pen strokes. */
+  const ink = (t: number, water: boolean): Sprite => once(`ink${water}${t % 7}`, () => {
+    const [cv, g] = board(40, 36);
+    g.translate(20, 18);
+    g.lineCap = 'round';
+    const rnd = (i: number, a: number, b: number) => a + hash2(i, t % 7, water ? 61 : 62) * (b - a);
+    const line = (w: number, c: string, d: () => void) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); d(); g.stroke(); };
+    if (water) {
+      for (let i = 0; i < 5; i++) {
+        const y = -10 + i * 5.2;
+        const d = () => { g.moveTo(-14 + rnd(i, -1, 1), y + rnd(i + 9, -1, 1)); g.quadraticCurveTo(0, y + rnd(i + 20, -2, 2), 14 + rnd(i + 30, -1, 1), y); };
+        line(4.6, P.line, d);
+        line(2.6, '#f3dfae', d);
+      }
+      for (const x of [-9, 9]) line(1.6, P.line, () => { g.moveTo(x, -13); g.quadraticCurveTo(x + 2, 0, x, 13); });
+      return { cv, ax: 20 * R, ay: 18 * R, k };
+    }
+    for (let i = 0; i < 4; i++) { // curling stems with thorns
+      const x = -12 + i * 8 + rnd(i, -2, 2);
+      const top = rnd(i + 5, -14, -7);
+      const s = i % 2 ? 1 : -1;
+      line(2.2, P.line, () => { g.moveTo(x, 10); g.bezierCurveTo(x + 9 * s, 2, x - 9 * s, -3, x + 3 * s, top); g.arc(x + 5.2 * s, top + 1, 2.4, s > 0 ? Math.PI : 0, s > 0 ? Math.PI * 2.4 : -Math.PI * 1.4, s < 0); });
+      line(1.1, P.line, () => { for (let j = 0; j < 4; j++) { const y = 7 - j * 4.4; const a = x + Math.sin(j * 1.5) * 2.5 * s; g.moveTo(a, y); g.lineTo(a + (j % 2 ? 4 : -4), y - 2.4); } });
+    }
+    for (let i = 0; i < 9; i++) {
+      const [x, y] = [rnd(i + 40, -15, 15), rnd(i + 50, -11, 8)];
+      g.fillStyle = P.line;
+      if (i % 3 === 2) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); g.fillStyle = i % 2 ? '#e3b23c' : '#b8341f'; g.beginPath(); g.arc(x, y, 1.5, 0, 7); g.fill(); continue; }
+      const a = rnd(i + 60, 0, 6.28);
+      for (const [w, c] of [[3, P.line], [2.2, i % 2 ? '#4c7a3e' : '#2c52a0']] as const) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, w * 1.5, w * 0.8, a, 0, 7); g.fill(); }
+    }
+    return { cv, ax: 20 * R, ay: 28 * R, k };
+  });
+  let night: HTMLCanvasElement | null = null;
+  let rose: HTMLCanvasElement | null = null;
+  /** The pattern of a round church window, thrown on the ground by the beam. */
+  const roseWindow = (): HTMLCanvasElement => {
+    const c = mkCanvas(512, 512);
+    const q = c.getContext('2d')!;
+    q.translate(256, 256);
+    const col = ['#ffcf4a', '#ff5a5f', '#4f8cff', '#48d6a0', '#ffe9a8', '#c77bff'];
+    for (const [n, r0, r1, shift] of [[16, 168, 236, 1], [8, 84, 160, 3], [8, 24, 78, 0]]) for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const d = Math.PI / n - 0.035;
+      q.fillStyle = col[(i * (n === 16 ? 1 : 2) + shift + (i >> 2)) % col.length];
+      q.beginPath();
+      q.arc(0, 0, r0, a - d * 0.7, a + d * 0.7);
+      q.quadraticCurveTo(Math.cos(a + d) * (r0 + r1) / 2, Math.sin(a + d) * (r0 + r1) / 2, Math.cos(a + d * 0.8) * (r1 - 10), Math.sin(a + d * 0.8) * (r1 - 10));
+      q.quadraticCurveTo(Math.cos(a) * (r1 + 8), Math.sin(a) * (r1 + 8), Math.cos(a - d * 0.8) * (r1 - 10), Math.sin(a - d * 0.8) * (r1 - 10));
+      q.quadraticCurveTo(Math.cos(a - d) * (r0 + r1) / 2, Math.sin(a - d) * (r0 + r1) / 2, Math.cos(a - d * 0.7) * r0, Math.sin(a - d * 0.7) * r0);
+      q.fill();
+    }
+    q.fillStyle = '#fff6d8';
+    q.beginPath(); q.arc(0, 0, 18, 0, 7); q.fill();
+    return c;
+  };
+  const beam = (g: CanvasRenderingContext2D, x: number, y: number, r: number, clock: number, cam: { x: number; y: number }, vw: number, vh: number): void => {
+    const q = 3; // map pixels per pixel of the darkness
+    const [w, h] = [Math.ceil(vw / q) + 2, Math.ceil(vh / q) + 2];
+    if (!night || night.width !== w || night.height !== h) night = mkCanvas(w, h);
+    const d = night.getContext('2d')!;
+    d.globalCompositeOperation = 'source-over';
+    d.clearRect(0, 0, w, h);
+    d.fillStyle = 'rgba(10,8,38,.44)';
+    d.fillRect(0, 0, w, h);
+    d.globalCompositeOperation = 'destination-out';
+    const [a, b, e] = [(x - cam.x) / q, (y - cam.y) / q, r / q];
+    const hole = d.createRadialGradient(a, b, e * 0.82, a, b, e * 1.12);
+    hole.addColorStop(0, 'rgba(0,0,0,1)');
+    hole.addColorStop(1, 'rgba(0,0,0,0)');
+    d.fillStyle = hole;
+    d.fillRect(a - e * 1.2, b - e * 1.2, e * 2.4, e * 2.4);
+    g.save();
+    g.imageSmoothingEnabled = true;
+    g.drawImage(night, cam.x, cam.y, w * q, h * q);
+    rose ??= roseWindow();
+    g.globalCompositeOperation = 'overlay';
+    g.globalAlpha = 0.85;
+    g.translate(x, y);
+    g.rotate(calm ? 0 : clock * 0.04);
+    g.drawImage(rose, -r, -r, r * 2, r * 2);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.1;
+    g.drawImage(rose, -r, -r, r * 2, r * 2);
+    g.rotate(calm ? 0 : -clock * 0.04);
+    g.globalAlpha = 1;
+    // The shaft falls from the upper left, in the colours of the glass.
+    const [dx, dy] = [-r * 2.6, -r * 5];
+    for (const [i, c] of ['255,207,74', '255,120,110', '110,160,255', '255,233,168'].entries()) {
+      const [s0, s1] = [-1 + i * 0.5, -0.5 + i * 0.5];
+      const l = g.createLinearGradient(dx, dy, 0, 0);
+      l.addColorStop(0, `rgba(${c},0)`);
+      l.addColorStop(0.35, `rgba(${c},.16)`);
+      l.addColorStop(1, `rgba(${c},.05)`);
+      g.fillStyle = l;
+      g.beginPath();
+      g.moveTo(dx + s0 * r * 0.3, dy); g.lineTo(dx + s1 * r * 0.3, dy); g.lineTo(s1 * r, 0); g.lineTo(s0 * r, 0);
+      g.fill();
+    }
+    const glow = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.1);
+    glow.addColorStop(0, 'rgba(255,226,150,.2)');
+    glow.addColorStop(1, 'rgba(255,226,150,0)');
+    g.fillStyle = glow;
+    g.fillRect(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2);
+    g.restore();
+  };
+
   return {
-    id, ui: P.ui, smooth: P.smooth, r: R, wallH, heights: [32, 23, 18], paintWorld, wall, link, man, engine, flag, stakes, pits, outside, air,
+    id, ink, beam, ui: P.ui, smooth: P.smooth, r: R, wallH, heights: [32, 23, 18], paintWorld, wall, link, man, engine, flag, stakes, pits, outside, air,
     sparse: true,
     metro: robot ? '#2b54ff' : undefined,
     rubble: () => kit.s.rubble,

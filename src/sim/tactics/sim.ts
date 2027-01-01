@@ -6,6 +6,7 @@ import {
   canBe, canStand, clearWalk, computeDepth, cx, cy, fieldTo, gateGone, gateOpen, groundSpeed, isGate, isUp, linkFor, linksAt, near4, nearestTile, outerFoot,
   placeStairs, sees, stakesAt, T, throwOpen, tileAt,
 } from './map';
+import { addFood, aimLight, drawInk, litBonus, newTwist, twistTick } from './twist';
 import type { Carry, Engine, Level, Man, Order, Side, Squad, TacCommand, TacKind, TacScenario, TacSquadSpec, TacState } from './types';
 
 const SHOOTERS = new Set<TacKind>(['archers', 'crossbows', 'gunners']);
@@ -44,6 +45,7 @@ export function createTactics(sc: TacScenario, seed: number, carry?: Carry): Tac
   s.version++;
   pullBack(s);
   if (carry) bring(s, carry);
+  if (sc.twist) s.tw = newTwist(s, sc.twist);
   return s;
 }
 
@@ -373,6 +375,8 @@ export function dispatchTactics(s: TacState, cmd: TacCommand): string {
       s.version++;
       return 'ok';
     }
+    case 'ink': return drawInk(s, cmd.x, cmd.y);
+    case 'light': return aimLight(s, cmd.x, cmd.y);
     case 'start':
       if (s.phase !== 'deploy' || !s.squads.some((q) => q.side === s.player)) return 'no';
       s.phase = 'play';
@@ -623,6 +627,7 @@ export function tickTactics(s: TacState, bots: Side[] = [foeOf(s.player)]): void
     else f.hash.set(k, [m]);
   }
   squadsUpkeep(s, f);
+  twistTick(s);
   for (const side of bots) if (s.tick % 10 === (side === 'atk' ? 1 : 6)) runAi(s, side, scenarios.get(s.id)!);
   for (const q of s.squads) if (q.state !== 'gone') squadTick(s, q, f);
   for (const m of s.men) manTick(s, m, f);
@@ -1281,7 +1286,7 @@ function strike(s: TacState, m: Man, q: Squad, foe: Man, f: Frame): void {
   const v = f.sq.get(foe.q)!;
   m.cd = u.cd + Math.floor(rnd(s) * 4);
   m.act = s.tick;
-  let dmg = u.dmg * bonus(q) * (0.65 + rnd(s) * 0.7) * (K.vs[q.kind]?.[v.kind] ?? 1);
+  let dmg = u.dmg * bonus(q) * litBonus(s, q.side, m.x, m.y) * (0.65 + rnd(s) * 0.7) * (K.vs[q.kind]?.[v.kind] ?? 1);
   // Behind his back?
   const turn = Math.cos(foe.f - Math.atan2(m.y - foe.y, m.x - foe.x));
   const back = turn < -0.25;
@@ -1411,7 +1416,7 @@ function shoot(s: TacState, m: Man, q: Squad, f: Frame): boolean {
   s.shots.push({
     kind: shot.flat ? 'ball' : shot.pierce ? 'bolt' : 'arrow', side: q.side, q: q.id, x0: m.x, y0: m.y, l0: m.l,
     x1: foe.x + Math.cos(foe.f) * foe.mv * lead + Math.cos(a) * r, y1: foe.y + Math.sin(foe.f) * foe.mv * lead + Math.sin(a) * r, l1: foe.l,
-    t0: s.tick, t1: s.tick + time, dmg: shot.dmg * bonus(q), pierce: !!shot.pierce, tile: -1, man: foe.id, eng: -1,
+    t0: s.tick, t1: s.tick + time, dmg: shot.dmg * bonus(q) * litBonus(s, q.side, m.x, m.y), pierce: !!shot.pierce, tile: -1, man: foe.id, eng: -1,
   });
   if (s.tick % 2 === 0 || shot.flat) say(s, shot.flat ? 'gun' : 'bow', m.x, m.y, { l: m.l });
   return true;
@@ -1496,6 +1501,7 @@ function bury(s: TacState, f: Frame): void {
     if (m.hp === -1) continue; // he left the field
     const q = f.sq.get(m.q)!;
     s.lost[q.side]++;
+    addFood(s, q, m.x, m.y);
     say(s, 'fall', m.x, m.y, { q: q.id, side: q.side, l: m.l, n: Math.round(m.f * 100) });
   }
   if (any) s.men = s.men.filter((m) => m.hp > 0);

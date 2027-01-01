@@ -433,6 +433,16 @@ export const TACTICS = {
   openGate: 30,
   works: { stakes: { cost: 15 }, pits: { cost: 25, bites: 14 } },
   /**
+   * Rules of the campaign versions (src/sim/tactics/twist.ts). ink: tiles in the pot, ticks to one more, how long a stroke
+   * lasts, hit points of a thicket tile. light: radius in tiles, px per tick, own courage and enemy fear per tick, harder
+   * blows. feast: ticks between bites, how far a squad reaches (tiles), bites for one man back.
+   */
+  twist: {
+    ink: { foe: [1, 1.15, 1.3], pot: 20, refill: 22, lasts: 320, hp: 70 },
+    light: { foe: [1, 1.15, 1.4], radius: 4.2, speed: 5, cheer: 0.25, fear: 0.16, blow: 1.3 },
+    feast: { foe: [1.1, 1.25, 1.5], every: 7, reach: 2.6, portion: 3 },
+  },
+  /**
    * Campaign: gold for a won battle (more if the army and the gold together are worth less than `least`, so a hard-won
    * battle does not decide the next one), share of the missing men back by the next one, kills for each veteran star,
    * what one star adds to blows, shots and courage, and the strength of the enemy in the three battles

@@ -4,6 +4,7 @@ import { CRISES } from '../config/crisis';
 import { SC, type ScenarioTag } from '../config/scenarios.cs';
 import { BT } from '../config/battles.cs';
 import { TT } from '../config/tactics.cs';
+import { STORIES, STORY, SX } from '../config/tazeni.cs';
 import { TACTICS_MAPS } from '../config/tacticsMaps';
 import { drawPanorama } from './procgen/panorama';
 
@@ -69,11 +70,23 @@ export function mountMenu(root: HTMLElement): void {
       </a>`)
     .join('');
 
+  const stories = STORIES
+    .map((id) => `<a class="sc-card" href="?play=tazeni:${id}">
+        <div class="sc-thumb"><img src="looks/${id}/nahled.webp" alt="" /></div>
+        <div class="sc-cbody"><b>${STORY[id].name}</b><span>${STORY[id].desc}</span><small>${SX.menu.rule}: ${STORY[id].rule.name.toLowerCase()} · ${SX.menu.meta}</small></div>
+      </a>`)
+    .join('');
+
   root.innerHTML = `
     <div class="sc-menu">
       <header class="sc-mhead"><h1>${M.title}</h1><p>${M.subtitle}</p></header>
       ${modeHtml('battle', TT.menu, battles)}
       ${modeHtml('tazeni', TT.menu.tazeni, [tazeni])}
+      <section class="sc-mode" data-mode="stories">
+        <div class="sc-modehead"><h2>${SX.menu.name}</h2><span>${SX.menu.depth}</span></div>
+        <p>${SX.menu.desc}</p>
+        <div class="sc-cards">${stories}</div>
+      </section>
       <section class="sc-mode" data-mode="looks">
         <div class="sc-modehead"><h2>${L.name}</h2><span>${L.depth}</span></div>
         <p>${L.desc}</p>

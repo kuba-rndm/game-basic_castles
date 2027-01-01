@@ -3,8 +3,9 @@ import '@fontsource-variable/source-sans-3';
 import './scenario.css';
 import { BATTLES } from '../config/battles';
 import { CRISES } from '../config/crisis';
+import type { StoryId } from '../config/tazeni.cs';
 
-// Router: no ?play shows the menu; ?play=campaign | crisis:<id> | battle:<id> (old rules) | boj:<id> (tactics) | vzhled:<look> (trial battles D, E, F), boj:<id>&look=<look> tries another look | tazeni (campaign of three field battles) | stare-tazeni (the same on the old rules, not in the menu) | nahled:<id> (menu picture) starts a mode.
+// Router: no ?play shows the menu; ?play=campaign | crisis:<id> | battle:<id> (old rules) | boj:<id> (tactics) | vzhled:<look> (trial battles D, E, F), boj:<id>&look=<look> tries another look | tazeni (campaign of three field battles), tazeni:obed | tazeni:rukopis | tazeni:vitraz (its versions with own look and rule) | stare-tazeni (the same on the old rules, not in the menu) | nahled:<id> (menu picture) starts a mode.
 // Old links with only ?seed= still go straight to the campaign.
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed')) || Math.floor(Math.random() * 1e9);
@@ -27,8 +28,8 @@ function open(play: string): void {
     void import('./tactics/view').then((m) => m.openTactics(hud, 'karlstejn', seed, play.slice(7)));
   } else if (play.startsWith('nahled:')) {
     void import('./tactics/preview').then(async (m) => hud.replaceChildren(await m.drawTacticsPreview(play.slice(7))));
-  } else if (play === 'tazeni') {
-    void import('./tactics/campaign').then((m) => m.openCampaign(hud, seed));
+  } else if (/^tazeni(:(obed|rukopis|vitraz))?$/.test(play)) {
+    void import('./tactics/campaign').then((m) => m.openCampaign(hud, seed, (play.slice(7) || undefined) as StoryId | undefined));
   } else if (play === 'stare-tazeni') {
     void import('./battle/campaignView').then((m) => m.mountCampaign(hud, seed));
   } else if (play === 'units') {
