@@ -38,6 +38,9 @@ Jeden sprite ručně: V `assets/manifest.json` nastav `file` na cestu od kořene
 ## Explorace grafiky
 `design/`: vizuální směry z Claude Design, odkaz na artefakt a doporučení v [design/README.md](design/README.md).
 
+## Tažení v jiných světech (`?play=tazeni:obed`, `tazeni:rukopis`, `tazeni:vitraz`)
+Stejné tři mapy jako `?play=tazeni`, jiný vzhled, texty a jedno pravidlo navíc. Pravidla `src/sim/tactics/twist.ts`, čísla `TACTICS.twist` v `balance.ts`, texty `src/config/tazeni.cs.ts`, obrázky skládá `python3 design/looks/build_verze.py`.
+
 ## Bitvy a obléhání (`?play=boj:<id>`)
 - Mapy a armády se berou z `BATTLES` v `src/config/battles.ts`, úpravy pro nový princip (zlato, nákup, síla nepřítele) jsou v `src/config/tacticsMaps.ts`. Čísla jednotek a strojů: `TACTICS` v `balance.ts`.
 - Pravidla `src/sim/tactics/sim.ts`, hradby a cesty `map.ts`, AI `ai.ts`, obrazovka `src/view/tactics/view.ts`, texty `src/config/tactics.cs.ts` a `battles.cs.ts`.

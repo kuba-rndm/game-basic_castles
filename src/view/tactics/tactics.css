@@ -3,7 +3,10 @@
 .tac[data-look="sen"] { --ink: #2e2254; --panel: #2e2254e6; --cream: #fff6ea; --gold: #ffd98a; --gold-hi: #ffe6b0; --own: #4a86ee; --own-deep: #2851b4; --own-pale: #bfe0ff; --foe: #d6344a; --foe-pale: #ffb9a8; --soft: #7a4f8c; --hover: #4b3a80; --gone: #7d6fa0; --veil: #4e328099; }
 .tac[data-look="robot"] { --ink: #121114; --panel: #121114; --cream: #fff; --gold: #ffcd1c; --gold-hi: #ffdc5c; --own: #2b54ff; --own-deep: #2b54ff; --own-pale: #fff; --foe: #ff5c5c; --foe-pale: #ff9c9c; --soft: #55524c; --hover: #3a383f; --gone: #8b8780; --veil: #12111466; --title: 'Source Sans 3 Variable', system-ui, sans-serif; }
 .tac[data-look="papir"] { --ink: #08254a; --panel: #08254ae6; --cream: #f6f9fc; --gold: #ffe07a; --gold-hi: #ffeaa3; --own: #5b98dc; --own-deep: #2f69ad; --own-pale: #cfe0f1; --foe: #d9463f; --foe-pale: #ffb0a2; --soft: #456a94; --hover: #1c4578; --gone: #6d86a3; --veil: #030e2499; }
-.tac[data-look="papir"] > canvas:first-child { image-rendering: auto; }
+.tac[data-look="obed"] { --ink: #2b1a14; --panel: #2b1a14ec; --cream: #fff8ea; --gold: #f6c04a; --gold-hi: #ffd273; --own: #2f5fb4; --own-deep: #234a92; --own-pale: #d3e2fa; --foe: #cf2f22; --foe-pale: #ffb8a8; --soft: #7c5a45; --hover: #4a3026; --gone: #84766c; --veil: #1a100c80; }
+.tac[data-look="rukopis"] { --ink: #33211a; --panel: #33211aec; --cream: #f8ecd0; --gold: #e3b23c; --gold-hi: #f3cb63; --own: #2c52a0; --own-deep: #23427f; --own-pale: #cddcf7; --foe: #a5301f; --foe-pale: #f3b29c; --soft: #7d5b3d; --hover: #533a2c; --gone: #8d7c68; --veil: #33211a80; }
+.tac[data-look="vitraz"] { --ink: #0c0b14; --panel: #0c0b14ee; --cream: #fff2cf; --gold: #ffc53d; --gold-hi: #ffd873; --own: #2a5de0; --own-deep: #1c43ab; --own-pale: #bdd2ff; --foe: #d3203a; --foe-pale: #ffa9ae; --soft: #63557a; --hover: #2b2644; --gone: #5c5870; --veil: #0c0b1499; }
+.tac:is([data-look="papir"], [data-look="obed"], [data-look="rukopis"], [data-look="vitraz"]) > canvas:first-child { image-rendering: auto; }
 .tac[data-look="robot"] .tac-go, .tac[data-look="robot"] .tac-say.bad { color: #121114 !important; }
 body.tac-page { overflow: hidden; background: #2a1c33; }
 .tac { position: fixed; inset: 0; color: var(--cream); font: 500 15px/1.35 'Source Sans 3 Variable', system-ui, sans-serif; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
@@ -54,6 +57,12 @@ body.tac-page { overflow: hidden; background: #2a1c33; }
 .tac-shop i canvas { width: 18px; height: 18px; }
 .tac-shop em { font-style: normal; color: var(--gold); font-variant-numeric: tabular-nums; }
 .tac-go { border: 0; border-radius: 6px; background: var(--gold); color: var(--ink) !important; font: 700 18px/1 var(--title) !important; height: 54px; padding: 0 24px; flex: none; }
+.tac-tw { flex: none; min-width: 84px; height: 54px; border: 2px solid var(--gold); border-radius: 6px; background: var(--panel); color: var(--gold) !important; padding: 0 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.tac-tw b { font: 700 17px/1 var(--title); }
+.tac-tw u { display: block; width: 100%; height: 5px; background: #ffffff2e; }
+.tac-tw s { display: block; height: 100%; background: var(--gold); }
+.tac-tw.on { background: var(--gold); color: var(--ink) !important; }
+.tac-tw.on s { background: var(--ink); }
 .tac-go:hover { background: var(--gold-hi); }
 .tac-modal { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: var(--veil); padding: 12px; }
 .tac-modal.on { display: flex; }

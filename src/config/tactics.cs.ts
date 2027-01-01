@@ -85,6 +85,7 @@ export const TT = {
     'Prstem posouváš mapu, dvěma přibližuješ.',
   ],
   poor: 'Na to nemáš dost zlatých.',
+  dry: 'Kalamář je prázdný, chvíli počkej.',
   noPlace: 'Sem to nejde.',
   noRoom: 'Sem oddíl postavit nejde. Světlé pole ukazuje, kde můžeš.',
   wait: 'Cesta je zavřená. Vyrazí, jakmile se otevře brána, díra nebo žebřík.',

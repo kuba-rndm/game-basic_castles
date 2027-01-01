@@ -3,16 +3,16 @@
 import { TACTICS as K } from '../../config/balance';
 import { CAMPAIGN } from '../../config/battles';
 import { tacticsById } from '../../config/tacticsMaps';
-import type { Carry, TacScenario, TacState } from './types';
+import type { Carry, TacScenario, TacState, TwistName } from './types';
 
 export const vetLevel = (xp: number): number => K.campaign.vetXp.filter((t) => xp >= t).length;
 
 /** The battle of this step; its enemy is as strong as the campaign needs, not as in the single battle. */
-export function campaignScenario(step: number): TacScenario {
+export function campaignScenario(step: number, twist?: TwistName): TacScenario {
   const sc = tacticsById(CAMPAIGN[step])!;
-  const k = K.campaign.foe[step];
+  const k = (twist ? K.twist[twist] : K.campaign).foe[step];
   const fix = <Q extends TacScenario['squads'][number]>(q: Q): Q => (q.side === sc.player ? q : { ...q, men: Math.max(3, Math.round((q.men ?? K.units[q.kind].men) * k)) });
-  return { ...sc, squads: sc.squads.map(fix), events: sc.events.map((e) => (e.kind === 'spawn' ? { ...e, squads: e.squads.map(fix) } : e)) };
+  return { ...sc, twist, squads: sc.squads.map(fix), events: sc.events.map((e) => (e.kind === 'spawn' ? { ...e, squads: e.squads.map(fix) } : e)) };
 }
 
 /** Squads that do not go on: everybody fell or ran away. */

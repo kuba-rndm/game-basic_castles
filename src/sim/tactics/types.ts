@@ -5,6 +5,12 @@ import type { RngState } from '../rng';
 export type { Side } from '../../config/battles';
 export type TacKind = UnitKind | 'tower' | 'ballista' | 'cauldron';
 export type WorkName = 'stakes' | 'pits';
+/** The extra rule of a campaign version and its state, see twist.ts. */
+export type TwistName = 'ink' | 'light' | 'feast';
+export type Twist =
+  | { k: 'ink'; left: number; bridges: { t: number; until: number }[] }
+  | { k: 'light'; x: number; y: number; tx: number; ty: number }
+  | { k: 'feast'; food: { x: number; y: number; side: Side; kind: TacKind }[]; eaten: Record<number, number> };
 
 export interface TacSquadSpec {
   side: Side;
@@ -39,6 +45,7 @@ export interface TacScenario {
   supply: { gold: number; kinds: TacKind[]; works: WorkName[] };
   /** Open battle without walls: the player's army is bought, not given. */
   field: boolean;
+  twist?: TwistName;
 }
 
 /** Campaign: the army and the gold that come from the battle before. */
@@ -207,6 +214,8 @@ export interface Work {
   side: Side;
   hp: number;
   seen: boolean;
+  /** Drawn in ink: the tick when it dries up. */
+  until?: number;
 }
 
 export interface TacState {
@@ -253,6 +262,7 @@ export interface TacState {
   log: [number, string, string][];
   ev: TacEvent[];
   lost: { atk: number; def: number };
+  tw?: Twist;
 }
 
 export type TacCommand =
@@ -262,5 +272,7 @@ export type TacCommand =
   | { c: 'buy'; kind: TacKind }
   | { c: 'sell'; id: number }
   | { c: 'build'; work: WorkName; x: number; y: number }
+  | { c: 'ink'; x: number; y: number }
+  | { c: 'light'; x: number; y: number }
   | { c: 'start' }
   | { c: 'yield' };
