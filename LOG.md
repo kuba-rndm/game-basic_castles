@@ -27,7 +27,7 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - **Okraj rukopisu** (zajíci proti rytířům na šnecích): pero. Na souši trní, kterým projdou jen vlastní, na vodě most pro všechny. Kalamář 20 polí, inkoust vydrží 32 vteřin, při kreslení běží čas na 40 %.
 - **Vitráž** (noc v kostelním okně): jeden paprsek, vlastní v něm bijí o 30 % víc a drží odvahu, nepřítel ji ztrácí.
 - **Obtížnost** měřená skriptem, který velí podle jednoduchého plánu (jeden běh na plán, tři plány): smíšené vojsko a lučištníci projdou všechna tři tažení, u rukopisu lučištníci tábor až na druhý pokus. Samí těžkooděnci u oběda skončili ve mlýně, jinde prošli s opakováním. Oběd měl napřed dva snědené za muže a byl moc lehký, proto tři a silnější nepřítel.
-- **Ověřeno:** 202 testů, oběd a rukopis v prohlížeči celé do konce, vitráž dvě bitvy a otevřená třetí (výhry s uměle oslabeným nepřítelem), pero a světlo dotykem v emulovaném telefonu, 45 až 57 snímků za sekundu bez grafické karty. **Neověřeno:** skutečný telefon, celé tažení hrané člověkem.
+- **Ověřeno:** 202 testů, všechna tři tažení v prohlížeči od začátku do konce (výhry s uměle oslabeným nepřítelem), pero a světlo dotykem v emulovaném telefonu, 45 až 57 snímků za sekundu bez grafické karty. **Neověřeno:** skutečný telefon, celé tažení hrané člověkem.
 - **Obrázky:** 14 archů z Figmy (kredity na AI obrázky), zdroje `design/looks/src/`, skládá `design/looks/build_verze.py`.
 
 ### 2027-01-01 noc, tažení na novém principu
