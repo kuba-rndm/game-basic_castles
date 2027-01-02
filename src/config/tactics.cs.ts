@@ -1,5 +1,6 @@
 // In-game text (Czech) of the tactics mode. Names, stories and event texts of the battles live in battles.cs.ts.
-import type { TacKind, WorkName } from '../sim/tactics/types';
+import type { Boon, TacKind, WorkName } from '../sim/tactics/types';
+import type { Medal } from '../sim/tactics/campaign';
 import { plural } from './scenarios.cs';
 
 export const TT = {
@@ -29,6 +30,16 @@ export const TT = {
     wonText: 'Brod, mlýn i vévodův tábor jsou tvoje. Vévoda podepsal mír a tvoje vojsko se vrací domů.',
     home: 'Domů se vrací',
     again: 'Nové tažení',
+    choose: 'Než vyrazíš, vyber jednu věc:',
+    boon: {
+      heal: { name: 'Felčar', does: 'Všechny oddíly budou zase v plném počtu.' },
+      recruit: { name: 'Žoldnéři', does: 'Přidá se zkušený oddíl těžkooděnců.' },
+      delay: { name: 'Stržený most', does: 'Nepřátelské posily dorazí o minutu a půl později.' },
+      drill: { name: 'Výcvik', does: 'Každý oddíl získá zkušenosti, jako by porazil dalších 25 nepřátel.' },
+      raid: { name: 'Noční přepad', does: 'V táboře na tebe bude čekat o osminu míň nepřátel.' },
+    } as Record<Boon, { name: string; does: string }>,
+    help: (n: number) => `Vesnice se ti složily na další pokus: máš o ${n} zlatých víc.`,
+    advice: 'Neposílej všechny rovnou na kopec. Střelci ať ostřelují krajní oddíl, než se vrhne dolů na tvoje kopí. Pak postup.',
   },
   back: 'Menu',
   start: 'Do boje',
@@ -36,6 +47,23 @@ export const TT = {
   prep: 'Příprava',
   prepHint: 'Vyber oddíl. Klik do světlého pole ho tam postaví, klik dál mu naplánuje první rozkaz.',
   prepHintBuy: 'Najmi vojsko dole a rozestav ho ve světlém poli.',
+  advise: 'Poradit vojsko',
+  advised: 'Kopí vpředu, luky za nimi, těžkooděnci v záloze, jízda na křídlech.',
+  against: 'Proti tobě v první vlně',
+  march: 'pochod, čas běží rychleji',
+  /** First battle: one short step at a time. */
+  coach: {
+    hire: 'Nejdřív vojsko. Dej Poradit vojsko, nebo si ho vyber sám.',
+    place: 'Oddíly můžeš přetáhnout jinam. Až budeš spokojený, dej Do boje.',
+    pick: 'Nepřítel jde odtud. Vyber oddíl, jeho karta je dole.',
+    send: 'Teď ukaž na mapě, kam má jít. Když ukážeš na nepřítele, zaútočí.',
+    waver: 'Kdo kolísá, toho pošli dozadu. Mimo boj se mu odvaha vrátí.',
+    skip: 'Přeskočit rady',
+  },
+  mark: { waver: 'kolísá', charge: 'nájezd!', flank: 'do zad!', flee: 'utíká' },
+  medal: { gold: 'Zlaté vítězství', silver: 'Stříbrné vítězství', bronze: 'Bronzové vítězství' } as Record<Medal, string>,
+  medalNext: { gold: '', silver: 'Zlaté je za ztráty do 35 %.', bronze: 'Stříbrné je za ztráty do 60 %, zlaté do 35 %.' } as Record<Medal, string>,
+  medalBest: 'Nový nejlepší výsledek.',
   secret: 'tajný vchod',
   yield: 'Vzdát bitvu',
   far: 'Tam nedostřelí. Posuň je blíž.',
@@ -52,8 +80,8 @@ export const TT = {
   },
   /** Battle intros that differ from the campaign version (no income and no recruits during the fight here). */
   intro: {
-    mill: 'Vévoda poslal vojsko na Lipový mlýn: kdo drží mlýn a most přes náhon, drží mouku celého panství. Mlýn s vesnicí stojí na západním břehu a tvoje vojsko se řadí přímo u něj, za vsí je pahorek, odkud střelci dostřelí dál. Nepřítel přijde po silnici od východu, další vlny od severu a z jihu. Náhon se dá přejít i brodem na severu.',
-    field: 'Sousední vévoda táhne přes řeku na tvé panství s pěchotou, kopiníky, střelci i obrněnou jízdou. Na kopci u Dubového brodu máš tábor a korouhev. Mezi vámi je řeka se třemi brody a bažiny, kde se nepřítel zdrží. Vojsko si najmi teď, za boje už nikdo nepřibude. Za první vlnou přijdou ještě dvě.',
+    mill: 'Kdo drží Lipový mlýn, drží mouku celého panství. Nepřítel přijde po silnici od východu, další vlny od severu a z jihu. Za vsí je pahorek, odkud střelci dostřelí dál.',
+    field: 'Vévoda táhne přes řeku na tvé panství. Ty držíš kopec s korouhví, on musí přes tři brody. Vojsko si najmi teď, za boje už nikdo nepřibude. Za první vlnou přijdou ještě dvě.',
   } as Record<string, string>,
   gold: (n: number) => `${n} zl.`,
   buy: 'Přikoupit',
@@ -135,6 +163,7 @@ export const TT = {
     flagFoe: 'Držíš vlajku. Ještě chvíli.',
     routOwn: (n: string) => `Utíká: ${n}`,
     routFoe: (n: string) => `Nepřítel utíká: ${n}`,
+    waver: (n: string) => `Kolísá: ${n}. Stáhni oddíl, nebo pošli pomoc.`,
     rally: (n: string) => `Zase v řadě: ${n}`,
     soonOwn: 'Blíží se posily nepřítele. Tady dorazí.',
     soonFoe: 'Blíží se tvoje posily.',

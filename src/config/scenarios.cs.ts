@@ -24,6 +24,7 @@ export const SC = {
   menu: {
     title: 'Hradní hra',
     subtitle: 'Vyber si, jak dlouho a jak zblízka chceš vládnout.',
+    first: { tag: 'Začni tady · 3 bitvy, asi 25 min', go: 'Vyrazit' },
     campaign: { name: 'Kampaň', desc: 'Postav tvrz od ohniště po městečko. Úkoly, roční období, poddaní nosí zboží.', depth: 'stavění v reálném čase' },
     crisis: { name: 'Krize', desc: 'Vládneš velkému městu a přichází pohroma. Z hradu nevyjdeš: jen zprávy purkmistra a vyhlášky.', depth: 'jen rozhodování, tahy po týdnech nebo hodinách' },
     battle: { name: 'Bitvy', desc: 'Uprostřed obléhání s hotovým vojskem. Dobýváš, nebo bráníš hradby.', depth: 'reálný čas s pauzou, nebo tahy' },

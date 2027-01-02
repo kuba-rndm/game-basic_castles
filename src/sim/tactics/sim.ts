@@ -1290,7 +1290,10 @@ function strike(s: TacState, m: Man, q: Squad, foe: Man, f: Frame): void {
   // Behind his back?
   const turn = Math.cos(foe.f - Math.atan2(m.y - foe.y, m.x - foe.x));
   const back = turn < -0.25;
-  if (back) dmg *= K.back;
+  if (back) {
+    dmg *= K.back;
+    if (s.tick - (v.flanked ?? -999) > 100) { v.flanked = s.tick; say(s, 'flank', foe.x, foe.y, { side: q.side, l: foe.l }); }
+  }
   if (!m.l && s.tiles[tileAt(s, m.x, m.y)] === 'h' && s.tiles[tileAt(s, foe.x, foe.y)] !== 'h') dmg *= K.height.blow;
   if (q.kind === 'knights' && m.run >= K.charge.run) {
     m.run = 0;

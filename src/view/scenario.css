@@ -321,3 +321,27 @@ button.sc-primary, .sc-play { background: #6b4a22; border-color: var(--gold); co
   .sc-works .sc-rlabel { display: none; }
   .sc-works button { flex: none; min-height: 40px; padding: 4px 10px; }
 }
+
+/* ---------- menu: where to start, medals, phone ---------- */
+.sc-first { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); background: var(--bg); border: 1px solid var(--gold); border-radius: 12px; overflow: hidden; margin-bottom: 16px; text-decoration: none; }
+.sc-first img { width: 100%; height: 100%; min-height: 200px; max-height: 300px; object-fit: cover; display: block; }
+.sc-first div { padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; color: var(--ink2); }
+.sc-first small { color: var(--accent); font-weight: 600; font-size: 14px; }
+.sc-first b { font-family: var(--head); font-size: 34px; line-height: 1.05; color: #fff3d6; }
+.sc-first em { font-style: normal; font-weight: 700; font-size: 17px; background: #6b4a22; border: 1px solid var(--gold); color: #fff3d6; border-radius: 8px; padding: 8px 22px; margin-top: 4px; }
+.sc-medal { font-weight: 600; margin-top: 4px; color: #fff3d6 !important; }
+.sc-medal i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: #b06a3b; }
+.sc-medal.silver i { background: #b9c3cd; }
+.sc-medal.gold i { background: #f0bb35; }
+@media (max-width: 700px) {
+  .sc-menu { padding-top: 16px; }
+  .sc-mhead p { margin-bottom: 14px; }
+  .sc-mode { padding: 14px 0 14px 14px; }
+  .sc-mode > p, .sc-modehead { padding-right: 14px; }
+  .sc-menu .sc-cards { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding-right: 14px; scrollbar-width: none; }
+  .sc-menu .sc-card { flex: 0 0 72%; scroll-snap-align: start; }
+  .sc-first { grid-template-columns: 1fr; }
+  .sc-first img { min-height: 0; max-height: 170px; }
+  .sc-first div { padding: 14px 16px 16px; }
+}
+@media (max-width: 700px) { .sc-menu > .sc-mhead { display: block; } .sc-menu > .sc-mhead h1 { font-size: 38px; } }

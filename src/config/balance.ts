@@ -391,6 +391,8 @@ export const BATTLE = {
  * Tactics mode (src/sim/tactics): every soldier is simulated. Distances in map pixels (a tile is `tile` px),
  * times in ticks (10 per second), damage and hit points per man.
  */
+type TacKindName = 'militia' | 'infantry' | 'spearmen' | 'swords' | 'knights' | 'archers' | 'crossbows';
+
 export const TACTICS = {
   tile: 24,
   /** Distance between men in a formation. */
@@ -438,9 +440,9 @@ export const TACTICS = {
    * blows. feast: ticks between bites, how far a squad reaches (tiles), bites for one man back.
    */
   twist: {
-    ink: { foe: [1, 1.15, 1.3], pot: 20, refill: 22, lasts: 320, hp: 70 },
-    light: { foe: [1, 1.15, 1.4], radius: 4.2, speed: 5, cheer: 0.25, fear: 0.16, blow: 1.3 },
-    feast: { foe: [1.1, 1.25, 1.5], every: 7, reach: 2.6, portion: 3 },
+    ink: { foe: [0.85, 1.1, 1.15], pot: 20, refill: 22, lasts: 320, hp: 70 },
+    light: { foe: [0.85, 1.1, 1.2], radius: 4.2, speed: 5, cheer: 0.25, fear: 0.16, blow: 1.3 },
+    feast: { foe: [0.95, 1.2, 1.35], every: 7, reach: 2.6, portion: 3 },
   },
   /**
    * Campaign: gold for a won battle (more if the army and the gold together are worth less than `least`, so a hard-won
@@ -448,7 +450,24 @@ export const TACTICS = {
    * what one star adds to blows, shots and courage, and the strength of the enemy in the three battles
    * (1 = as in the single battle).
    */
-  campaign: { reward: 400, least: 1000, heal: 0.5, vetXp: [15, 40, 80], vetBonus: 0.08, foe: [1, 1.1, 1.35] },
+  campaign: { reward: 400, least: 1000, heal: 0.5, vetXp: [15, 40, 80], vetBonus: 0.08, foe: [0.85, 1.1, 1.2] },
+  /**
+   * Between two campaign battles the player picks one of these: `drill` = kills added to every squad, `raid` = share of
+   * the enemy that is left, `delay` = ticks by which the next reinforcements are late, `recruit` = the squad that joins
+   * and its experience. `offer` = what is on offer after the first and after the second battle.
+   */
+  boons: { drill: 25, raid: 0.88, delay: 900, recruit: { kind: 'swords', xp: 15 }, offer: [['heal', 'recruit', 'delay'], ['drill', 'recruit', 'raid']] },
+  /** Extra gold for another try after a lost campaign battle, per loss, and how many losses count. */
+  help: { gold: 120, most: 3 },
+  /** Share of own men lost that still earns a gold and a silver win. */
+  medal: { gold: 0.35, silver: 0.6 },
+  /** The army from `adviseArmy`: what to hire first, then with what is left, and where its front stands (tiles). */
+  advice: {
+    army: ['spearmen', 'archers', 'spearmen', 'swords', 'archers', 'spearmen', 'swords', 'archers', 'swords', 'knights', 'crossbows', 'knights', 'infantry'],
+    rest: ['archers', 'infantry', 'spearmen', 'militia'],
+    most: 20,
+    front: { field: 11.3, mill: 20.5, duke: 14 },
+  } as { army: TacKindName[]; rest: TacKindName[]; most: number; front: Record<string, number> },
   engines: {
     ram: { hp: 420, reload: 24, gate: 46, wall: 14 },
     catapult: { hp: 160, reload: 95, range: 336, min: 90, wall: 85, splash: 15, men: 14, scatter: 11, flight: 24 },
