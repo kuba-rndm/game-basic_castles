@@ -8,6 +8,7 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - **27. 12. pozdě večer: tři vzhledy se střídají na dvanácti bitvách** (robot, papír, sen, po čtyřech; tabulka `LOOK_OF` v `looks.ts`), roboti barevnější, sen detailnější. PR 8, náhled https://claude.ai/artifact/9CyEGnmsgSq7tJuAGQyw4M (soukromý). Kuba 27. 12. ve 23:01 na kartě vybral „Nasadit hned“, sloučeno do main. Čeká se na jeho dojmy z hraní.
 - **1. 1. 2027: tažení převedené na nový princip** (`?play=tazeni`), PR 9. Kuba 1. 1. ve 23:08: „Nasad to“, sloučeno a nasazené ve 23:09. Hratelný soukromý náhled https://claude.ai/artifact/9CyEGnmsgSq7tJuAGQyw4M. Co ze starého jádra může pryč: `docs/stare-jadro.md`, nic zatím smazané není.
 - **1. 1. 2027 noc: tři verze tažení ve vlastních světech** (Nedělní oběd, Okraj rukopisu, Vitráž), každá s jedním pravidlem navíc. PR 10. Kuba 2. 1. v 0:03 na kartě vybral „Nasadit všechna tři“, sloučeno a nasazené. Čeká se na jeho dojmy z hraní. Náhled https://claude.ai/artifact/JYLYRiDcDWz8QmZp9ZWbaN (soukromý).
+- **2. 1. 2027: lepší tažení** (rady v první bitvě, doporučené vojsko, volba mezi bitvami, medaile, snesitelnější obtížnost, kratší menu). Jen ve větvi a soukromém náhledu https://claude.ai/artifact/RPuyH7XQT7sE6sVQYC8q6S, nasadit až po Kubově ano.
 - Dál u bitev: Kubovo hraní, pak smazat staré jádro.
 - Děláme: bojový režim podle Kuby (19. 12.: „detailnější velké bitvy, ovládání jako Stronghold, různé jednotky a jejich vlastnosti“; večer „udělej to 20x lepší“).
 - Hotové 19. 12. (vše na `main` a Pages): 12 druhů jednotek se zbrojí, cenou, výcvikem a protitypy; ovládání myší (rámeček, pravý klik, skupiny, rozestavení, postoje); polní bitva u Dubového brodu s najímáním a verbováním; v polních bitvách boky a týl, náraz jízdy, kopí proti nárazu, panika, veteráni; vévoda-AI v linii s jízdou na boku; minimapa, kartička jednotky pod myší, hvězdy veteránů. Krize: 5 vyhlášek jako přepínače, postavy, karty proseb, kronika. Testy 149/149.
@@ -20,6 +21,16 @@ Paměť projektu pro Clauda, když dojde kontext. Zásady: skill `running-projec
 - Nedělat: izometrický renderer, ukládání (proto tažení jen v rámci jedné otevřené stránky).
 
 ## Záznamy
+
+### 2027-01-02, lepší hra z toho, co už máme
+- **Zadání (Kuba):** „co ještě nějak pushnout střílečku nebo hradní hru?“ Koordinátor k tomu: žádné další světy, projít hru jako nový hráč, nenasazovat, bez kreditů ve Figmě.
+- **Co drhlo:** kdo nakoupil naslepo a nevydal rozkaz, 40 vteřin koukal na prázdno a pak se mu vojsko za 15 vteřin rozsypalo. Obchod neradil, úvod byla stěna textu, menu na telefonu mělo 9000 px.
+- **První minuty:** tlačítko Poradit vojsko (`src/sim/tactics/advice.ts`), kratší úvod se soupisem nepřítele, rady krok po kroku v první bitvě tažení. Když na sebe nikdo nevidí, čas běží třikrát rychleji (značka ▸▸), vypne ho tlačítko rychlosti.
+- **Rozhodování:** mezi bitvami jedna věc ze tří (`K.boons`): po první felčar, žoldnéři, stržený most, po druhé výcvik, žoldnéři, noční přepad.
+- **Odezva:** oddíl před útěkem „kolísá“ (nápis, zvuk, blikající karta), nápisy u nájezdu a rány do zad.
+- **Důvod vrátit se:** zlaté, stříbrné a bronzové vítězství podle ztrát (35 a 60 %). V prohlížeči se ukládá jen nejlepší medaile a to, že hráč rady viděl (`src/view/best.ts`), rozehraná hra ne.
+- **Obtížnost** (skript, jeden běh na nastavení, malý vzorek): nepřítel v tažení 0,85 / 1,1 / 1,2 místo 1 / 1,1 / 1,35, po každé prohře +120 zlatých, nejvýš třikrát. Bez jediného rozkazu projde první bitva, mlýn už ne. Prostřední velitel dá tábor ve všech čtyřech taženích napoprvé až napodruhé. Hodně pomalý velitel (jeden rozkaz za osm vteřin) v táboře při měření skoro vždy prohrál, i s lehčím nepřítelem.
+- **Ověřeno:** 205 testů, tažení od začátku do konce v prohlížeči na počítači i telefonu (výhry s uměle oslabeným nepřítelem), menu, tři bitvy a krize bez chyb. **Neověřeno:** skutečný telefon, zvuk poslechem, živý nováček. Výběr věcí k opravě je Claudův.
 
 ### 2027-01-01 noc, tři verze tažení ve vlastních světech
 - **Zadání (Kuba):** „Nasad to, udelej i 3 verue ve vlastnich AD, prekvap me, bud kreativni. Zkus i nejakou zajimavou herni mechaniku kovou alespon v jendom z jich“. Čteno jako: nasadit tažení a k němu tři vlastní verze s novým vzhledem. Mapy jsou stejné, ať se dá porovnat vzhled a pravidlo.

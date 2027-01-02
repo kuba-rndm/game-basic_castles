@@ -51,6 +51,9 @@ export interface TacScenario {
 /** Campaign: the army and the gold that come from the battle before. */
 export interface Carry { gold: number; army: { kind: TacKind; men: number; xp: number }[] }
 
+/** What the player may pick between two campaign battles. */
+export type Boon = 'heal' | 'recruit' | 'delay' | 'drill' | 'raid';
+
 /** Level: 0 on the ground, 1 on top of a wall. */
 export type Level = 0 | 1;
 
@@ -126,6 +129,8 @@ export interface Squad {
   xp: number;
   vet: number;
   inside: boolean;
+  /** Tick when somebody last hit it from behind (the event is told once in a while). */
+  flanked?: number;
 }
 
 export interface Man {

@@ -125,6 +125,9 @@ export function makeSound() {
     topple: () => { const t = now(); noise(t, 0.4, 900, 1.5, 0.35, 'bandpass', 300); tone(t + 0.35, 120, 60, 0.2, 0.4); },
     horn: () => { const t = now(); horn(t, 146.8, 0.7); horn(t + 0.55, 196, 1.2); },
     rout: () => { const t = now(); [220, 185, 147].forEach((f, i) => tone(t + i * 0.12, f, f * 0.96, 0.16, 0.16, 'triangle')); },
+    waver: () => { const t = now(); for (const d of [0, 0.16]) tone(t + d, 150, 96, 0.12, 0.32, 'triangle'); },
+    flank: () => { const t = now(); noise(t, 0.09, 2600, 3, 0.3); tone(t + 0.02, 420, 620, 0.1, 0.14, 'triangle'); },
+    coin: () => { const t = now(); tone(t, 1250, 0, 0.07, 0.1, 'triangle'); tone(t + 0.06, 1670, 0, 0.14, 0.1, 'triangle'); },
     cheer: () => cheer(0.4, 1.2),
     alarm: () => { const t = now(); for (let k = 0; k < 5; k++) for (const [r, v] of [[1, 0.2], [1.19, 0.12], [2, 0.1]]) tone(t + k * 0.3, 523 * r, 0, 0.9, v, 'sine', 0.002); },
     order: () => { const t = now(); tone(t, 330, 0, 0.08, 0.1, 'triangle'); tone(t + 0.07, 440, 0, 0.1, 0.1, 'triangle'); },
@@ -133,7 +136,7 @@ export function makeSound() {
     win: () => { const t = now(); cheer(0.6, 2.6); [196, 247, 294, 392].forEach((f, i) => horn(t + 0.3 + i * 0.16, f, 0.5 + i * 0.35)); },
     lose: () => { const t = now(); [220, 207, 185, 147].forEach((f, i) => horn(t + i * 0.34, f, 0.5)); },
   };
-  const gaps: Record<string, number> = { bow: 0.06, clash: 0.05, gun: 0.05, impact: 0.08, charge: 0.08, order: 0.1, topple: 0.2, rout: 0.5, breach: 0.15 };
+  const gaps: Record<string, number> = { bow: 0.06, clash: 0.05, gun: 0.05, impact: 0.08, charge: 0.08, order: 0.1, topple: 0.2, rout: 0.5, waver: 1.5, flank: 1.2, breach: 0.15 };
   return {
     init,
     play(k: string): void {

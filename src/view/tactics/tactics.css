@@ -113,3 +113,35 @@ body.tac-page { overflow: hidden; background: #2a1c33; }
   .deploy .tac-cards { flex: 1 0 100%; }
 }
 .tac-q em { position: absolute; top: -2px; left: 0; right: 0; text-align: center; font: 700 9px/1 system-ui, sans-serif; color: var(--gold); text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink); }
+
+/* First battle: one step at a time, next to the thing it talks about. */
+.tac-coach { align-self: center; display: flex; align-items: center; gap: 12px; max-width: 100%; background: var(--gold); color: var(--ink); border-radius: 6px; padding: 8px 8px 8px 14px; font-weight: 700; font-size: 16px; }
+.tac-coach button { border: 0; border-radius: 4px; background: transparent; min-height: 32px; padding: 0 8px; font-weight: 600; font-size: 14px; text-decoration: underline; white-space: nowrap; }
+.tac[data-coach="hire"] .tac-shop .adv, .tac[data-coach="place"] .tac-go { outline: 3px solid var(--cream); outline-offset: 2px; }
+.tac[data-coach="pick"] .tac-cards .tac-q:not(.all) { border-color: var(--gold); }
+.tac-shop { padding-block: 7px; }
+.tac-shop .adv { background: var(--gold); color: var(--ink); }
+.tac-shop .adv:hover { background: var(--gold-hi); color: var(--ink); }
+.tac-q.waver { border-color: var(--foe); animation: tac-waver .7s steps(2, jump-none) infinite; }
+@keyframes tac-waver { to { background: var(--foe); } }
+@media (prefers-reduced-motion: reduce) { .tac-q.waver { animation: none; background: var(--foe); } }
+.tac-card .foes { color: var(--soft); font-weight: 650; }
+.tac-card .foes span { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; color: var(--ink); white-space: nowrap; }
+.tac-card .foes i { background: var(--foe); border-radius: 3px; padding: 3px; }
+.tac-card .foes canvas { display: block; width: 18px; height: 18px; image-rendering: pixelated; }
+.tac-card .medal i, .sc-medal i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 7px; vertical-align: -2px; background: #b06a3b; }
+.tac-card .medal.silver i, .sc-medal.silver i { background: #9aa6b2; }
+.tac-card .medal.gold i, .sc-medal.gold i { background: #e8ae1f; }
+.tac-boons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.tac-boons button { display: flex; flex-direction: column; gap: 4px; text-align: left; border: 2px solid var(--soft); border-radius: 6px; background: transparent; padding: 10px 12px; }
+.tac-boons b { font: 700 17px/1.15 var(--title); }
+.tac-boons span { font-size: 14px; line-height: 1.3; }
+.tac-boons button:hover { border-color: var(--own-deep); }
+.tac-boons button[aria-pressed="true"] { border-color: var(--own-deep); background: var(--own-deep); color: #fff; }
+.tac-go:disabled { opacity: .45; cursor: default; }
+@media (max-width: 700px) { .tac-boons { grid-template-columns: 1fr; } .tac-coach { font-size: 15px; gap: 6px; } }
+.tac-card .foes b { display: block; margin-bottom: 4px; font-weight: 650; }
+.tac-card .foes span { margin-bottom: 4px; }
+/* The army after a battle: two columns, so the choice and the button stay on the screen. */
+.tac-card dl.army { grid-template-columns: auto 1fr auto 1fr; gap: 1px 12px; font-size: 14px; }
+@media (max-width: 700px) { .tac-card dl.army { font-size: 13px; gap: 1px 8px; } .tac-card dl.army dd { font-weight: 650; white-space: nowrap; } .tac-boons { gap: 6px; margin-bottom: 12px; } .tac-boons button { padding: 7px 12px; } }
